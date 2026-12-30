@@ -25,6 +25,27 @@ fine as examples, but not a customer, a result or a review. Tell the owner which
 - Choose the frame that explains it alone. That's what shows before it plays, with reduced motion and in a shared link.
 - It never starts with sound, and stops when it's off screen. More in `references/motion.md`.
 
+## A launch video
+
+Longer than a demo, and it sells the idea: about 12 to 30 seconds. Agree four things in one short message before you make a frame: what it's
+for, its shape (wide, square or tall), the colours and type, and the one line people should remember.
+
+1. **Write the shots first,** one line each: what's on screen, what moves, how long. A shape that works: the request, the press that sets things
+   off, the work happening, the result, one closing line. Show the owner the list before you build.
+2. **One idea a shot,** and each one hands something to the next. The button that was pressed becomes the flash that opens the next shot. The pieces
+   that flew in become the finished page.
+3. **Move the camera with a reason.** Go close for typing or a press, and pull back for the result. Hold still while people read.
+4. **Big type, few words.** Three to five words a line, on screen for at least a second and a half.
+5. **Use the product's real screen,** built from its own parts, so it stays sharp when you go close.
+6. **Draw every frame from the time alone,** as one function of the clock. Then it can pause, jump to any moment, loop cleanly and export the
+   same way twice. Timers that start each other can't.
+7. **Look at a frame from each second** before showing it. Fix empty moments, cut-off words and things that cross by accident.
+
+On a web page, plain HTML and CSS is often enough. For a video file, [Remotion](https://www.remotion.dev) and
+[HyperFrames](https://github.com/heygen-com/hyperframes) turn web code into video: check Remotion's license for a company. For ideas, look through
+[Prompt Motion](https://prompt-motion.com), a free library of motion videos with the prompt behind each one. Borrow the pacing or the technique,
+never the finished design, and credit the maker if you use their prompt.
+
 ## A page that shows a lot of examples
 
 - Make them differ: subject, colour, type, layout and mood. Ten cards in one style are one example.

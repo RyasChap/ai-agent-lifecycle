@@ -23,6 +23,20 @@ size, so nothing leads." If you can't name a cause, you'd be guessing. If the wo
 | Work on a phone | The wide version was squeezed | Decide again what comes first, stack it, and put the main action within reach | Shrink the text |
 | Finished | The awkward states were skipped | Empty, loading, long names, errors, focus, dark mode | Add decoration |
 
+## "It looks AI-made"
+
+Don't hide the habits, replace them. List what gives it away and where, say in a sentence what the product's own character is, and get a yes. Then go
+in this order, because each step makes the next one smaller:
+
+1. **Words.** Cut labels above headings, lines that repeat the heading, notes about how the design works, and slogans that fit any company.
+2. **Space.** One set of gaps. Take away boxes that only decorate.
+3. **Colour.** Mostly quiet, with one or two places that carry the brand. Out go the glow and the gradient nobody chose.
+4. **Type and icons.** One clear step between sizes. No emoji as icons, and no icon in a tinted square beside every line.
+5. **The picture.** The product itself, or a real photo or object from its world. Not a glossy blob.
+6. **One detail only this product would have,** then movement last.
+
+`scripts/looks.mjs` finds some of these for you. If the screen is already good, say so and offer two or three small changes.
+
 ## Letters and space, when that's the cause
 
 - Two typefaces at most, and one is often enough. Neighbouring sizes differ by at least a fifth, or they look like a mistake.
