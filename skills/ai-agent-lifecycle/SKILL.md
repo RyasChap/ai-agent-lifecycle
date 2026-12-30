@@ -123,6 +123,7 @@ No task to open, no steps before or after. Do the job, report and stop.
 | Split work into pieces | `references/stories.md` |
 | Take an existing product apart: what it does, and how | `references/reverse.md` |
 | Explain how code works, or why it's like that | `references/understand.md` |
+| Ask what was decided before, or why | `references/memory.md` |
 | Say what a change could break | `references/impact.md` |
 | Find out why something broke | `references/fix.md`, `references/hard-bugs.md` |
 | Write or improve tests | `references/testing.md` |

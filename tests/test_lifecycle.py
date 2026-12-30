@@ -2319,5 +2319,31 @@ class Guides(unittest.TestCase):
                     self.assertTrue(os.path.exists(os.path.join(skill, name)), "%s names %s" % (page, name))
 
 
+class Recall(Repo):
+    def test_a_replaced_decision_stays_and_points_to_the_new_one(self):
+        self.pt("decide", "Which sign-in?", "--choice", "email codes", "--why", "nothing to remember", "--undo", "swap it")
+        self.pt("decide", "Sign-in again?", "--choice", "passkeys", "--why", "codes went to spam", "--undo", "swap it", "--replaces", "D-001")
+        out = self.pt("recall", "why", "email", "codes", "sign-in")
+        self.assertIn("nothing to remember", out)
+        self.assertIn("Replaced by: D-002", out)
+        self.assertIn("Replaces: D-001", out)
+        self.assertIn("no decision D-009", self.pt("decide", "X?", "--choice", "a", "--why", "b", "--undo", "c", "--replaces", "D-009", code=1))
+
+    def test_a_reason_in_a_commit_is_found_with_its_date(self):
+        self.write("shop.py", NEW_APP)
+        self.commit("Drop the streaming parser\n\nIt lost rows when a file was cut short.")
+        out = self.pt("recall", "streaming parser")
+        self.assertRegex(out, r"commit \w+, \d{4}-\d\d-\d\d")
+        self.assertIn("lost rows", out)
+
+    def test_nothing_found_never_says_it_was_never_discussed(self):
+        self.assertIn("may still have been talked about", self.pt("recall", "blockchain loyalty"))
+
+    def test_saying_no_to_funes_ends_the_offer(self):
+        self.assertIn("Funes", self.pt("recall", "blockchain"))
+        self.pt("used", "--no", "past chats")
+        self.assertNotIn("Funes", self.pt("recall", "blockchain"))
+
+
 if __name__ == "__main__":
     unittest.main()
