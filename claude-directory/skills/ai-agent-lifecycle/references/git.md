@@ -5,9 +5,9 @@ The project's own habits win: read its last twenty commits, its open branches an
 - **Main always works.** Every change gets its own branch and lives a day or two. Not finished? Merge it switched off, or split it.
 - **One commit, one reason,** with its tests green. Tidying up goes in its own commit, apart from the change.
 - **One pull request, one story.** About 100 changed lines is easy to review. Past 400, split it.
-- **Look before you commit:** `git diff --staged`. No keys, no leftovers, no files you didn't mean to touch.
+- **Look before you commit** at everything that's staged. No keys, no leftovers, no files you didn't mean to touch.
 - **Ask first** before you push to main, push over shared history, delete a branch that isn't merged, or throw away changes you didn't make.
-- **Two agents at once?** One folder each: `git worktree add ../<name> -b <branch>`. How a team does it: `references/team.md`.
+- **Two agents at once?** One folder each, with a git worktree and its own branch. How a team does it: `references/team.md`.
 
 ## One change, from start to finish
 
@@ -69,17 +69,12 @@ Not sure whether it breaks something? Then it does. Before 1.0.0, a break moves 
 
 **The release:** the number in one place, the change list, and a tag on the exact commit that passed. The user says go before it's pushed.
 
-```text
-git tag -a v1.5.0 -m "Download your list, and a fix for double payments"
-git push origin v1.5.0
-```
-
 Never move a tag or use a number again. Something wrong with 1.5.0? Put out 1.5.1.
 
 ## When it goes wrong
 
-- **A bad change is on main:** `git revert <commit>`. It undoes it in the open, and nobody's copy breaks.
+- **A bad change is on main:** revert the commit. It undoes it in the open, and nobody's copy breaks.
 - **A conflict:** find out what both sides wanted before you pick one. Run the full check after, because two good changes can break each other.
-- **It used to work:** `git bisect run <the failing test>`.
-- **Lost something:** `git reflog` before anything else. Most of it is still there.
+- **It used to work:** let git's bisect find the change, with the failing test.
+- **Lost something:** look in git's reflog before anything else. Most of it is still there.
 - **A key was committed:** replace the key first. Taking it out of the history comes second, because others may already have it.

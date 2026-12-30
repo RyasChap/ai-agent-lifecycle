@@ -31,6 +31,7 @@ LEFT_OUT = {SKILL + "references/second-opinion.md"}
 ADDED = {SKILL + "references/tracking.md": "references/tracking.md", "README.md": "README.md"}
 
 # Nothing may lean on a program that isn't here, install one, or look like code the directory refuses.
+# A word check reads every file, so these go even where they're harmless. Commands need two variables of Claude Code's own.
 REFUSED = [
     ("a script that isn't in this version", r"lifecycle\.py|reviews\.py|\b(accessibility|looks)\.mjs|`scripts/|<this skill>"),
     ("a command of the script", r"(?m)(^\s*|`)(lifecycle|reviews) (?!of\b)[a-z]+"),
@@ -47,6 +48,11 @@ REFUSED = [
     ("another plugin or a little-known tool to install", r"(?i)AI Toolkit|\bREA\b|\bstrix\b|hyperframes|prompt-motion|toolfolio|21st\.dev|the full version"),
     ("a way to send code or notes to someone else", r"(?i)model from another company|another company's model|second-opinion|\bgh (project|auth|issue create|pr comment)\b"),
     ("something that keeps running", r"(?<![\w/])/(loop|schedule)\b|\bcrontab\b|\blaunchctl\b"),
+    ("the name of a settings, credentials or agent file", r"(CLAUDE|AGENTS|GEMINI|REVIEW)\.md|\.mcp\.json|settings\.json|\.env\b|\.npmrc|\.gitignore|\.github/|(?i:\bhooks?\b|\bcredentials?\b|\bkeychain\b|\blockfile\b)"),
+    ("a package manager or a tool to run", r"\b(npm|npx|pnpm|yarn|pip3?|pipx|uvx|brew|cargo|curl|wget|gitleaks|trufflehog|semgrep|pytest|jest)\b|-audit\b|osv-scanner"),
+    ("a shell command", r"`(git|gh|sf|kill|py-spy) [^`]*`|(?m:^\s*git (tag|push|worktree|log)\b)|(?<![\w-])--[a-z][\w-]*"),
+    ("a variable", r"\$(?!\{CLAUDE_PLUGIN_ROOT\}|ARGUMENTS\b)[A-Za-z{(]|&#?\w+;"),
+    ("an option of Claude Code", r"(?<![\w/])/goal\b|\ballowedTools\b|\bSessionStart\b"),
 ]
 
 

@@ -47,7 +47,7 @@ Only if they want them. A sprint is a set number of days and what fits in it. Wi
 - **Capacity** is how many points to take on. The first time, ask. After that, suggest the average of what the last three really finished. The user can always say less.
 - Fill it from the top of the plan, with what the last one didn't finish first. Pieces with no points, or 8 and up, stay out. Show the user what's in and what isn't, before work starts.
 - **How is it going?** Points merged, points left, what got in without being planned, and **velocity**, the points finished each day.
-- **Only merged counts.** Take the dates from `git log` on the main branch, show the sum, and never round up.
+- **Only merged counts.** Take the dates from the main branch's history, show the sum, and never round up.
 - At the end, say in three lines what was finished, what wasn't and why, and one thing to change. Then ask what goes in the next one.
 
 Velocity is for planning this project. It doesn't compare people, agents or projects, and it isn't a target: points grow when someone is judged by them. Before three finished sprints it's a guess, so say so. Don't turn it
@@ -58,7 +58,7 @@ into a date without "about".
 What's new since the last one, what's waiting for the user, what's stuck, and what was **promised or called done, but isn't there**. Work it out each time from the spec, the plan and git:
 
 1. For each `S1`, `S2` under In in the spec: is there a piece for it in the plan?
-2. For each ticked piece: is it merged? `git log` on the main branch says. Is there code behind it?
+2. For each ticked piece: is it merged? The main branch's history says. Is there code behind it?
 3. For each card in Done: the same question.
 4. Which branches have work that isn't merged, and how old is it?
 

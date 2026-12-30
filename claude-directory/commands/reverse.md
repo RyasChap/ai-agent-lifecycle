@@ -8,6 +8,6 @@ Read `${CLAUDE_PLUGIN_ROOT}/skills/ai-agent-lifecycle/SKILL.md` if you haven't i
 in `references/`.
 
 Follow `references/reverse.md`. Ask whose product it is and what they want to know, unless they said. Go only as deep as the question needs, keep what you tried apart from what you guess, and end with what to keep, do better and
-leave out. Install nothing. Next is `/lifecycle:validate` or `/lifecycle:scope`.
+leave out. Add nothing to the computer. Next is `/lifecycle:validate` or `/lifecycle:scope`.
 
 The user said: $ARGUMENTS

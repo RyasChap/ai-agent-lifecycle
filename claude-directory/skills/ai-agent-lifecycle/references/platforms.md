@@ -9,19 +9,19 @@ Write the answers in the spec. For a product that isn't in the table below, they
 
 1. **What does it already do?** A setting, a built-in feature or an app from its store beats code that someone has to look after.
 2. **Which copy is safe to work in?** A sandbox, a test store, a developer account. No safe copy? Make one before anything else.
-3. **What's the official way in?** Its own command-line tool, or a connector the user already has. Both use the user's sign-in, so they can do what that person can. Neither there? Work on the files, and let the user do the rest.
+3. **What's the official way in?** Its own tool, or a connector the user already has. Both use the user's sign-in, so they can do what that person can. Neither there? Work on the files, and let the user do the rest.
 4. **How does the work get into git?** If people also click changes together on the live system, bring those down first. Otherwise your next release wipes them out.
 5. **How is it tested, and where?** Some tests run only inside the product. Find a check that changes nothing there.
 6. **What are the limits, and what's the way back?** Calls, time, records. Many of these products have no undo, so keep the last version ready to send again.
 
-| Product | Command line | Safe place to work |
+| Product | Its own tool | Safe place to work |
 |---|---|---|
-| **Salesforce** | `sf` | A sandbox or a scratch org |
-| **Shopify** | `shopify` | A development store |
-| **HubSpot** | `hs` | A developer test account |
-| **ServiceNow** | `now-sdk` | A personal developer instance |
-| **Power Platform** | `pac` | A development environment |
-| **Jira and Confluence** | `forge` | The development environment, then staging |
+| **Salesforce** | Salesforce CLI | A sandbox or a scratch org |
+| **Shopify** | Shopify CLI | A development store |
+| **HubSpot** | HubSpot CLI | A developer test account |
+| **ServiceNow** | ServiceNow SDK | A personal developer instance |
+| **Power Platform** | Power Platform CLI | A development environment |
+| **Jira and Confluence** | Forge CLI | The development environment, then staging |
 
 ## Rules for all of them
 
@@ -35,15 +35,11 @@ Write the answers in the spec. For a product that isn't in the table below, they
 
 ## Salesforce
 
-**Start.** `sf org login web --alias my-sandbox`, which the user does. Then `sf project retrieve start --target-org my-sandbox` brings down what's there. Is there a flow, a validation rule or a trigger on the same object already? Read it before you add another.
+**Start.** The user signs the Salesforce CLI in to a sandbox. Then retrieve the project from it, to bring down what's there. Is there a flow, a validation rule or a trigger on the same object already? Read it before you add another.
 
-**The check.** Apex tests run inside an org. `validate` runs them against your files and saves nothing, so it can run as often as you like. Use it as the full check:
+**The check.** Apex tests run inside an org. A deployment that only validates runs them against your files and saves nothing, so it can run as often as you like. Use it as the full check, on the sandbox, with all local tests.
 
-```text
-sf project deploy validate --source-dir force-app --test-level RunLocalTests --wait 25 --target-org my-sandbox
-```
-
-Lightning web components with Jest tests? Run those first.
+Lightning web components with tests of their own? Run those first.
 
 **What goes wrong most**
 
@@ -56,7 +52,7 @@ Lightning web components with Jest tests? Run those first.
 | Tests that lean on the org's data | Make the records inside the test |
 | An Id or an address typed into the code | Look it up by name, or keep it in custom metadata |
 
-**Going live.** Validate against production, show the user the result, and get a yes. Then `sf project deploy quick --job-id <id> --target-org <production>` sends exactly what was checked, within 10 days. It replaces what's there without merging. Deleting
+**Going live.** Validate against production, show the user the result, and get a yes. Then a quick deploy of that validated job sends exactly what was checked, within 10 days. It replaces what's there without merging. Deleting
 fields or objects goes in its own release, after a backup, because their data goes too. To undo, send the last version from git the same way, so retrieve and commit it before you start.
 
 ## Then

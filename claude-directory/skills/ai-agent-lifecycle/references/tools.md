@@ -13,9 +13,9 @@ in a line and what it costs them, and let them decide. Read the tool's current p
 | Hear about errors | Sentry, Rollbar, Better Stack, GlitchTip or [BugSnag](https://www.bugsnag.com) | See "Which error tracker?" below. The first four are free to start |
 | Release to a few people first | What the host has, or a switch from PostHog | `references/rollout.md` |
 | See what people do | PostHog, Microsoft Clarity, Google Analytics, [Mixpanel](https://mixpanel.com), [Amplitude](https://amplitude.com) or [Plausible](https://plausible.io) | See "Which analytics?" below. The first three are free to start |
-| Build inside Salesforce, Shopify, HubSpot and the like | That product's own command line | `references/platforms.md` |
+| Build inside Salesforce, Shopify, HubSpot and the like | That product's own tool | `references/platforms.md` |
 
-Something small needs less. One page with no accounts needs no database. A command-line tool needs no host.
+Something small needs less. One page with no accounts needs no database. A tool that runs on one computer needs no host.
 
 ## Looking at other products
 

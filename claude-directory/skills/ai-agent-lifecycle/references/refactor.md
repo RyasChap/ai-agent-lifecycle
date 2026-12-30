@@ -11,7 +11,7 @@ For moving, splitting, renaming or replacing code across many files. A small cle
 3. **Name the shape you're going to,** in a few lines: the parts, who owns what, who may call whom. `references/shaping.md` helps. If you can't say what gets easier, don't start.
 4. **Take away first.** Dead code, layers that only pass things on, options nobody sets. There's less to move, and the rest is easier to see.
 5. **Move in small steps, green after each.** One kind of change in a commit. Renaming and rewriting never go in the same one, because nobody can review that.
-6. **The same edit more than a few times?** Do one by hand, then write a small script or use a tool that understands code, such as `ast-grep`, `jscodeshift`, `gopls`, or the editor's rename.
+6. **The same edit more than a few times?** Do one by hand, then write a small script or use a tool that understands code, such as the editor's rename.
    Run it on the one you did by hand first: it must give the same result. Save the script in the pull request, so a reviewer can read one rule, not 200 edits.
 7. **Finish it.** Move every caller, then delete the old way in the same piece of work. Two ways to do one thing is worse than the old one, and agents copy whichever they see first.
    Others outside this project use it? Then the old way stays until its date: `references/moving.md`.

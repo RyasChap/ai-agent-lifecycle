@@ -28,10 +28,4 @@ in the project's own instructions. Then the next round can't repeat it.
 
 ## Keeping it going
 
-**Claude Code.** You can go on inside one turn, but a long run can end early. The user can paste this, and a separate model checks after every turn:
-
-```text
-/goal every piece in the plan is ticked or marked waiting, or the task notes say the loop stopped, or stop after 60 turns
-```
-
-It still stops when something needs their permission. Leave their permission settings as they are. Tell them it uses more of their plan than working step by step. A new session reads `task.md` and `plan.md`, and picks up from there.
+You can go on inside one turn, but a long run can end early. The user can say "carry on" to start it again. It still stops when something needs their permission. Leave their permission settings as they are. Tell them it uses more of their plan than working step by step. A new session reads `task.md` and `plan.md`, and picks up from there.
