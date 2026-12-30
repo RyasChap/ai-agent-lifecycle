@@ -51,6 +51,7 @@ what else could break. No map yet? Write the file for the feature you're about t
      what failed and what the fix touches, then check once more. Never repeat a test on code that already passed it: `references/testing.md`.
    - `lifecycle guard` lists tests or checks you made weaker. Undo each, or give a reason the user will see.
    - `lifecycle bite` runs your new tests on the old code. If they pass there too, they prove nothing: fix them.
+   - It touches sign-in, permissions, money, files, personal data or an AI model that can act? Attack a copy of it on this machine, the way someone breaking in would: `references/attack.md`.
    - One reviewer or several? `lifecycle next` says. For a small change it's `lifecycle brief all`: one fresh agent takes every seat.
    - `lifecycle risk` picks the senior reviewers from the change: developer, security, ux, operations, support. If one is missing that
      should look, add them: `lifecycle risk --ask security`. When unsure about security, ask. For each one, give

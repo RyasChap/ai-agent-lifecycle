@@ -3,7 +3,8 @@ prompt = '''
 Use the ai-agent-lifecycle skill. Load it first if you haven't in this session.
 
 Run `lifecycle used security` and fit what you suggest to what it says.
-Do a **security review of the whole project**, with `references/security-project.md`. Read only. Report the findings, worst
+Do a **security review of the whole project**, with `references/security-project.md`. Change nothing in the project. Before you
+attack a copy with `references/attack.md`, say what you will try and wait for a yes. Report the findings, worst
 first, and say what you didn't look at. Fix nothing until the user picks.
 
 The user said: {{args}}

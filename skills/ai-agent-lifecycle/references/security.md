@@ -18,6 +18,9 @@ Then go through the checklists named with this review, or run `lifecycle checkli
 applies, look in the code for it. In your notes, list what you checked, what didn't apply and what you couldn't tell. The codes
 refer to the OWASP Top 10 (2025, A01 to A10), API Security Top 10 (2023) and LLM Top 10 (2025).
 
+**Then try to break in.** If it touches sign-in, permissions, money, files, personal data or an AI model that can act, follow
+`references/attack.md` on a copy running on this machine. Say what you attacked and what held.
+
 Each finding gives the attack step by step, what the attacker gets, the file and line, how bad it is, and the fix. If you can
 prove it safely on this machine, do. Never test against anything live, and never print a secret you find: say where it is.
 
