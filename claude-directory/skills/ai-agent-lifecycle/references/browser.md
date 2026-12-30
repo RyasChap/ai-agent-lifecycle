@@ -33,7 +33,7 @@ Changing the viewport can reload the page, so take a new snapshot before you cli
 A page can look perfect and get full marks while it gives away a key. After the main task, search these for keys, tokens, email addresses and other people's data:
 1. **Requests:** the addresses, what's sent, and the whole answer. An answer with every user's email is a leak, even if the screen shows one name.
 2. **Messages:** what the code prints.
-3. **What's stored:** `evaluate_script` with `() => ({ local: Object.keys(localStorage), session: Object.keys(sessionStorage), cookies: document.cookie })`. A sign-in token there can be taken
+3. **What's stored:** list the names of everything in local storage, session storage and the cookies a script can read. A sign-in token there can be taken
    by any script on the page.
 4. **The code people download:** open the script files in the request list and search them. A key meant to be public, such as Supabase's publishable one, is fine if the database has its own rules.
 

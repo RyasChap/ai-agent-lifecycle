@@ -5,7 +5,7 @@ someone new would understand it sooner, not whether it's shorter.
 
 **Before you touch it**
 - Take what changed lately, or what they named. Not the whole project.
-- Know why it's like this. Read its callers, its tests and `git log -p` for the odd lines. Can't explain a line? Leave it, and ask.
+- Know why it's like this. Read its callers, its tests and the history of the odd lines. Can't explain a line? Leave it, and ask.
 - No test covers it? Write one that records what it does now, odd parts too, and see it pass first.
 - Leave it alone if it's about to be replaced, or if the plain version would be slower where speed was measured to matter.
 

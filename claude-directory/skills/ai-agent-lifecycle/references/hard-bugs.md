@@ -13,8 +13,8 @@ Reading the code and thinking is slow and often wrong. Take one of these from th
 
 | It | Take | Look for |
 |---|---|---|
-| **Uses the processor for nothing** | A profile of 10 to 30 seconds. Node: `--cpu-prof`. Python: `py-spy record`. Go: `pprof`. Linux: `perf`. Mac: `sample <pid>` | The widest bar, then who calls it. Often a timer, or drawing with no change |
-| **Hangs** | A picture of every thread, twice, a few seconds apart. Python: `py-spy dump`. Java: `jstack`. Go: `SIGQUIT`. Mac: `sample` | Threads at the same place both times, each waiting for something the other holds |
+| **Uses the processor for nothing** | A profile of 10 to 30 seconds. Use the profiler that comes with the language, the browser or the system | The widest bar, then who calls it. Often a timer, or drawing with no change |
+| **Hangs** | A picture of every thread, twice, a few seconds apart. Most languages and systems have a tool for it | Threads at the same place both times, each waiting for something the other holds |
 | **Grows until it dies** | Two memory pictures, with the same action done ten times between them | What there are ten more of, and the chain that still holds on to them: a listener, a cache, a timer |
 | **Dies without a word** | The system's own log and crash report, the exit code, and the memory limit. `137` usually means it was killed for memory | The last line before, and what else happened that second |
 | **Is slow now and then** | One trace of a slow case beside one of a fast case | The first place where they differ |
@@ -25,7 +25,7 @@ personal details: treat it like the database, and delete it afterwards.
 
 ## Cut the problem in half, again and again
 
-- **In time:** `git bisect run <test>`. It also works on a list of package versions, or on settings.
+- **In time:** git's bisect, with a test. The same halving works on a list of package versions, or on settings.
 - **In space:** put a check in the middle of the path. Right there already, or still wrong? Take that half.
 - **In data:** half the rows, half the file, until the smallest one that still fails.
 

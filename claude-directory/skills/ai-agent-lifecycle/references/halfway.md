@@ -40,5 +40,5 @@ check it. For each one: what is the person left with, and what are they told?
 - **Stop works** during anything longer than a moment, and leaves things as they were.
 - **The message names the real cause** and something the person can do. "Check your folder settings" is wrong when the disk is full.
 
-**Try it, don't imagine it.** A small disk image or a size limit for a full disk, a read-only folder, a file cut in half, `kill -9` partway, the network off. Never
+**Try it, don't imagine it.** A small disk image or a size limit for a full disk, a read-only folder, a file cut in half, the app stopped partway, the network off. Never
 fill the user's own disk or use their real files. Turn what you find into a test.

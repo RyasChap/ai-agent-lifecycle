@@ -32,4 +32,4 @@ Ready when: <a line in the log, or a page that shows real content>
 **Prove it before you save it.** From an empty copy, follow it word for word: start, check, do one feature, stop. Fix each step that wasn't quite true. Nobody has run it? Then it's a draft, so
 say that at the top.
 
-Offer to add its path to the project's `AGENTS.md` or `CLAUDE.md`. When a step turns out to be wrong, fix the file in the same change.
+Offer to link to it from the project's README. When a step turns out to be wrong, fix the file in the same change.

@@ -4,7 +4,7 @@ Stop adding things. Keep the error, the log and the steps before you change anyt
 
 1. **Make it happen,** with the shortest steps you can. What did they expect, and what did they get?
 2. **Find where it first goes wrong.** Follow the value back from where it crashed: screen, request, server, data, the build, another service, or the test itself.
-   It used to work? `git bisect run <the failing test>` finds the change.
+   It used to work? Let git's bisect find the change, with the failing test.
 3. **Make it small.** Take things away until only the bug is left. The cause often shows by itself.
 4. **Say the cause in one sentence, and prove it:** change only that, and watch the bug go away and come back. Two guesses were wrong? Stop guessing. Write down what you know
    for sure, and add a log line that splits the possibilities in half. A leak, a freeze, or only when live: `references/hard-bugs.md`.

@@ -1,8 +1,8 @@
 # Secrets, passwords and what gets committed (every project)
 
-- **.gitignore.** Are `.env` files, keys, certificates, local databases, backups and build output ignored? Then look at what's
-  really tracked: `git ls-files`. Ignoring a file that's already committed does nothing. An example file such as
-  `.env.example` should hold no real values. *(A02)*
+- **Files git should ignore.** Are the files with local settings and keys, certificates, local databases, backups and build output ignored? Then look at what's
+  really tracked. Ignoring a file that's already committed does nothing. An example
+  settings file should hold no real values. *(A02)*
 - **Secrets in code or history.** Keys, passwords and tokens in source, tests, config, logs, or old commits. One that was ever
   committed has to be replaced, not only deleted. *(A04, A07)*
 - **Secrets in what ships.** Anything in a browser bundle, an app or a public repository can be read by anyone. *(A02)*

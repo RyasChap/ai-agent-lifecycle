@@ -4,7 +4,7 @@
 - Run it and its tests before changing anything. If they already fail, tell the user now.
 - Follow one real request or click from start to finish, and find out why it's like that: `references/understand.md`.
 - Then search for every caller of what you'll change. Shared code, or a small change you don't trust? `references/impact.md`.
-- Odd code often has a reason. Look at `git log -p` or blame for the line before removing it.
+- Odd code often has a reason. Look at the line's history in git before removing it.
 
 **Using a library, a framework or an outside service?** Don't trust your memory. Find the version that's installed, read its official docs for the part you
 need, and follow those. If the docs and the project disagree, tell the user. For a service: `references/connect.md`.

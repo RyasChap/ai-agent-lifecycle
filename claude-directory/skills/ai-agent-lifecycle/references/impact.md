@@ -31,4 +31,4 @@ the break that a search doesn't show.
 **Answer with:** what it does, the fact it rests on and how sure (1 to 5), the real risks with `file:line` and how likely, what you checked and cleared, and the cheapest test that would catch
 the worst one. Couldn't prove it? Write "not proven" in the first line.
 
-Was the change moved onto a newer main branch, or edited after the check? The answer was for the old version. Compare `git diff` then and now, and check again what differs.
+Was the change moved onto a newer main branch, or edited after the check? The answer was for the old version. Compare the change then and now, and check again what differs.

@@ -11,4 +11,4 @@ things. The next session starts with "Lost, resumed" in `references/tracking.md`
 
 **Two sources disagree,** such as the spec and the code? Don't pick quietly. Say both, say which you'd follow, and ask if it matters.
 
-**The same mistake every session?** Suggest a line for the project's `AGENTS.md` or `CLAUDE.md`, and let the user decide: `references/docs.md`.
+**The same mistake every session?** Suggest a line for the project's own written rules, and let the user decide: `references/docs.md`.

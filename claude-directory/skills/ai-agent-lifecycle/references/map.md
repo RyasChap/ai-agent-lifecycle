@@ -56,7 +56,7 @@ Turns a cart into a paid order.
 **New product.** At Scope, one `planned` file for each thing in the first version, with its line, its words and its rules. At Architect, add
 Needs, Owns and where the code will go.
 
-**Existing project.** Look at the folders, at which files change most (`git log --since="6 months ago" --format= --name-only`), and at words that turn up across folders. Read
+**Existing project.** Look at the folders, at which files change most (git's history of the last six months), and at words that turn up across folders. Read
 enough to name the features, and write the files. Then look in the history for features that often change together but aren't linked. Look at why
 before you add a link. Start with what you're about to change and the busiest places. It doesn't have to be complete. Show the user the
 names and rules, and ask what's wrong: they know things the code doesn't.

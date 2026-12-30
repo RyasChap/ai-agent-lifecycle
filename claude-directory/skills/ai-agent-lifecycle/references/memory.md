@@ -10,8 +10,8 @@ The map says what's there: `references/map.md`. This is about the why, and about
 
 ## Ask before you guess
 
-Search `.ai-agent-lifecycle/` for the words: it holds the decisions, the spec, the map and the research. Then the history: `git log -i --grep="streaming parser"` finds commits that
-talk about it, and `git log -S "parseStream"` finds the ones that added or removed it.
+Search `.ai-agent-lifecycle/` for the words: it holds the decisions, the spec, the map and the research. Then git's history: look for
+commits whose message talks about it, and for the ones that added or removed the code by name.
 
 - **Do it when there's a reason:** someone says "didn't we already...", a choice has been made before, a line of code looks wrong but deliberate, or a
   fix feels familiar. Not on every turn. Memory nobody asked for fills the chat with guesses.

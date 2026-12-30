@@ -5,7 +5,7 @@ For "find the bugs", "what's wrong with this", or code the user just took over. 
 1. Read what's already known: a bugs file, open issues, decisions, and branches not merged yet. Say which of yours are new.
    Run the project's own check, and use the app once as a new user: `references/testing.md`. What already fails goes at the top of the list.
 2. Read what would hurt most if it were wrong, following a real request from start to finish: money, sign-in, saving and deleting, outside data. Then the files that
-   change most often: `git log --since="6 months ago" --format= --name-only | sort | uniq -c | sort -rn | head -20`.
+   change most often: count them in the git history of the last six months.
 3. Look for:
    - **Bugs.** Two people at once, an empty or huge input, an error nobody sees. For a failure partway, go through `references/halfway.md`.
    - **What's missing.** Nothing in the code points to it, so walk it as a person: forgot the password, change the email, get the data out, delete the
@@ -16,7 +16,7 @@ For "find the bugs", "what's wrong with this", or code the user just took over. 
    - **Risky code with no test.**
    - **Code to delete.** Never called, written twice, or already in a library that's installed. Check for callers in settings, scripts and other
      projects before you say so.
-   - **Shortcuts that ran out:** `git grep -nE "(//|#|--|/\*|<!--) *shortcut:"`.
+   - **Shortcuts that ran out:** search the code for comments that start with `shortcut:`.
 4. **Found one? Look for its twins.** Put the mistake in one line, such as "any error leads to a direct write", and search the whole project for that shape, not just
    the same words. List every place under the one finding, and say what you searched for.
 5. Try to prove each one wrong, and drop the ones you can't stand behind. Then label how sure you are:

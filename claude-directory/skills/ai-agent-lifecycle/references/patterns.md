@@ -38,7 +38,7 @@ export async function request(url: string, init: RequestInit & { seconds?: numbe
         if (!r.headers.get('content-type')?.includes('json')) throw new RequestError('The answer was not data', 'broken', r.status);
         return await r.json();
       }
-      throw new RequestError(`The server answered ${r.status}`, r.status >= 500 || r.status === 429 ? 'broken' : 'refused', r.status);
+      throw new RequestError('The server answered ' + r.status, r.status >= 500 || r.status === 429 ? 'broken' : 'refused', r.status);
     } catch (e) {
       if (signal?.aborted) throw e; // the caller changed their mind
       const error = e instanceof RequestError ? e
@@ -87,7 +87,6 @@ export function useLatest<T>(key: string, load: (signal: AbortSignal) => Promise
     );
     return () => stop.abort();
     // `load` is new on every render, so only the key decides when to load again
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
   return state.key === key ? state.value : { status: 'loading' };
 }
@@ -138,8 +137,8 @@ export function SaveForm({ save }: { save: (title: string, key: string) => Promi
   return (
     <form onSubmit={submit} noValidate>
       <label htmlFor={id}>Name</label>
-      <input id={id} ref={input} aria-invalid={problem !== ''} aria-describedby={`${id}-problem`} />
-      <p id={`${id}-problem`} role="alert">{problem}</p>
+      <input id={id} ref={input} aria-invalid={problem !== ''} aria-describedby={id + '-problem'} />
+      <p id={id + '-problem'} role="alert">{problem}</p>
       <button aria-disabled={saving}>{saving ? 'Saving…' : 'Save'}</button>
       <p role="status">{saved ? 'Saved' : ''}</p>
     </form>
@@ -201,7 +200,7 @@ type Query = (sql: string, values: unknown[]) => Promise<{ rowCount: number | nu
 
 export async function saveNote(query: Query, owner: string, id: string, text: string, version: number): Promise<'saved' | 'changed elsewhere'> {
   const r = await query(
-    'UPDATE notes SET text = $1, version = version + 1 WHERE id = $2 AND owner = $3 AND version = $4',
+    'UPDATE notes SET text = ?, version = version + 1 WHERE id = ? AND owner = ? AND version = ?',
     [text, id, owner, version],
   );
   return r.rowCount === 1 ? 'saved' : 'changed elsewhere'; // answer 409, then show both versions
@@ -218,7 +217,7 @@ export function mine<T extends { owner: string }>(row: T | undefined, user: stri
   return row;
 }
 
-/** A link somebody typed. `javascript:` and `data:` would run as code. */
+/** A link somebody typed. Some kinds of address run as code. */
 export function safeLink(typed: string): string | null {
   try {
     const url = new URL(typed);
@@ -250,8 +249,8 @@ export function answerFor(e: unknown, log: (id: string, e: unknown) => void): { 
 export function pageQuery(owner: string, after: { made: string; id: string } | null, size = 50): { sql: string; values: unknown[] } {
   const limit = Math.min(Math.max(1, Math.trunc(size) || 50), 100);
   return after
-    ? { sql: 'SELECT * FROM notes WHERE owner = $1 AND (made, id) < ($2, $3) ORDER BY made DESC, id DESC LIMIT $4', values: [owner, after.made, after.id, limit] }
-    : { sql: 'SELECT * FROM notes WHERE owner = $1 ORDER BY made DESC, id DESC LIMIT $2', values: [owner, limit] };
+    ? { sql: 'SELECT * FROM notes WHERE owner = ? AND (made, id) < (?, ?) ORDER BY made DESC, id DESC LIMIT ?', values: [owner, after.made, after.id, limit] }
+    : { sql: 'SELECT * FROM notes WHERE owner = ? ORDER BY made DESC, id DESC LIMIT ?', values: [owner, limit] };
 }
 ```
 
