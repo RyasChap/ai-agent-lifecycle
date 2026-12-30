@@ -28,6 +28,10 @@ SWAPS = {
     MAIN + "SKILL.md": [
         ("\n`lifecycle map --code` does the same for the code itself: what's in a file, and who calls what. Both: `references/map.md`.", " How: `references/map.md`."),
         ("| Ask another company's model | `references/second-opinion.md` |\n", ""),
+        # The directory is shared with ChatGPT, where there may be no project and no terminal.
+        ("\n**The map is this project's memory.", "\n**No project folder or no terminal here,** such as in a chat on a phone? Skip the `lifecycle` and `reviews` commands and the files they keep. Do the thinking in the chat:\n"
+         "shape or check an idea, interview, scope, plan, price, review text they paste, ask the committee. Say once that building, testing and tracking need the project open.\n\n"
+         "**The map is this project's memory."),
     ],
     SCRIPT: [
         ("# ---------- hook ----------\n[...]# ---------- entry ----------", "# ---------- entry ----------"),
