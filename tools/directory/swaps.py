@@ -249,7 +249,7 @@ POLICY = {
         ("Needs Chrome and Node 22.12 or later. Look for tools named `take_snapshot`, `list_network_requests` and `performance_start_trace`. **Not there?**[...]tools show up. Never connect",
          "This guide is for people who already have Chrome's tools connected. Look for tools named `take_snapshot`, `list_network_requests` and `performance_start_trace`. **Not there?** Don't add them. Use the project's own\n"
          "Playwright, or ask the user to open Chrome's DevTools and tell you what the Console and Network tabs show. Never connect"),
-        (" with `--autoConnect` or `--browserUrl`, unless they ask: you'd see everything they can.", ": you'd see everything they can."),
+        (", with `--autoConnect` or `--browserUrl`, unless they ask: you'd see everything they can.", ": you'd see everything they can."),
         ("No tools and no yes? Do what you\ncan with Playwright, and say what you couldn't see.", "Say what you couldn't see."),
     ],
     R + "committee.md": [("Still close, and costly to get wrong? Offer a model from another company as an extra reader: `references/second-opinion.md`.", "Still close, and costly to get wrong? Say so, and suggest the user asks someone they trust.")],

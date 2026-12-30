@@ -4,7 +4,7 @@ Two tools, two jobs. **Playwright** repeats what a person does, so it's for test
 message, style, slow frame and leak. Use it to find out why, or to look for what nobody would notice on the screen. Then turn what you found into a Playwright test.
 
 This guide is for people who already have Chrome's tools connected. Look for tools named `take_snapshot`, `list_network_requests` and `performance_start_trace`. **Not there?** Don't add them. Use the project's own
-Playwright, or ask the user to open Chrome's DevTools and tell you what the Console and Network tabs show. Never connect to the browser the user is signed in to,: you'd see everything they can. Say what you couldn't see.
+Playwright, or ask the user to open Chrome's DevTools and tell you what the Console and Network tabs show. Never connect to the browser the user is signed in to: you'd see everything they can. Say what you couldn't see.
 
 ## The round
 
