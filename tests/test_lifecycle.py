@@ -28,7 +28,8 @@ class Repo(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.dir = os.path.realpath(tmp.name)
         self.env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@example.com", GIT_COMMITTER_NAME="t",
-                        GIT_COMMITTER_EMAIL="t@example.com", GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
+                        GIT_COMMITTER_EMAIL="t@example.com", GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1",
+                        PYTHONPATH=os.path.join(os.path.dirname(os.path.abspath(__file__)), "machine"))
         self.git("init", "-q", "-b", "main")
         self.write("shop.py", APP)
         self.write("tests/__init__.py", "")
@@ -1276,15 +1277,13 @@ class Team(Repo):
         self.grow()
         out = self.pt("team", "--start", "--go", "yes", "--builders", "400")
         self.assertIn("New builder: Nicer receipt", out)
-        self.assertEqual("may slow it down" in out, self.fits() < 400)
+        self.assertIn("may slow it down", out)
 
-    def fits(self):
-        import importlib.util
-        spec = importlib.util.spec_from_file_location("lifecycle_script", SCRIPT)
-        m = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(m)
-        self.assertTrue(1 <= m.machine_fits())
-        return m.machine_fits()
+    def test_a_small_computer_gets_one_builder_unless_someone_says_more(self):
+        self.grow()
+        self.env.update(TEST_CORES="2", TEST_GB="7")
+        self.assertIn("This starts 1 builder: Cap the discount.", self.pt("team", "--start", code=2))
+        self.assertIn("New builder: Nicer receipt", self.pt("team", "--start", "--go", "yes", "--builders", "2"))
 
     def test_it_refuses_what_a_builder_could_not_work_with(self):
         self.grow("Cap the discount [cart]")
