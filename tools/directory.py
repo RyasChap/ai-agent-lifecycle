@@ -32,6 +32,9 @@ ADDED = {SKILL + "references/tracking.md": "references/tracking.md", "README.md"
 
 # Nothing may lean on a program that isn't here, install one, or look like code the directory refuses.
 # A word check reads every file, so these go even where they're harmless. Commands need two variables of Claude Code's own.
+# People who installed it only get an update when this number goes up. Raise it for a change to this version alone. It gives way once the
+# full plugin's number is higher.
+OWN_VERSION = "0.41.1"
 REFUSED = [
     ("a script that isn't in this version", r"lifecycle\.py|reviews\.py|\b(accessibility|looks)\.mjs|`scripts/|<this skill>"),
     ("a command of the script", r"(?m)(^\s*|`)(lifecycle|reviews) (?!of\b)[a-z]+"),
@@ -140,6 +143,8 @@ def files():
     full = json.loads(read(os.path.join(ROOT, ".claude-plugin", "plugin.json")))
     manifest = {"name": full["name"], "displayName": "AI Agent Lifecycle"}
     manifest.update({k: full[k] for k in ("version", "description")})
+    number = lambda v: [int(n) for n in v.split(".")]
+    manifest["version"] = max(full["version"], OWN_VERSION, key=number)
     manifest["author"] = dict(full["author"], name="Ryas Chapman")  # the listing shows the legal name, as the website does
     manifest.update({"homepage": "https://aiagentlifecycle.com", "repository": full["repository"], "license": full["license"], "keywords": full["keywords"],
                      "supportUrl": full["repository"] + "/issues", "privacyPolicyUrl": "https://aiagentlifecycle.com/privacy"})
