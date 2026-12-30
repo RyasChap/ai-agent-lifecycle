@@ -126,9 +126,10 @@ def files():
     out["LICENSE"] = read(os.path.join(ROOT, "LICENSE"))
     full = json.loads(read(os.path.join(ROOT, ".claude-plugin", "plugin.json")))
     manifest = {"name": full["name"], "displayName": "AI Agent Lifecycle"}
-    manifest.update({k: full[k] for k in ("version", "description", "author")})
+    manifest.update({k: full[k] for k in ("version", "description")})
+    manifest["author"] = dict(full["author"], name="Ryas Chapman")  # the listing shows the legal name, as the website does
     manifest.update({"homepage": "https://aiagentlifecycle.com", "repository": full["repository"], "license": full["license"], "keywords": full["keywords"],
-                     "supportUrl": full["repository"] + "/issues"})
+                     "supportUrl": full["repository"] + "/issues", "privacyPolicyUrl": "https://aiagentlifecycle.com/privacy"})
     out[".claude-plugin/plugin.json"] = json.dumps(manifest, indent=2, ensure_ascii=False) + "\n"
     return out, {p: h.hexdigest()[:16] for p, h in sorted(seen.items())}
 
