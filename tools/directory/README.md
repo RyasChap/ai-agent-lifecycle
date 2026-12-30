@@ -68,7 +68,7 @@ Start wherever you are, and stop when you have what you need. Validate, Scope, D
 This is the guides-only version. It holds text and one picture: no hooks, no scripts, no server.
 
 - **Nothing here can stop your agent.** The guides tell it to run the tests, look for weakened checks, get a review and wait for your yes. It writes down what it did, and you have only its word for it. Read the report before you merge.
-- **It works by hand.** Your agent keeps the notes, counts the reviews and moves the cards on a board by hand, so it can make mistakes there.
+- **It works by hand.** Your agent keeps the notes, counts the reviews and updates the board by hand, so it can make mistakes there.
 - **It can't tell you if people will pay.** It ends the first step with the cheapest way to find out.
 
 ## What it reads, writes and sends
@@ -78,7 +78,6 @@ This is the guides-only version. It holds text and one picture: no hooks, no scr
 - **It adds nothing to your computer.** Apart from the packages your own project needs, it doesn't install anything: no programs, plugins or tool servers. It doesn't change your settings or leave anything running.
 - **It can use what you already have.** When you ask, your agent may search the web, run your project's own tests, or read from tools you've connected, such as GitHub issues, app reviews or support messages. Those can include people's names.
 - **It sends nothing by itself.** Pushing a branch, opening a pull request or releasing goes through your own accounts, and your agent asks first.
-- **A GitHub board is optional.** Say yes to one, and your agent puts the plan on it as issues and cards, using the GitHub program you're already signed in to. In a public project, anyone can read them.
 - **Security checks are for your own work.** The guide that tries to break in works only on a test copy on your computer, after your yes.
 
 ## Help

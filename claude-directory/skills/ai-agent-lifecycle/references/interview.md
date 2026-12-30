@@ -57,7 +57,7 @@ those as guesses.
 ```
 
 Show it to them, fix what they correct, and wait for a yes before you build. Everything after comes from it: each line under "In" becomes one or more
-pieces in the plan, marked with its number, each piece can be a card on their board (`references/board.md`), and reviewers check the work against it.
+pieces in the plan, marked with its number, each piece can be a card on the board (`references/board.md`), and reviewers check the work against it.
 
 **Several products in one?** If parts of it could be built and tested without the others, such as accounts, billing and the shop, first show a short list of them: what each does, what it needs from the
 others, and which comes first. Get a yes on that, then write a spec for one at a time.
