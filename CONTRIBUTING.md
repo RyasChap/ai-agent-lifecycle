@@ -20,6 +20,8 @@ open an issue and pick "It got something wrong" or "I tried it on a real project
    `claude-directory/` is the guides-only version for Claude's plugin directory. The second line makes it from the full plugin, so don't edit it by
    hand: its own wording is in `tools/directory/`.
 
+   The version for OpenAI's plugin directory isn't kept in git. `python3 tools/openai.py lifecycle.zip` builds it, and its own wording is in that file.
+
 4. Open a pull request that says what went wrong before and how you know it's better now.
 
 ## What gets merged

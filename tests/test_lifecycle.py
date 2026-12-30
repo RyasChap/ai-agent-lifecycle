@@ -771,6 +771,23 @@ class Packaging(Repo):
         kinds = {os.path.splitext(f)[1] or f for d, _, names in os.walk(os.path.join(self.ROOT, "claude-directory")) for f in names if f != ".DS_Store"}
         self.assertEqual(kinds, {".md", ".json", ".png", "LICENSE"})
 
+    def test_the_openai_version_is_whole_and_its_script_works(self):
+        made = os.path.join(self.dir, "made")
+        p = subprocess.run([sys.executable, os.path.join(self.ROOT, "tools/openai.py"), "--folder", made], capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        with open(os.path.join(made, ".codex-plugin/plugin.json"), encoding="utf-8") as f:
+            look = json.load(f)["interface"]
+        self.assertTrue(len(look["displayName"]) <= 30 and len(look["shortDescription"]) <= 30, look)  # OpenAI's limits
+        self.assertTrue(os.path.exists(os.path.join(made, look["logo"])))
+        commands = {f[:-3] for f in os.listdir(os.path.join(self.ROOT, "commands")) if f.endswith(".md")}
+        self.assertEqual(commands | {"ai-agent-lifecycle"}, set(os.listdir(os.path.join(made, "skills"))))
+        self.assertIn("run one of %d skills" % len(commands), look["longDescription"])
+        script = os.path.join(made, "skills/ai-agent-lifecycle/scripts/lifecycle.py")
+        for args in (("start", "Add discounts", "--done", "10% off 200 is 180"), ("map", "--suggest"), ("recall", "discounts"), ("next",)):
+            p = subprocess.run([sys.executable, script, *args], cwd=self.dir, env=self.env, capture_output=True, text=True)
+            self.assertNotIn("Traceback", p.stderr)
+            self.assertEqual(p.returncode, 0, "%s: %s" % (args, p.stderr))
+
     def test_the_example_in_the_readme_works(self):
         ex = os.path.join(self.ROOT, "examples")
         for args in (("add", ex + "/made-up-reviews.csv", "--app", "NoteFast", "--source", "made up"),
