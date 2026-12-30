@@ -48,4 +48,5 @@ let it tell you which pieces can be built at the same time. `(S1)` is the line i
 a piece, and no piece is something they didn't ask for. `lifecycle update` finds a line that nothing is for. To let the user follow it on GitHub, offer a board: `references/board.md`. Tick a piece when it's merged. Each piece is its own
 task: reopen the task for the first one with `lifecycle start --force "<piece>"`, which takes its Done lines from the plan, then
 `lifecycle design` again. High risk carries over to the next piece, and each high-risk piece needs its own yes.
-Finish one before you start another.
+Finish one before you start another. The script notices when a task isn't one of the pieces, ticks several, or adds code that belongs to another one, and it
+isn't ready until you split it or say why with `lifecycle whole "<why>"`. "It was quicker" isn't a reason: nobody can review or undo seven pieces at once.

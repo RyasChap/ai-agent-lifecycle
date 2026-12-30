@@ -95,6 +95,57 @@ class Repo(unittest.TestCase):
         return json.loads(out)["hookSpecificOutput"]["permissionDecision"] if "hookSpecificOutput" in out else "allow"
 
 
+class OnePiece(Repo):
+    PLAN = ".ai-agent-lifecycle/plan.md"
+    TWO = ("# Plan\n- [ ] Pay by card (S1) (3 points) [payments]\n  Done: a card is charged once\n"
+           "- [ ] Send a receipt (S2) (2 points) [email]\n  Done: an email arrives\n")
+
+    def plan_first(self):
+        self.write(self.PLAN, self.TWO)
+        self.commit("plan")
+
+    def test_a_task_for_the_whole_plan_is_noticed(self):
+        self.plan_first()
+        self.assertIn("this isn't one of them", self.pt("start", "The whole shop", "--done", "it sells"))
+        self.assertNotIn("pieces left, and this task", self.pt("next"))  # nothing built yet
+        self.good_change()
+        self.assertIn("TOO MUCH AT ONCE: the plan has 2 pieces left", self.pt("check"))
+        self.assertIn('start --force "Pay by card"', self.pt("ready", code=1))
+        self.assertIn("say why", self.pt("whole", "quicker", code=2))
+        self.pt("whole", "A broken total that nobody had planned for")
+        self.assertNotIn("TOO MUCH", self.pt("check"))
+        self.assertNotIn("pieces left, and", self.pt("ready", code=1))
+
+    def test_one_piece_goes_through_and_its_tick_is_fine(self):
+        self.plan_first()
+        self.assertNotIn("isn't one of them", self.pt("start", "Pay by card"))
+        self.good_change()
+        self.write(self.PLAN, self.TWO.replace("[ ] Pay", "[x] Pay"))
+        self.assertNotIn("TOO MUCH", self.pt("check"))
+
+    def test_ticking_two_is_noticed(self):
+        self.plan_first()
+        self.pt("start", "Pay by card")
+        self.good_change()
+        self.write(self.PLAN, self.TWO.replace("[ ]", "[x]"))
+        self.assertIn("ticks 2 pieces of the plan at once", self.pt("check"))
+
+    def test_building_the_next_piece_too_is_noticed(self):
+        self.with_map()
+        self.plan_first()
+        self.pt("start", "Pay by card")
+        self.write("pay/refund.py", "x = 2\n")
+        self.assertNotIn("TOO MUCH", self.pt("check"))
+        self.write("mail/receipt.py", "x = 2\n")
+        self.assertIn("builds another piece of the plan too: Send a receipt", self.pt("check"))
+
+    def test_a_docs_fix_is_left_alone(self):
+        self.plan_first()
+        self.pt("start", "Fix a typo", "--done", "it reads well")
+        self.write("README.md", "Better words\n")
+        self.assertNotIn("TOO MUCH", self.pt("check"))
+
+
 class Pipeline(Repo):
     def test_the_whole_way_through(self):
         self.start()

@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "lifecycle",
-  "version": "0.35.1",
+  "version": "0.36.0",
   "description": "The whole software development lifecycle (SDLC) for AI coding agents: validate an idea, scope, design, architect, code, inspect, release (CI/CD and deployment) and monitor, with security at every step and a committee for hard choices.",
   "author": {
     "name": "RyasChap",

@@ -1035,6 +1035,8 @@ def missing(t, cfg, tree):
     if not changed(t["base"], tree):
         return ([("nobody has decided what to draw or write down", "lifecycle design")] if undecided(t) else []) + [
             ("nothing has changed yet", "make the change")]
+    if tier != "low" and swallowed(t, cfg, tree):
+        todo.append(swallowed(t, cfg, tree))
     if tier == "high" and not t.get("approved"):
         todo.append(("high-risk change: the owner hasn't approved the plan",
                      'show the owner the plan, then: lifecycle approve "<their words>"'))
@@ -1069,6 +1071,35 @@ def missing(t, cfg, tree):
         elif not approval(t, cfg, role, tree):
             todo.append(("%s hasn't approved this version" % role, "lifecycle brief %s" % ("all" if role in together else role)))
     return todo
+
+
+def swallowed(t, cfg, tree):
+    """(what's wrong, how to fix it) when one task builds more of the plan than one piece, so nobody could review it piece by piece."""
+    files = changed(t["base"], tree)
+    if t.get("whole") or not any(is_code(p, cfg) for _, p in files):
+        return None
+    pieces = plan_cards()
+    left = [c for c in pieces if not c["ticked"]]
+    mine = next((c for c in pieces if is_task(c, t)), None)
+    before = git("show", "%s:%s" % (t["base"], PLAN), check=False)
+    old = {c["title"] for c in cards(before.stdout) if c["ticked"]} if before.returncode == 0 else set()
+    old |= merged_cards()[1]
+    ticked = [c["title"] for c in pieces if c["ticked"] and c["title"] not in old]
+    if len(ticked) > 1:
+        return ("this change ticks %d pieces of the plan at once: %s" % (len(ticked), "; ".join(ticked[:3])),
+                'untick all but one, and give the others their own task. If they really belong together: lifecycle whole "<why>"')
+    if len(left) > 1 and not mine:
+        first = next((c for c in left if not c["waiting"]), left[0])
+        return ("the plan has %d pieces left, and this task isn't one of them" % len(left),
+                'build one piece at a time: lifecycle start --force "%s". Something the plan doesn\'t cover? lifecycle whole "<why>"' % first["title"])
+    m = load_map()
+    new = [p for s, p in files if s == "A" and is_code(p, cfg)]
+    also = [c["title"] for c in left if mine and c is not mine and any(
+        f in m and f not in mine["features"] and any(covers(m[f]["code"], p) for p in new) for f in c["features"])]
+    if also:
+        return ("this looks like it builds another piece of the plan too: %s" % "; ".join(also[:3]),
+                'move that to its own task. If they really belong together: lifecycle whole "<why>"')
+    return None
 
 
 # ---------- commands ----------
@@ -2018,6 +2049,9 @@ def cmd_start(a):
     print("Started: %s\nBase: %s" % (a.goal, short(base)))
     for line in story["story"] if story else []:
         print("  " + line)
+    left = [c for c in plan_cards() if not c["ticked"]]
+    if len(left) > 1 and not story:
+        print("The plan has %d pieces left, and this isn't one of them. Building one? Start it by its name, such as: %s" % (len(left), left[0]["title"]))
     already = len(changed("HEAD", tree_now()))
     if already:
         print("%d file%s already changed but not committed, so they count as part of this task. If they are "
@@ -2110,6 +2144,8 @@ def cmd_check(a):
     if not command:
         raise Problem("no fast check is set; use: lifecycle check", USAGE)
     tree = tree_now()
+    if tier_of(t, cfg, tree)[0] != "low" and swallowed(t, cfg, tree):
+        print("TOO MUCH AT ONCE: %s.\n  -> %s" % swallowed(t, cfg, tree))
     done = passing(t, kind, tree)
     if done and not a.again:
         print("PASS (already proven for %s, saved %ss)" % (short(tree), done["seconds"]))
@@ -2147,6 +2183,16 @@ def cmd_check(a):
               "you tried, what you now believe the cause is, and what you need." % t["streak"])
         return STOP
     return FAIL
+
+
+def cmd_whole(a):
+    """The reason this task is more than one piece of the plan. It ends up in the report, where the owner reads it."""
+    if len(a.why.split()) < 3:
+        raise Problem("say why, in a sentence the owner can judge", USAGE)
+    t = task()
+    t["whole"] = " ".join(a.why.split())
+    save(task_file(), t)
+    print("Noted, and it goes in the report: %s" % t["whole"])
 
 
 def cmd_tried(a):
@@ -2785,6 +2831,8 @@ def report(t, cfg, tree):
         rounds = len([x for x in t["reviews"] if x["role"] == role])
         rows.append("| %s | approved in round %d%s: %s |"
                     % (ROLES[role].capitalize(), rounds, "" if r["tree"] == tree else ", before a small fix that another reviewer checked", " ".join(r["notes"].split()).replace("|", "\\|")))
+    if t.get("whole"):
+        rows.append("| More than one piece of the plan | %s |" % t["whole"].replace("|", "\\|"))
     if t.get("approved"):
         rows.append("| Owner's approval of the plan | %s |" % t["approved"].replace("|", "\\|"))
     if design_rows(t):
@@ -2971,6 +3019,8 @@ def parser():
     c.add_argument("ref", nargs="?")
     c = add("tried", cmd_tried, "write down what you saw when you used it by hand")
     c.add_argument("what"); c.add_argument("--saw", required=True); c.add_argument("--failed", action="store_true")
+    c = add("whole", cmd_whole, "say why this task isn't one piece of the plan")
+    c.add_argument("why")
     add("checklists", cmd_checklists, "which security checklists fit this project")
     c = add("guard", cmd_guard, "find tests and checks this change made weaker")
     c.add_argument("--allow"); c.add_argument("--why")
