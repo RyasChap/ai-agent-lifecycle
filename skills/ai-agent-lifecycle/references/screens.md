@@ -40,6 +40,24 @@ something finished feels, such as "bolder" or "calmer": `references/restyle.md`.
   when large), and colour is never the only signal. The rest: `references/accessibility.md`.
 - Fonts, icons and pictures are ones you're allowed to use. Note where they came from.
 
+## Make it look shipped
+
+What separates a screen people would pay for from a drawing of one:
+
+- **Fill it like a normal day.** Eight real rows, not three. Prices, times and names that fit together. A chart has uneven, believable
+  movement and labelled ends. If a number is a total, the parts add up to it.
+- **Use real pictures.** A photo of food, a room or a product, never a coloured shape standing in for one. Use the owner's own, or ones whose
+  license allows it, and keep the credit. For a place, use real map data such as OpenStreetMap, with its credit. A made-up map looks made up.
+- **Controls stay their normal size.** On a phone most text is 13 to 17 points, buttons are 44 to 52 high and icons about 24. When something looks
+  empty, it needs better content, not bigger buttons.
+- **Room around every group.** Nothing touches or crowds. If a form looks squeezed, widen its column or take a field away before you make the
+  text smaller.
+- **One screen, one job, one main button.** The rest is quieter. Set the status bar, tab bar and safe areas the way the platform does.
+- **Give each product its own hand.** Two apps by the same person shouldn't share a card, a corner and a shadow.
+- **Backgrounds are sharp.** Draw a pattern or shader at the screen's real pixel size. Banding, blur by accident and stretched pictures look cheap.
+- **Look at three finished products in the same field first,** and say what they do that yours doesn't. Learn the density, order and spacing.
+  Never copy the design.
+
 ## Look at it
 
 `npx -y -p playwright@1.66.1 node <this skill>/scripts/looks.mjs <address>` points out the habits in step 4 and small layout faults. They're

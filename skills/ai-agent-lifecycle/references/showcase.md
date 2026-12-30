@@ -46,6 +46,25 @@ On a web page, plain HTML and CSS is often enough. For a video file, [Remotion](
 [Prompt Motion](https://prompt-motion.com), a free library of motion videos with the prompt behind each one. Borrow the pacing or the technique,
 never the finished design, and credit the maker if you use their prompt.
 
+### Two shapes that work well
+
+**A flight over the page.** For a landing page that's worth showing off. Lay the finished page flat on a plain light floor, and let one camera travel
+from the top to the bottom, then rise until the whole page fits, and land back on the first section with the closing line above it.
+- Finish the page first. Take one tall picture of it, and separate pictures of the cards, photos and products, with where each one sat.
+- Lift those pieces slightly toward the camera with a soft shadow. Small lifts look real, and big ones look like a toy.
+- One path, always moving forward, easing only at the start and end. No cuts and no text over it before the last scene.
+- Keep nearly the full width of the page in view, so headings aren't cut off.
+
+**A short product film.** About 12 seconds and eight quick scenes: the name arrives, one press, the icon, someone typing a request, the answer, two
+things it can do, the logo, and the name once more.
+- Each scene is already moving when it appears and speeds up as it leaves, so the cuts feel like one motion.
+- Two or three colours on a pale background. Blur follows the direction of movement.
+- Music sets the cuts. Put the hardest cut on the first strong beat, with a soft sound on each press.
+
+For both: ask for the name, logo, page and closing line, or choose sensible ones and say so. Show four to seven stills, and wait for a yes before
+making the full video. Say plainly if you can't make a video file here, or can't hear the sound. On a page it plays silently with a button for sound,
+another to pause, and a still for people who want less motion.
+
 ## A page that shows a lot of examples
 
 - Make them differ: subject, colour, type, layout and mood. Ten cards in one style are one example.
