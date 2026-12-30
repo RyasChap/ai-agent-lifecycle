@@ -268,6 +268,7 @@ Some work needs more than the step's own guide, so the agent opens one of these 
   the exact packages installed, or changes what agents are told or allowed to do. Anyone can ask for one, and then the change can't go out without
   their approval.
 - **Release:** secrets, access, and a yes from you that names the exact version.
+- **Attacks:** when a change touches sign-in, permissions, money, files, personal data or an AI model that can act, it tries to break into a copy on your machine, then repeats the attack after the fix.
 - **Whole project:** `/lifecycle:security` looks at all of it, including old commits, build workflows, MCP servers and personal data.
 
 The security engineer gets named checks, matched to OWASP's lists, and only the ones that fit your project:

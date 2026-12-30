@@ -16,11 +16,12 @@ code, or when the user asks. Read only: report first, and fix only what the user
    installed skills: who wrote them, what may they run, and can they change without anyone noticing?
 5. **List the personal data.** What's collected, why, where it goes, who sees it, how long it stays and how it's deleted, copies, search and backups included. Compare that with what the privacy
    policy or store listing says.
-6. **Have the serious findings checked** by a fresh agent that tries to prove each one wrong. Drop what it can.
+6. **Attack it.** With the user's yes, run a copy on this machine and follow `references/attack.md`, worst first. Change none of the project's code.
+7. **Have the serious findings checked** by a fresh agent that tries to prove each one wrong. Drop what it can.
 
 Report: what to fix now, what to fix soon, what is accepted and by whom, and what wasn't looked at. Each finding needs a file, a
 line and a way it could really happen. Found a live secret? Tell the user first: replace it, then remove it. Deleting the line
 isn't enough. Never print it. Don't put open holes in a public issue or a public repository.
 
-This is a careful read, not a penetration test or legal advice. For health, money or many people's data, say a human
+This is a careful read and an honest try at breaking in, not a certified penetration test or legal advice. For health, money or many people's data, say a human
 specialist should look too.
