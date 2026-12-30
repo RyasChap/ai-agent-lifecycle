@@ -38,6 +38,7 @@ made in one agent can be found from another.
 If it's there, use its `recall` tool, or the line `lifecycle recall` prints. Then:
 
 - Looking for a conclusion? Search only what the agent wrote: `--role assistant --type text`. Logs and diffs repeat the topic and hide the answer.
+- **It always shows its closest passages, even when none of them answers.** Read them first. If none does, say you didn't find it.
 - A hit is one passage, not the whole talk. Run the `get` line under it to read what came before and after.
 - `--repo owner/name` stays in one project. `--since 2026-11-01` stays recent.
 - Found a real decision that nobody wrote down? Offer to log it with `lifecycle decide`. Then everyone on the project has it, not just this computer.
@@ -50,7 +51,8 @@ If it's there, use its `recall` tool, or the line `lifecycle recall` prints. The
 - It downloads its search models once from Hugging Face, and counts installs without a name. `DO_NOT_TRACK=1` turns the counting off.
 
 The install line for their system is in [its README](https://github.com/huggingface/funes#get-funes). Let them run it, then `funes add claude`, or `codex`, `pi`, `hermes` or `agy`.
-If they say no: `lifecycle used --no "past chats"`.
+On Linux, Claude Code, Codex and Antigravity also need `jq`. A Mac has it from macOS 15 on. If it offers to push the memory to Hugging Face, no keeps it on this computer.
+If they say no to all of it: `lifecycle used --no "past chats"`.
 
 **It can also share a memory** with a team, or make it public, through Hugging Face. Old chats hold customer names, private code and passwords
 someone pasted. Funes takes out the passwords it recognizes, not the rest. Never run `funes push`, or `funes bind` or `funes add` with a shared memory's name, unless the user asks for
