@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+"""Makes claude-directory/, the guides-only version for Claude's plugin directory, from the full plugin.
+
+The directory takes no hooks and no scripts from an organization that isn't Verified, so every step that leans on lifecycle.py is
+reworded here to be done by hand. Everything else is copied, so a change to a guide reaches both versions.
+
+    python3 tools/directory.py          write it
+    python3 tools/directory.py --seen   the same, after you changed the wording for lines that are different in the full plugin
+    python3 tools/directory.py --check  fail if it's out of date, or holds something the directory refuses
+"""
+import hashlib
+import json
+import os
+import re
+import sys
+
+ROOT = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+OUT = os.path.join(ROOT, "claude-directory")
+OWN = os.path.join(ROOT, "tools", "directory")  # whole pages written for this version
+SEEN = os.path.join(OWN, "seen.json")  # what the replaced lines said when their new wording was written
+ICON = ".claude-plugin/icon.png"  # the portal finds it there by itself
+SKILL = "skills/ai-agent-lifecycle/"
+GAP = "[...]"  # in a swap: anything between the two ends
+sys.path.insert(0, OWN)
+from swaps import SWAPS  # noqa: E402
+
+# Full pages of our own. The first group replaces a page of the full plugin, so a change there has to be looked at.
+REPLACED = {SKILL + "references/board.md", SKILL + "references/team.md", SKILL + "references/loop.md"}
+ADDED = {SKILL + "references/tracking.md": "references/tracking.md", "README.md": "README.md"}
+
+# Nothing may lean on a program that isn't here, install one, or look like code the directory refuses.
+REFUSED = [
+    ("a script that isn't in this version", r"lifecycle\.py|reviews\.py|\b(accessibility|looks)\.mjs|`scripts/|<this skill>"),
+    ("a command of the script", r"(?m)(^\s*|`)(lifecycle|reviews) (?!of\b)[a-z]+"),
+    ("words about a script that isn't here", r"(?i)\b(the|this) script\b(?! files| in the pull request)"),
+    ("a settings file only the script reads", r"config\.json|standards\.json|board\.json|themes\.json"),
+    ("something that downloads and runs code", r"\b(npx (?!skills)|npx [@\w.-]+@|uvx |pipx run|bunx |brew install|(npm|pnpm|yarn|pip3?|uv tool|cargo|go|gem) (install|add) |curl [^\n]*\|)"),
+    ("a program that reads past chats, which the directory's policy rules out", r"(?i)\bfunes\b"),
+    ("a program this version leaves out", r"(?i)\bgraphify\b|\brtk\b"),
+    ("a key taken from the user's machine", r"\$\{?[A-Z_]*(KEY|TOKEN|SECRET)\b"),
+    ("words the portal reads as downloading and running code", r"`eval`"),
+    ("a shell line that runs by itself", r"!`"),
+]
+
+
+def read(path):
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
+def fence(text):
+    """Indented code becomes a fenced block: the directory reads code outside a fence as a script."""
+    out, lines, base, i, inside = [], text.split("\n"), 0, 0, False
+    while i < len(lines):
+        line = lines[i]
+        if line.lstrip().startswith("```"):
+            inside = not inside
+        if not inside and line.strip():
+            indent = len(line) - len(line.lstrip())
+            after_blank = i == 0 or not lines[i - 1].strip()
+            if after_blank and indent >= base + 4:
+                end = i
+                while end < len(lines) and (not lines[end].strip() or len(lines[end]) - len(lines[end].lstrip()) >= base + 4):
+                    end += 1
+                while not lines[end - 1].strip():
+                    end -= 1
+                pad = " " * base
+                out += [pad + "```text"] + [pad + x[base + 4:] if x.strip() else "" for x in lines[i:end]] + [pad + "```"]
+                i = end
+                continue
+            item = re.match(r"( *)([-*]|\d+\.) +", line)
+            if item and indent < base + 4:
+                base = item.end()
+            elif after_blank and indent < base:
+                base = indent
+        out.append(line)
+        i += 1
+    return "\n".join(out)
+
+
+def swap(path, text, seen):
+    for old, new in SWAPS.get(path, []):
+        first, _, last = old.partition(GAP)
+        start = text.find(first)
+        if start < 0 or text.count(first) != 1:
+            sys.exit("%s: this has to be there once, so its wording for the directory needs another look:\n  %s" % (path, first[:120]))
+        end = start + len(first)
+        if last:
+            end = text.find(last, end)
+            if end < 0:
+                sys.exit("%s: the end of a replaced part is gone:\n  %s" % (path, last[:120]))
+            end += len(last)
+        seen.setdefault(path, hashlib.sha256()).update(text[start:end].encode())
+        text = text[:start] + new + text[end:]
+    return text
+
+
+def command(text):
+    text, n = re.subn(r"Its guides and scripts sit\nbeside it, in `references/` and `scripts/`\.\n\nRun `lifecycle used \w+` and fit what you suggest to what it says\.\n",
+                      "Its guides sit beside it,\nin `references/`.\n\n", text)
+    if n != 1:
+        sys.exit("A command no longer starts the way the others do")
+    return text
+
+
+def files():
+    seen, out = {}, {}
+    for top in ("commands", SKILL + "references"):
+        for folder, _, names in os.walk(os.path.join(ROOT, top)):
+            for name in names:
+                path = os.path.relpath(os.path.join(folder, name), ROOT).replace(os.sep, "/")
+                if name.endswith(".md"):
+                    out[path] = read(os.path.join(ROOT, path))
+    out[SKILL + "SKILL.md"] = read(os.path.join(ROOT, SKILL + "SKILL.md"))
+    for path in set(SWAPS) - set(out):
+        sys.exit("Swaps name a page that's gone: " + path)
+    for path in sorted(out):
+        text = out[path]
+        if path in REPLACED:
+            seen[path] = hashlib.sha256(text.encode())
+            out[path] = read(os.path.join(OWN, path[len(SKILL):]))
+            continue
+        out[path] = fence(swap(path, command(text) if path.startswith("commands/") else text, seen))
+    for path, source in ADDED.items():
+        out[path] = read(os.path.join(OWN, source))
+    out["LICENSE"] = read(os.path.join(ROOT, "LICENSE"))
+    full = json.loads(read(os.path.join(ROOT, ".claude-plugin", "plugin.json")))
+    manifest = {"name": full["name"], "displayName": "AI Agent Lifecycle"}
+    manifest.update({k: full[k] for k in ("version", "description", "author")})
+    manifest.update({"homepage": "https://aiagentlifecycle.com", "repository": full["repository"], "license": full["license"], "keywords": full["keywords"],
+                     "supportUrl": full["repository"] + "/issues"})
+    out[".claude-plugin/plugin.json"] = json.dumps(manifest, indent=2, ensure_ascii=False) + "\n"
+    return out, {p: h.hexdigest()[:16] for p, h in sorted(seen.items())}
+
+
+def problems(out):
+    bad = []
+    for path, text in sorted(out.items()):
+        for what, pattern in REFUSED:
+            for m in re.finditer(pattern, text):
+                line = text.count("\n", 0, m.start()) + 1
+                bad.append("%s:%d has %s: %s" % (path, line, what, text.split("\n")[line - 1].strip()[:140]))
+        for name in re.findall(r"`(references/[\w/-]+\.md)`", text):
+            if SKILL + name not in out:
+                bad.append("%s names %s, which isn't there" % (path, name))
+    size = sum(len(t.encode()) for t in out.values())
+    if size > 500 * 1024:
+        bad.append("The text is %d KiB, and the directory takes 500" % (size // 1024))
+    return bad
+
+
+def main():
+    out, now = files()
+    bad = problems(out)
+    before = json.loads(read(SEEN)) if os.path.exists(SEEN) else {}
+    changed = [p for p in sorted(set(now) | set(before)) if now.get(p) != before.get(p)]
+    if changed and "--seen" not in sys.argv:
+        bad.append("These lines changed in the full plugin. Look at their wording in tools/directory/, then run this with --seen: " + ", ".join(changed))
+    if bad:
+        sys.exit("\n".join(bad))
+    there = {os.path.relpath(os.path.join(d, f), OUT).replace(os.sep, "/") for d, _, names in os.walk(OUT) for f in names} - {ICON}
+    stale = sorted(p for p in set(out) | there if p not in out or p not in there or read(os.path.join(OUT, p)) != out[p])
+    if "--check" in sys.argv:
+        if stale:
+            sys.exit("Out of date, run python3 tools/directory.py: " + ", ".join(stale))
+        print("Up to date")
+        return
+    for path in stale:
+        full = os.path.join(OUT, path)
+        if path not in out:
+            os.remove(full)
+            continue
+        os.makedirs(os.path.dirname(full), exist_ok=True)
+        with open(full, "w", encoding="utf-8") as f:
+            f.write(out[path])
+    with open(SEEN, "w", encoding="utf-8") as f:
+        f.write(json.dumps(now, indent=2) + "\n")
+    print("%d written" % len(stale))
+
+
+if __name__ == "__main__":
+    main()
