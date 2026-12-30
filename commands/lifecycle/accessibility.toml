@@ -1,0 +1,9 @@
+description = "Check that everyone can use it, and fix what stops them"
+prompt = '''
+Use the ai-agent-lifecycle skill. Load it first if you haven't in this session.
+
+Run `lifecycle used accessibility` and fit what you suggest to what it says.
+Check it with `references/accessibility.md`, in the order it gives. Report what someone can't do, worst first. Then fix the ones the user picks, and check those again.
+
+The user said: {{args}}
+'''

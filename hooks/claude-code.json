@@ -1,0 +1,17 @@
+{
+  "description": "Stops a pull request or a push to the main branch while an open AI Agent Lifecycle task has something unproven.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|mcp__github__create_pull_request|mcp__github__merge_pull_request",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/ai-agent-lifecycle/scripts/lifecycle.py\" hook",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

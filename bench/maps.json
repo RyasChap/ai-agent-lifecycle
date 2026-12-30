@@ -1,0 +1,733 @@
+{
+ "cli": {
+  "url": "https://gitlab.com/gitlab-org/cli.git",
+  "from": "44945e436a282ceefae0c5dcbbd34bb79e72a83b",
+  "to": "18236865355da1f8839e16e43cb540e6b9ed8300",
+  "features": {
+   "merge-requests": {
+    "does": "Create, review and merge merge requests",
+    "status": "live",
+    "code": [
+     "internal/commands/mr"
+    ],
+    "tests": [],
+    "needs": [
+     "api",
+     "git",
+     "config"
+    ]
+   },
+   "issues": {
+    "does": "Create, list and update issues and incidents",
+    "status": "live",
+    "code": [
+     "internal/commands/issue",
+     "internal/commands/incident",
+     "internal/commands/issuable",
+     "internal/commands/workitems",
+     "internal/commands/todo",
+     "internal/commands/timelog",
+     "internal/commands/label",
+     "internal/commands/milestone",
+     "internal/commands/iteration"
+    ],
+    "tests": [],
+    "needs": [
+     "api"
+    ]
+   },
+   "ci": {
+    "does": "Watch and run pipelines and jobs",
+    "status": "live",
+    "code": [
+     "internal/commands/ci",
+     "internal/commands/job",
+     "internal/commands/schedule",
+     "internal/commands/runner",
+     "internal/commands/runnercontroller",
+     "internal/commands/securefile",
+     "internal/commands/variable"
+    ],
+    "tests": [],
+    "needs": [
+     "api"
+    ]
+   },
+   "login": {
+    "does": "Sign in and keep tokens",
+    "status": "live",
+    "code": [
+     "internal/commands/auth",
+     "internal/commands/token",
+     "internal/commands/user",
+     "internal/commands/ssh-key",
+     "internal/commands/gpg-key",
+     "internal/commands/deploy-key",
+     "internal/commands/deploy-token",
+     "internal/commands/service-account",
+     "internal/oauth2",
+     "internal/auth",
+     "internal/dockercredhelper"
+    ],
+    "tests": [],
+    "needs": [
+     "config",
+     "api"
+    ]
+   },
+   "config": {
+    "does": "Read and write settings",
+    "status": "live",
+    "code": [
+     "internal/commands/config",
+     "internal/commands/alias",
+     "internal/config"
+    ],
+    "tests": [],
+    "needs": []
+   },
+   "projects": {
+    "does": "Create, clone and search projects",
+    "status": "live",
+    "code": [
+     "internal/commands/project",
+     "internal/commands/search",
+     "internal/commands/snippet",
+     "internal/commands/changelog",
+     "internal/commands/api",
+     "internal/glrepo"
+    ],
+    "tests": [],
+    "needs": [
+     "api",
+     "git"
+    ]
+   },
+   "releases": {
+    "does": "Publish releases and their files",
+    "status": "live",
+    "code": [
+     "internal/commands/release",
+     "internal/commands/attestation",
+     "internal/upload"
+    ],
+    "tests": [],
+    "needs": [
+     "api"
+    ]
+   },
+   "registry": {
+    "does": "Browse packages and container images",
+    "status": "live",
+    "code": [
+     "internal/commands/packages",
+     "internal/commands/container_registry",
+     "internal/commands/artifactregistry"
+    ],
+    "tests": [],
+    "needs": [
+     "api"
+    ]
+   },
+   "clusters": {
+    "does": "Connect to clusters and infrastructure state",
+    "status": "live",
+    "code": [
+     "internal/commands/cluster",
+     "internal/commands/opentofu"
+    ],
+    "tests": [],
+    "needs": [
+     "api",
+     "login"
+    ]
+   },
+   "stack": {
+    "does": "Stacked changes",
+    "status": "live",
+    "code": [
+     "internal/commands/stack"
+    ],
+    "tests": [],
+    "needs": [
+     "git",
+     "merge-requests"
+    ]
+   },
+   "dependency-firewall": {
+    "does": "Block risky packages before they install",
+    "status": "live",
+    "code": [
+     "internal/commands/df",
+     "internal/dependencyfirewall"
+    ],
+    "tests": [],
+    "needs": [
+     "config"
+    ]
+   },
+   "govern": {
+    "does": "Policy and compliance commands",
+    "status": "live",
+    "code": [
+     "internal/commands/govern",
+     "internal/commands/security",
+     "internal/commands/minder"
+    ],
+    "tests": [],
+    "needs": [
+     "api"
+    ]
+   },
+   "duo": {
+    "does": "AI features and the MCP server",
+    "status": "live",
+    "code": [
+     "internal/commands/duo",
+     "internal/commands/skills",
+     "internal/commands/orbit",
+     "internal/commands/autoflow",
+     "internal/binarymgr",
+     "internal/mcpannotations",
+     "internal/commands/*mcp*"
+    ],
+    "tests": [],
+    "needs": [
+     "api"
+    ]
+   },
+   "update": {
+    "does": "Check for a new version",
+    "status": "live",
+    "code": [
+     "internal/commands/update",
+     "internal/commands/version",
+     "internal/commands/whatsnew"
+    ],
+    "tests": [],
+    "needs": [
+     "config"
+    ]
+   },
+   "api": {
+    "does": "Talk to the GitLab API",
+    "status": "live",
+    "code": [
+     "internal/api",
+     "internal/glinstance"
+    ],
+    "tests": [],
+    "needs": [
+     "shared"
+    ]
+   },
+   "git": {
+    "does": "Run git and read the repository",
+    "status": "live",
+    "code": [
+     "internal/git",
+     "internal/run"
+    ],
+    "tests": [],
+    "needs": []
+   },
+   "shared": {
+    "does": "Output, prompts and the root command",
+    "status": "shared",
+    "code": [
+     "cmd",
+     "internal/cmdutils",
+     "internal/iostreams",
+     "internal/utils",
+     "internal/tableprinter",
+     "internal/theme",
+     "internal/text",
+     "internal/browser",
+     "internal/dbg",
+     "internal/loader",
+     "internal/recovery",
+     "internal/fsx",
+     "internal/systemd",
+     "internal/diff",
+     "internal/testing",
+     "internal/commands/root.go",
+     "internal/commands/help",
+     "internal/commands/completion",
+     "scripts",
+     "test"
+    ],
+    "tests": [],
+    "needs": []
+   }
+  }
+ },
+ "fdroidclient": {
+  "url": "https://gitlab.com/fdroid/fdroidclient.git",
+  "from": "86160ffb46836a6cf4ccb1562083c56b425a9fcd",
+  "to": "fff2589caf9b2883c84a0bc02c5ff36500895c35",
+  "features": {
+   "app-details": {
+    "does": "Show one app and its versions",
+    "status": "live",
+    "code": [
+     "app/src/main/kotlin/org/fdroid/ui/details"
+    ],
+    "tests": [],
+    "needs": [
+     "install",
+     "repositories"
+    ]
+   },
+   "app-lists": {
+    "does": "Browse, sort and filter lists of apps",
+    "status": "live",
+    "code": [
+     "app/src/main/kotlin/org/fdroid/ui/apps",
+     "app/src/main/kotlin/org/fdroid/ui/lists",
+     "app/src/main/kotlin/org/fdroid/ui/categories",
+     "app/src/main/kotlin/org/fdroid/ui/discover"
+    ],
+    "tests": [],
+    "needs": [
+     "repositories"
+    ]
+   },
+   "search": {
+    "does": "Find an app by name",
+    "status": "live",
+    "code": [
+     "app/src/main/kotlin/org/fdroid/ui/search",
+     "app/src/main/kotlin/org/fdroid/search"
+    ],
+    "tests": [],
+    "needs": [
+     "repositories"
+    ]
+   },
+   "install": {
+    "does": "Download and install apps",
+    "status": "live",
+    "code": [
+     "app/src/main/kotlin/org/fdroid/install"
+    ],
+    "tests": [],
+    "needs": []
+   },
+   "updates": {
+    "does": "Check for and apply updates",
+    "status": "live",
+    "code": [
+     "app/src/main/kotlin/org/fdroid/updates"
+    ],
+    "tests": [],
+    "needs": [
+     "install",
+     "repositories"
+    ]
+   },
+   "history": {
+    "does": "What was installed and when",
+    "status": "live",
+    "code": [
+     "app/src/main/kotlin/org/fdroid/history",
+     "app/src/main/kotlin/org/fdroid/ui/history"
+    ],
+    "tests": [],
+    "needs": [
+     "install"
+    ]
+   },
+   "repositories": {
+    "does": "Add, mirror and refresh app sources",
+    "status": "live",
+    "code": [
+     "app/src/main/kotlin/org/fdroid/ui/repositories",
+     "app/src/main/kotlin/org/fdroid/repo",
+     "libs/index",
+     "libs/database"
+    ],
+    "tests": [
+     "libs/*/src/*Test*/**"
+    ],
+    "needs": [
+     "downloads"
+    ]
+   },
+   "downloads": {
+    "does": "Fetch files, over mirrors, Tor or IPFS",
+    "status": "live",
+    "code": [
+     "libs/download",
+     "app/src/main/kotlin/org/fdroid/download"
+    ],
+    "tests": [],
+    "needs": []
+   },
+   "nearby": {
+    "does": "Swap apps with a phone close by",
+    "status": "live",
+    "code": [
+     "app/src/full/java",
+     "app/src/full/kotlin/org/fdroid/ui/nearby",
+     "app/src/full/res"
+    ],
+    "tests": [],
+    "needs": []
+   },
+   "settings": {
+    "does": "User settings",
+    "status": "live",
+    "code": [
+     "app/src/main/kotlin/org/fdroid/settings",
+     "app/src/main/kotlin/org/fdroid/ui/settings"
+    ],
+    "tests": [],
+    "needs": []
+   },
+   "panic": {
+    "does": "Hide or reset in an emergency",
+    "status": "live",
+    "code": [
+     "app/src/full/kotlin/org/fdroid/ui/panic"
+    ],
+    "tests": [],
+    "needs": [
+     "settings"
+    ]
+   },
+   "shared": {
+    "does": "App shell, look and helpers",
+    "status": "shared",
+    "code": [
+     "app/src/basic",
+     "app/src/basicNightly",
+     "app/src/fullNightly",
+     "app/src/debug",
+     "app/src/main/kotlin/org/fdroid/ui/navigation",
+     "app/src/main/kotlin/org/fdroid/ui/icons",
+     "app/src/main/kotlin/org/fdroid/ui/crash",
+     "app/src/main/kotlin/org/fdroid/ui/utils",
+     "app/src/main/kotlin/org/fdroid/utils",
+     "app/src/main/kotlin/org/fdroid/ui/*.kt",
+     "app/src/main/kotlin/org/fdroid/*.kt",
+     "app/src/main/res",
+     "app/src/main/AndroidManifest.xml",
+     "libs/core",
+     "libs/sharedTest",
+     "gradle",
+     "tools",
+     "hooks"
+    ],
+    "tests": [],
+    "needs": []
+   }
+  }
+ },
+ "fluffychat": {
+  "url": "https://gitlab.com/famedly/fluffychat.git",
+  "from": "644ef388de5306eada398b15df19989ce7c1202f",
+  "to": "b4fcb5b0d9f6b2236072f330eddcd183fdfec28c",
+  "features": {
+   "chat": {
+    "does": "Read and send messages in a room",
+    "status": "live",
+    "code": [
+     "lib/pages/chat",
+     "lib/pages/image_viewer",
+     "lib/utils/matrix_sdk_extensions"
+    ],
+    "tests": [],
+    "needs": [
+     "accounts",
+     "encryption"
+    ]
+   },
+   "chat-list": {
+    "does": "All rooms and spaces",
+    "status": "live",
+    "code": [
+     "lib/pages/chat_list",
+     "lib/pages/archive",
+     "lib/pages/invitation_selection",
+     "lib/pages/new_group",
+     "lib/pages/new_private_chat",
+     "lib/pages/new_space"
+    ],
+    "tests": [],
+    "needs": [
+     "accounts"
+    ]
+   },
+   "room-settings": {
+    "does": "Details, permissions and people in a room",
+    "status": "live",
+    "code": [
+     "lib/pages/chat_details",
+     "lib/pages/chat_permissions_settings",
+     "lib/pages/user_bottom_sheet",
+     "lib/pages/settings_emotes",
+     "lib/pages/settings_multiple_emotes"
+    ],
+    "tests": [],
+    "needs": [
+     "chat"
+    ]
+   },
+   "encryption": {
+    "does": "Keys, backup and verification",
+    "status": "live",
+    "code": [
+     "lib/pages/bootstrap",
+     "lib/pages/key_verification",
+     "lib/pages/chat_encryption_settings",
+     "lib/pages/device_settings"
+    ],
+    "tests": [],
+    "needs": [
+     "accounts"
+    ]
+   },
+   "accounts": {
+    "does": "Sign in, sign up and several accounts",
+    "status": "live",
+    "code": [
+     "lib/pages/login",
+     "lib/pages/sign_up",
+     "lib/pages/connect",
+     "lib/pages/homeserver_picker",
+     "lib/utils/account_bundles.dart",
+     "lib/utils/client_manager.dart",
+     "lib/utils/uia_request_manager.dart",
+     "lib/widgets/matrix.dart"
+    ],
+    "tests": [],
+    "needs": []
+   },
+   "stories": {
+    "does": "Short-lived posts",
+    "status": "live",
+    "code": [
+     "lib/pages/story",
+     "lib/pages/add_story",
+     "lib/pages/settings_stories",
+     "lib/utils/story_theme_data.dart"
+    ],
+    "tests": [],
+    "needs": [
+     "chat"
+    ]
+   },
+   "calls": {
+    "does": "Voice and video calls",
+    "status": "live",
+    "code": [
+     "lib/pages/dialer",
+     "lib/utils/voip",
+     "lib/utils/voip_plugin.dart"
+    ],
+    "tests": [],
+    "needs": [
+     "chat"
+    ]
+   },
+   "notifications": {
+    "does": "Push messages",
+    "status": "live",
+    "code": [
+     "lib/pages/settings_notifications",
+     "lib/utils/background_push.dart",
+     "lib/utils/push_helper.dart",
+     "lib/widgets/local_notifications_extension.dart"
+    ],
+    "tests": [],
+    "needs": [
+     "accounts",
+     "chat"
+    ]
+   },
+   "settings": {
+    "does": "App settings and look",
+    "status": "live",
+    "code": [
+     "lib/pages/settings",
+     "lib/pages/settings_3pid",
+     "lib/pages/settings_chat",
+     "lib/pages/settings_ignore_list",
+     "lib/pages/settings_security",
+     "lib/pages/settings_style"
+    ],
+    "tests": [],
+    "needs": [
+     "accounts"
+    ]
+   },
+   "shared": {
+    "does": "Shell, platform folders and helpers",
+    "status": "shared",
+    "code": [
+     "lib/main.dart",
+     "lib/config",
+     "lib/utils",
+     "lib/widgets",
+     "android",
+     "ios",
+     "linux",
+     "macos",
+     "windows",
+     "web",
+     "scripts",
+     "integration_test",
+     "assets"
+    ],
+    "tests": [],
+    "needs": []
+   }
+  }
+ },
+ "postorius": {
+  "url": "https://gitlab.com/mailman/postorius.git",
+  "from": "32215ba97f75fa681803d4ea1cafbe7ec55deff6",
+  "to": "86c57f1a617e4fd22d326cde32eaec6eeccddfeb",
+  "features": {
+   "lists": {
+    "does": "Create, set up and moderate mailing lists",
+    "status": "live",
+    "code": [
+     "src/postorius/views/list.py",
+     "src/postorius/forms/list_forms.py",
+     "src/postorius/templates/postorius/lists",
+     "src/postorius/templates/postorius/menu/list_nav.html",
+     "src/postorius/template_list.py"
+    ],
+    "tests": [
+     "src/postorius/tests/**/test_list*",
+     "src/postorius/tests/test_list*",
+     "src/postorius/tests/**/test_bans.py"
+    ],
+    "needs": [
+     "members",
+     "templates",
+     "domains"
+    ]
+   },
+   "members": {
+    "does": "Subscribe people and set their options",
+    "status": "live",
+    "code": [
+     "src/postorius/forms/member_forms.py",
+     "src/postorius/templatetags/membership_helpers.py"
+    ],
+    "tests": [
+     "src/postorius/tests/**/test_*subscri*",
+     "src/postorius/tests/test_member*",
+     "src/postorius/tests/**/test_membership*"
+    ],
+    "needs": []
+   },
+   "domains": {
+    "does": "Mail domains and their owners",
+    "status": "live",
+    "code": [
+     "src/postorius/views/domain.py",
+     "src/postorius/forms/domain_forms.py",
+     "src/postorius/templates/postorius/domain"
+    ],
+    "tests": [
+     "src/postorius/tests/test_domain*",
+     "src/postorius/tests/**/test_domain*"
+    ],
+    "needs": [
+     "templates"
+    ]
+   },
+   "users": {
+    "does": "Accounts, addresses and preferences",
+    "status": "live",
+    "code": [
+     "src/postorius/views/user.py",
+     "src/postorius/forms/user_forms.py",
+     "src/postorius/templates/postorius/user",
+     "src/postorius/templates/postorius/menu/user_nav.html",
+     "src/postorius/templates/account",
+     "src/postorius/management"
+    ],
+    "tests": [
+     "src/postorius/tests/test_user*",
+     "src/postorius/tests/**/test_user*"
+    ],
+    "needs": [
+     "members"
+    ]
+   },
+   "templates": {
+    "does": "Custom email wording",
+    "status": "live",
+    "code": [
+     "src/postorius/views/template.py",
+     "src/postorius/models.py",
+     "src/postorius/migrations"
+    ],
+    "tests": [
+     "src/postorius/tests/test_template_api*",
+     "src/postorius/tests/**/test_template*"
+    ],
+    "needs": []
+   },
+   "site-admin": {
+    "does": "Bans and system information",
+    "status": "live",
+    "code": [
+     "src/postorius/views/system.py",
+     "src/postorius/forms/system.py",
+     "src/postorius/templates/postorius/bans.html",
+     "src/postorius/templates/postorius/system_information.html",
+     "src/postorius/templates/postorius/fragments"
+    ],
+    "tests": [
+     "src/postorius/tests/**/test_system.py"
+    ],
+    "needs": []
+   },
+   "access": {
+    "does": "Who may do what",
+    "status": "live",
+    "code": [
+     "src/postorius/auth"
+    ],
+    "tests": [
+     "src/postorius/tests/test_auth*",
+     "src/postorius/tests/**/test_mixins.py",
+     "src/postorius/tests/**/test_auth*"
+    ],
+    "needs": []
+   },
+   "shared": {
+    "does": "URLs, look and helpers",
+    "status": "shared",
+    "code": [
+     "src/postorius/urls.py",
+     "src/postorius/utils.py",
+     "src/postorius/views/generic.py",
+     "src/postorius/views/rest.py",
+     "src/postorius/views/__init__.py",
+     "src/postorius/forms/__init__.py",
+     "src/postorius/forms/fields.py",
+     "src/postorius/forms/validators.py",
+     "src/postorius/templatetags",
+     "src/postorius/static",
+     "src/postorius/templates/postorius/base.html",
+     "src/postorius/templates/postorius/index.html",
+     "src/postorius/templates/postorius/errors",
+     "src/postorius/templates/django_mailman3",
+     "src/postorius/locale",
+     "src/postorius/doc",
+     "src/postorius/*.py",
+     "example_project",
+     "scripts"
+    ],
+    "tests": [],
+    "needs": []
+   }
+  }
+ }
+}

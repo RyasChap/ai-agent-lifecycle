@@ -1,0 +1,62 @@
+name: Bug
+description: Something doesn't work the way it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Found a way into someone else's data, or a leaked key? Don't write it here. Tell the owner in private."
+  - type: textarea
+    id: happens
+    attributes:
+      label: What happens?
+      description: The exact words of any message help. Leave out names, passwords and keys.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to see it
+      value: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should happen?
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where?
+      description: Version, device and browser.
+      placeholder: 1.4.2, iPhone 15, Safari
+  - type: dropdown
+    id: often
+    attributes:
+      label: How often?
+      options: [Every time, Sometimes, Once]
+    validations:
+      required: true
+  - type: dropdown
+    id: hurt
+    attributes:
+      label: How bad is it?
+      options:
+        - I can't do what I came for, or lost something
+        - There's a way around it
+        - It's small
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Acceptance criteria
+      description: How we'll know it's fixed. Leave it empty if you're not sure.
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Pictures or logs

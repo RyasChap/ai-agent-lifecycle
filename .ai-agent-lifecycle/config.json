@@ -1,0 +1,15 @@
+{
+ "fast": "",
+ "full": "python3 tests/run.py",
+ "test": "python3 tests/run.py",
+ "max_rounds": 3,
+ "ask_owner": [
+  "money, pricing or billing",
+  "new permissions or access",
+  "new outside dependencies",
+  "deleting or migrating people's data",
+  "privacy promises",
+  "publishing, releasing or messaging anyone",
+  "changing something the owner already approved"
+ ]
+}

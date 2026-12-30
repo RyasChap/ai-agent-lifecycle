@@ -1,0 +1,9 @@
+description = "Review a pull request, a branch or a change"
+prompt = '''
+Use the ai-agent-lifecycle skill. Load it first if you haven't in this session.
+
+Run `lifecycle used review` and fit what you suggest to what it says.
+Review it with `references/review.md`. Read only. Give a yes or a no, then what must change, worst first. Fix nothing until the user picks.
+
+The user said: {{args}}
+'''

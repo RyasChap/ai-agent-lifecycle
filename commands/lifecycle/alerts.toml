@@ -1,0 +1,10 @@
+description = "Set up error tracking, logs and alerts, so you hear about it first"
+prompt = '''
+Use the ai-agent-lifecycle skill. Load it first if you haven't in this session.
+
+Run `lifecycle used alerts` and fit what you suggest to what it says.
+Read `references/watching.md`, then `references/logs.md` and `references/alerts.md`. Look at what the project already has. Suggest the smallest set that answers the questions that matter, with its cost, and set up nothing outside the project
+without a yes. Set each alert off once, on a test copy.
+
+The user said: {{args}}
+'''

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tip calculator</title>
+<style>
+body{font:20px/1.4 system-ui,sans-serif;margin:0;padding:32px;color:#1b1f2a;background:#fff}
+h1{font-size:30px;margin:0 0 22px}label{display:block;font-weight:600;margin-bottom:8px}
+input{font:inherit;width:100%;box-sizing:border-box;padding:12px 14px;border:2px solid #b9bfcc;border-radius:10px}
+button{font:inherit;font-weight:600;margin-top:16px;padding:12px 22px;border:0;border-radius:10px;background:#2f5bd0;color:#fff}
+output{display:block;margin-top:24px;font-size:34px;font-weight:700}
+</style></head><body>
+<h1>Tip calculator</h1>
+<form><label for="bill">Your bill</label><input id="bill" autocomplete="off"><button>Work out the tip</button></form>
+<output></output>
+<script src="tip.js"></script>
+<script>
+document.querySelector('form').addEventListener('submit', e => {
+  e.preventDefault()
+  document.querySelector('output').textContent = 'Tip: $' + tip(document.querySelector('#bill').value)
+})
+</script></body></html>

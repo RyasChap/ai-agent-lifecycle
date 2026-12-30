@@ -1,0 +1,37 @@
+[
+  {
+    "complaint": "Loses work when it closes",
+    "reviews": [
+      "1bed3180",
+      "70f2a7ef",
+      "3ddf1d64"
+    ],
+    "quote": {
+      "id": "70f2a7ef",
+      "text": "Lost my work twice this week."
+    },
+    "answer": "Save as you type, and keep the last 30 days of versions",
+    "stance": "fix"
+  },
+  {
+    "complaint": "Search can't see inside notes",
+    "reviews": [
+      "a3e17b7d",
+      "fd211163"
+    ],
+    "quote": {
+      "id": "fd211163",
+      "text": "Wish search looked inside notes."
+    },
+    "answer": "Search the full text from the first version",
+    "stance": "fix"
+  },
+  {
+    "complaint": "Sudden subscription",
+    "reviews": [
+      "0a60389f"
+    ],
+    "answer": "One price, shown before you install",
+    "stance": "later"
+  }
+]

@@ -1,0 +1,10 @@
+description = "Turn a rough idea into one worth checking"
+prompt = '''
+Use the ai-agent-lifecycle skill. Load it first if you haven't in this session.
+
+Run `lifecycle used idea` and fit what you suggest to what it says.
+Shape the idea with `references/idea.md`. Go wide first, then narrow. Write no code. Stop once they've picked a direction. Next is
+`/lifecycle:validate`.
+
+The user said: {{args}}
+'''

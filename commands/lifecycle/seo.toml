@@ -1,0 +1,9 @@
+description = "Help people find it: in search, in AI answers and in the app stores"
+prompt = '''
+Use the ai-agent-lifecycle skill. Load it first if you haven't in this session.
+
+Run `lifecycle used seo` and fit what you suggest to what it says.
+Read `references/seo.md`, and `references/apps.md` too if it's an app: Apple's Human Interface Guidelines and Google's rules for the app, its icon and its screenshots. Look at the live site or listing first, then the code. Report what stops people from finding it, worst first, with how you know. Fix the ones they pick. Nothing on a live site or listing changes without a yes.
+
+The user said: {{args}}
+'''

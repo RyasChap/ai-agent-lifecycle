@@ -1,0 +1,10 @@
+description = "Agree what 'good enough' means here, and have it checked"
+prompt = '''
+Use the ai-agent-lifecycle skill. Load it first if you haven't in this session.
+
+Run `lifecycle used standards` and fit what you suggest to what it says.
+Set it up with `references/standards.md`: look first, four questions at most, then `STANDARDS.md` and the checks behind it. Is there a file already? Read it, run `lifecycle standards --all` and report. Never
+lower a number unless the user asks for that.
+
+The user said: {{args}}
+'''

@@ -1,0 +1,40 @@
+name: Feature
+description: Something new, or something that should work differently
+labels: [feature]
+body:
+  - type: markdown
+    attributes:
+      value: Anyone who can see this project can read this. Leave out names, keys and private details.
+  - type: textarea
+    id: story
+    attributes:
+      label: Who wants what, and why?
+      placeholder: As someone with a finished list, I want it as a file, so that I can use it in a spreadsheet.
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What happens today, and what you do instead. Links and pictures help.
+  - type: textarea
+    id: done
+    attributes:
+      label: Acceptance criteria
+      description: Things a person can watch happen. At least one for when it goes wrong.
+      value: |
+        - [ ]
+        - [ ] When it goes wrong,
+    validations:
+      required: true
+  - type: textarea
+    id: out
+    attributes:
+      label: What isn't part of this?
+  - type: dropdown
+    id: points
+    attributes:
+      label: Points
+      description: How big it is, not how many hours. Not sure is fine. 8 or more gets split.
+      options: ["Not sure", "1, a few lines", "2, a small feature", "3, a few parts", "5, many parts or a lot unknown", "8 or more, needs splitting"]
+      default: 0

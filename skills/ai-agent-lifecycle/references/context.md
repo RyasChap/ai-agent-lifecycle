@@ -1,0 +1,33 @@
+# Long output, and handing over
+
+Reading too much costs money and buries what matters.
+
+**Without any tools:** search before you open a file, and read the part you need. Keep the end of a long log, not all of it. Give a separate
+job to a fresh agent and keep only its answer. Write decisions in `.ai-agent-lifecycle/`, so nobody has to read them out of the code again.
+Look things up on the map before you search: `references/map.md`.
+
+**Starting a new session, or handing over?** Write down what's done, what's next, what you tried that didn't work, and what's still a guess. Start fresh when the talk is long and you catch yourself forgetting
+things. `lifecycle next` picks up the rest.
+
+**Two sources disagree,** such as the spec and the code? Don't pick quietly. Say both, say which you'd follow, and ask if it matters.
+
+**The same mistake every session?** Put it in the project's `AGENTS.md` or `CLAUDE.md`: `references/docs.md`.
+
+One outside program can help. It's optional, and nothing here needs it. Use it if it's installed. If not, offer it once, when output is long
+enough to matter, and say what it changes. The user decides.
+
+## rtk: shorter command output
+
+It sits between the agent and the terminal and trims what commands print. Exit codes stay the same.
+
+    brew install rtk
+    rtk init -g --agent claude      # changes the user's own Claude Code settings, for every project
+
+- **Never judge from trimmed output.** It cuts long diffs hard, and leaves out why a test was skipped, warnings, and tests that were
+  filtered out. For a review, or before you say something passed, put `RTK_DISABLED=1` in front of the command. `lifecycle check` isn't trimmed.
+- Its note to the agent says to treat trimmed output as complete. For reviews, this guide wins.
+- It keeps recent output in `~/.local/share/rtk`, which can include secrets a command printed. Its usage reports are off unless
+  someone turns them on: leave that to the user.
+- A different program has the same name. `rtk gain` works only in the right one.
+
+Don't promise savings. Shorter output is one part of what a session costs.
