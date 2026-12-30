@@ -1,0 +1,28 @@
+{
+  "name": "lifecycle",
+  "displayName": "AI Agent Lifecycle",
+  "version": "0.41.0",
+  "description": "The whole software development lifecycle (SDLC) for AI coding agents: validate an idea, scope, design, architect, code, inspect, release (CI/CD and deployment) and monitor, with security at every step and a committee for hard choices.",
+  "author": {
+    "name": "RyasChap",
+    "url": "https://github.com/RyasChap"
+  },
+  "homepage": "https://aiagentlifecycle.com",
+  "repository": "https://github.com/RyasChap/ai-agent-lifecycle",
+  "license": "MIT",
+  "keywords": [
+    "sdlc",
+    "software-development-lifecycle",
+    "ai-coding-agents",
+    "agent-skills",
+    "claude-code",
+    "idea-validation",
+    "competitor-analysis",
+    "app-reviews",
+    "code-review",
+    "security-review"
+  ],
+  "icon": "./icon.png",
+  "documentationUrl": "https://aiagentlifecycle.com",
+  "supportUrl": "https://github.com/RyasChap/ai-agent-lifecycle/issues"
+}
