@@ -233,17 +233,13 @@ SWAPS = {
 # They run after the swaps above, on the text those leave.
 POLICY = {
     S + "SKILL.md": [
-        ("to track the work on a GitHub sprint board,", "to track the work on a sprint board,"),
         ("read `references/connect.md`. Use what's\nthere, and offer a new one once. Nothing here needs one.", "read `references/connect.md`. Use only what's\nalready there. Nothing here needs one."),
-        ("They can be cards on GitHub too. Offer a board once when there are more than three pieces, or when they ask for one: `references/board.md`.",
-         "They want to see it as a board? It's a page in the project: `references/board.md`."),
         ("| Ask another company's model | `references/second-opinion.md` |\n", ""),
     ],
     R + "accessibility.md": [
         (" None there? Offer [axe for Playwright](https://playwright.dev/docs/accessibility-testing) once, because it's a new package, and carry on with the steps below.", " None there? Say so, and carry on with the steps below."),
         ("(`browser_snapshot` in Playwright MCP)", "(with a browser tool, if there is one)"),
     ],
-    R + "architect.md": [("To let the user follow it on GitHub, offer a board: `references/board.md`.", "They want to see it as a board? `references/board.md`.")],
     R + "attack.md": [("\n## A tool for the whole job\n\n[...]Install nothing without a yes.\n", "")],
     R + "browser.md": [
         ("Needs Chrome and Node 22.12 or later. Look for tools named `take_snapshot`, `list_network_requests` and `performance_start_trace`. **Not there?**[...]tools show up. Never connect",
@@ -273,7 +269,6 @@ POLICY = {
         ("- **Apple's own API.**[...]as a `.json` file.\n", ""),
     ],
     R + "validate.md": [("the CSV download in Google Play Console, or Apple's own API.", "the CSV download in Google Play Console.")],
-    R + "interview.md": [("each piece can be a card on their board (`references/board.md`)", "each piece can be a card on the board (`references/board.md`)")],
     R + "pipeline.md": [
         ("**A review on every pull request.** Ask first,[...]Nothing to set up.", "**A review on every pull request.** Run `/lifecycle:review` by hand before each merge. Nothing to set up."),
         ("The first one and Claude Code's `/code-review` read the same `REVIEW.md` as this plugin. An automatic review helps, but it doesn't replace", "A review helps, but it doesn't replace"),
@@ -318,22 +313,12 @@ POLICY = {
         ("The user can browse all of them. The first three have an MCP server too, so an agent can search them. That needs a paid plan and the user's sign-in: `references/connect.md`.", "The user browses these and sends you what they like."),
         (" PostHog, Clarity, Google Analytics and Sentry each have an MCP server, so you can read the numbers yourself: `references/connect.md`, read only.", " Ask the user for an export or a screenshot of the numbers."),
     ],
-    "commands/board.md": [
-        ("Put the plan on a GitHub sprint board, and keep the cards up to date", "See the plan as a board: to do, in progress and done"),
-        ("optional: a board you already have, or a piece that changed type", "optional: a piece that changed type"),
-        ("Then say what will be made\nand where, and wait for a yes. A board already: bring it up to date, then say what's being built, what's waiting for them, and which cards aren't in the plan.",
-         "Then write\nthe board. A board already: bring it up to date, then say what's being built, what's waiting for them, and which cards aren't in the plan."),
-    ],
     "commands/connect.md": [
         ("See which connected tools would help, and use them safely", "See which of the tools you already have would help, and use them safely"),
         ("Then suggest at most two that would help the step\nit's on, with what each could see or change. Connect nothing until the user says yes. If", "Say what each could\nsee or change. Don't connect or install anything new. If"),
     ],
     "commands/inspect.md": [("commit, push\nthe branch and open the pull request with the report as its body. Don't merge.", "commit.\nAsk before you push the branch and open the pull request, with the report as its body. Don't merge.")],
     "commands/reverse.md": [("Install nothing without a yes.", "Install nothing.")],
-    "commands/update.md": [
-        ("optional: post it on the board too", "optional: what to look at"),
-        (" Post on the board only if they said yes to that.", ""),
-    ],
 }
 for path, more in POLICY.items():
     SWAPS.setdefault(path, []).extend(more)

@@ -47,6 +47,6 @@ user wants first, then how to build it, with points.
 
 A later session reads it to see what's left. The names at the end are features on the map, if there is one, and
 show which pieces can be built at the same time. `(S1)` is the line in the spec it's for. Check it against the spec: every line under "In" has
-a piece, and no piece is something they didn't ask for. They want to see it as a board? `references/board.md`. Tick a piece when it's merged. Each piece is its own
+a piece, and no piece is something they didn't ask for. To let the user follow it on GitHub, offer a board: `references/board.md`. Tick a piece when it's merged. Each piece is its own
 task, with its Done lines from the plan and its own look at Design. High risk carries over to the next piece, and each high-risk piece needs its own yes.
 Finish one before you start another. Before you call it ready, look at the whole change: did it swallow a second piece? Split it, or tell the user why it can't be. "It was quicker" isn't a reason: nobody can review or undo seven pieces at once.

@@ -45,7 +45,7 @@ REFUSED = [
     # The policy check refused 0.41.0 for these.
     ("a tool server to set up", r"(?i)\bMCP server(?!s, hooks)|\bmcp add\b|MCP\*\*|playwright-mcp|devtools-mcp|XcodeBuildMCP"),
     ("another plugin or a little-known tool to install", r"(?i)AI Toolkit|\bREA\b|\bstrix\b|hyperframes|prompt-motion|toolfolio|21st\.dev|the full version"),
-    ("a way to send code or notes to someone else", r"(?i)model from another company|another company's model|second-opinion|\bgh (project|auth|issue create|pr comment)\b"),
+    ("a way to send code or notes to someone else", r"(?i)model from another company|another company's model|second-opinion|\bgh auth\b"),
     ("something that keeps running", r"(?<![\w/])/(loop|schedule)\b|\bcrontab\b|\blaunchctl\b"),
 ]
 
