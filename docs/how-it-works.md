@@ -23,6 +23,7 @@ software development lifecycle (SDLC), before and after the code.
 | Any time | `/lifecycle:update` | What's new, what needs you, and what was promised but isn't there |
 | Any time | `/lifecycle:connect` | Which connected tools would help, and how to use them safely |
 | Any time | `/lifecycle:map` | What the project does, feature by feature, and what a change could break |
+| Any time | `/lifecycle:recall` | What was decided before and why, with where it was written |
 | Any time | `/lifecycle:next` | Where you are and what comes next |
 
 ## It asks before it builds
@@ -237,6 +238,7 @@ Some work needs more than the step's own guide, so the agent opens one of these 
 | [Something broke](../skills/ai-agent-lifecycle/references/fix.md) | A bug, a red test, a crash | *"It worked yesterday. What changed?"* |
 | [Reviewing](../skills/ai-agent-lifecycle/references/review.md) | A pull request or someone else's code | *"Is this safe to merge?"* |
 | [Making it simpler](../skills/ai-agent-lifecycle/references/simplify.md) | It works, but it's hard to read | *"Clean this file up without changing what it does"* |
+| [Memory](../skills/ai-agent-lifecycle/references/memory.md) | You want to know why something was decided | *"Why did we stop using email sign-in?"* |
 | [Understanding code](../skills/ai-agent-lifecycle/references/understand.md) | You're about to change something you didn't write | *"How does checkout work, and why is it like that?"* |
 | [What it could break](../skills/ai-agent-lifecycle/references/impact.md) | Shared code, a package update, a small change with a big reach | *"What could this pull request break?"* |
 | [Shaping code](../skills/ai-agent-lifecycle/references/shaping.md) | A new part, or a third special case | *"Is this the right shape for bookings?"* |

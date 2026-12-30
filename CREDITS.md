@@ -21,6 +21,7 @@ in it, and they're all worth reading. Versions are the ones studied on December 
 | [microsoft/playwright-mcp](https://github.com/microsoft/playwright-mcp) (`1c98b42`) | Apache 2.0 | A real browser for the agent. The guide points to it. Nothing is bundled. |
 | [ChromeDevTools/chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp) (1.17.0) | BSD-3 | A look underneath the page. The guide points to it. Nothing is bundled. |
 | [dequelabs/axe-core-npm](https://github.com/dequelabs/axe-core-npm) (4.14.1) | MPL 2.0 | The checks behind the accessibility script. It's fetched when you run it. Nothing is bundled. |
+| [huggingface/funes](https://github.com/huggingface/funes) (`5cdc424`) | Apache 2.0 | Keep the old answer when a new one replaces it. Show where every answer came from. Look back when there's a reason, not on every turn. The memory guide points to it for past chats. Nothing is bundled. |
 | [Graphify-Labs/graphify](https://github.com/Graphify-Labs/graphify) (`422a14e`) | Apache 2.0 | The code map. `lifecycle map --code` runs it if it's installed. Nothing is bundled. |
 | [rtk-ai/rtk](https://github.com/rtk-ai/rtk) (`71ee889`) | Apache 2.0 and BUSL 1.1 | Optional shorter command output. The guide points to it. Nothing is bundled. |
 

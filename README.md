@@ -64,6 +64,7 @@ Every command does one job and works by itself. Pick one, pick a few, or go thro
 | Build the next piece | `/lifecycle:code` |
 | Prove it works | `/lifecycle:test` |
 | Understand code you didn't write | `/lifecycle:understand` |
+| Ask why you decided something | `/lifecycle:recall` |
 | Find out why it broke | `/lifecycle:fix` |
 | See what a change could break | `/lifecycle:impact` |
 | Review a change before you merge | `/lifecycle:review` |
@@ -264,7 +265,8 @@ Start a new chat and your agent has forgotten everything. So it searches and rea
 
 - **A feature map:** what your product does. One short text file for each feature, with where its code is, what data it owns, what it needs and the rules it must never break.
 - **A code map:** what's in each file, and what calls what. It's made by [graphify](https://github.com/Graphify-Labs/graphify), a free tool that reads code on your computer. Your agent asks before installing it, and keeps the map up to date.
-- **Your decisions:** the spec, the plan, and what you chose and why, so nobody asks you twice.
+- **Your decisions:** the spec, the plan, and what you chose and why, so nobody asks you twice. Change your mind and the old choice stays, marked with what replaced it.
+- **Your past chats:** ask "why did we drop that?" and get what was said, with the day it was said. This part uses [Funes](https://github.com/huggingface/funes) by Hugging Face, a free tool that keeps your old sessions on your computer. Your agent asks before you add it.
 
 Your agent looks things up there first, then opens only the files it needs.
 
@@ -280,6 +282,7 @@ It works for any platform, stack or language, because it's only text, file names
 ```
 /lifecycle:map
 /lifecycle:map checkout
+/lifecycle:recall why we dropped sign-in with email
 ```
 
 It's meant to help you ship more, smaller pull requests.

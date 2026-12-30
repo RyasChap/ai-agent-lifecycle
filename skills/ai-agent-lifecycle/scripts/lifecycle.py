@@ -2424,16 +2424,66 @@ def cmd_decide(a):
         with contextlib.suppress(OSError):
             taken.append(open(os.path.join(path, DECISIONS), encoding="utf-8").read())
     number = max([int(n) for n in re.findall(r"^## D-(\d+)", "\n".join(taken), re.M)] or [0]) + 1
+    if a.replaces:  # the old one stays: "what did we try before?" is often the question
+        old = int(re.sub(r"\D", "", a.replaces) or 0)
+        found = re.search(r"^## D-%03d:.*?(?=\n*^## |\s*\Z)" % old, text, re.M | re.S)
+        if not found:
+            raise Problem("there's no decision %s to replace" % a.replaces, "lifecycle recall <words> finds its number")
+        text = text[:found.end()] + "\n- Replaced by: D-%03d on %s" % (number, time.strftime("%Y-%m-%d")) + text[found.end():]
     entry = "## D-%03d: %s\n\n- Date: %s\n- Chose: %s\n- Why: %s\n- Decided by: %s\n- To undo: %s\n" % (
         number, a.question, time.strftime("%Y-%m-%d"), a.choice, a.why, a.by, a.undo)
     if a.objection:
         entry += "- Objection: %s\n" % a.objection
+    if a.replaces:
+        entry += "- Replaces: D-%03d\n" % old
     first = re.search(r"^## ", text, re.M)
     text = text[:first.start()] + entry + "\n" + text[first.start():] if first else text.rstrip() + "\n\n" + entry
     os.makedirs(".ai-agent-lifecycle", exist_ok=True)
     with open(DECISIONS, "w", encoding="utf-8") as f:
         f.write(text)
     print("Logged D-%03d" % number)
+
+
+SMALL = set("the and for are was were did does has have had why what when who how that this with from our your you not use used using into about".split())
+
+
+def cmd_recall(a):
+    """Why is it like this? Look through what the project wrote down, then its history."""
+    go_to_root()
+    words = {re.sub(r"(ing|ed|es|s)$", "", w) if len(w) > 5 else w for w in re.findall(r"\w+", " ".join(a.words).lower()) if len(w) > 2} - SMALL
+    if not words:
+        raise Problem("say what to look for, in a few words", 'lifecycle recall "streaming parser"')
+    found = []
+
+    def weigh(where, text, order):
+        hits = sum(1 for w in words if re.search(r"\b" + re.escape(w), text.lower()))
+        if hits * 2 >= len(words) and hits:
+            found.append((-hits, order, where, text.strip()))
+
+    notes = [os.path.join(d, f).replace(os.sep, "/") for d, _, fs in os.walk(".ai-agent-lifecycle") for f in fs if f.endswith(".md")]
+    notes += git("ls-files", "docs/adr/*.md", "docs/decisions/*.md").splitlines()
+    for path in sorted(notes):
+        with contextlib.suppress(OSError), open(path, encoding="utf-8", errors="replace") as f:
+            for part in re.split(r"^(?=## )", f.read(), flags=re.M):
+                weigh(path, part, 0 if path == DECISIONS else 1)
+    log = git("log", "-n", "5000", "--date=short", "--format=%h%x1f%ad%x1f%B%x1e", check=False)
+    for commit in log.stdout.split("\x1e") if not log.returncode else []:
+        if commit.strip():
+            name, day, text = commit.strip().split("\x1f", 2)
+            weigh("commit %s, %s" % (name, day), text, 2)
+    found.sort(key=lambda f: f[:2])  # the sort keeps newest first, because both sources already are
+    for _, _, where, text in found[:a.most]:
+        lines = [line for line in text.splitlines() if line.strip()]
+        print("%s\n  %s%s\n" % (where, "\n  ".join(line[:240] for line in lines[:10]), "\n  ..." if len(lines) > 10 else ""))
+    if len(found) > a.most:
+        print("%d more. Add a word to narrow it down." % (len(found) - a.most))
+    if not found:
+        print("Nothing written down about that. It may still have been talked about, so don't say it never was.")
+    if shutil.which("funes"):
+        print('Old chats too, word for word: funes recall "%s"' % " ".join(a.words).replace('"', "'"))
+    elif "past chats" not in habits()["no"]:
+        print("Old chats weren't searched. That takes Funes, a free program: references/memory.md. Offer it once.")
+    print("A note says what was true then. Check the code before you rely on it.")
 
 
 def open_releases():
@@ -3038,6 +3088,9 @@ def parser():
     c = add("decide", cmd_decide, "log a decision with a number and a way to undo it")
     c.add_argument("question"); c.add_argument("--choice", required=True); c.add_argument("--why", required=True)
     c.add_argument("--undo", required=True); c.add_argument("--by", default="agent"); c.add_argument("--objection")
+    c.add_argument("--replaces", help="the number of an older decision this one takes over from, such as D-004")
+    c = add("recall", cmd_recall, "find why something is the way it is, in the notes, the decisions and the history")
+    c.add_argument("words", nargs="+"); c.add_argument("--most", type=int, default=6)
     add("ready", cmd_ready, "print the report, or what is missing")
     c = add("audit", cmd_audit, "work out risk, reviewers and weakened checks for a branch, ignoring the agent's records")
     c.add_argument("base", help="what the branch will be merged into, such as origin/main")
