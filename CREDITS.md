@@ -10,7 +10,11 @@ in it, and they're all worth reading. Versions are the ones studied on December 
 | [hairline](https://github.com/lucasmarkes/hairline) by Lucas Marques | MIT | Thin-line isometric drawings. The landing page uses several of its drawings, and a changed version of Settle for the memory section, with its license in the page's code. The pictures in this repo are drawn from scratch. |
 | [garrytan/gstack](https://github.com/garrytan/gstack) (`0e90804`) | MIT | Publishing results that don't flatter you. Extra reviewers only where the harm is real. A hook on risky commands. |
 | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) (`c018488`) | MIT | The smallest complete change. Findings need a concrete case. Telling the next reviewer what was already settled. Reuse before writing, what never to trim, and marking a shortcut with its limit. |
-| [pbakaus/impeccable](https://github.com/pbakaus/impeccable) (`6e77654`) | Apache 2.0 | What the user asked for beats house taste. A screen's purpose decides its style. |
+| [pbakaus/impeccable](https://github.com/pbakaus/impeccable) (v4.13.22) | Apache 2.0 | What the user asked for beats house taste. A screen's purpose decides its style. Named ways to change a look, such as bolder or quieter, each touching only what was asked. A script that spots the habits of AI-made pages; ours is written from scratch. |
+| [benjitaylor/skills](https://github.com/benjitaylor/skills), Stageshow (v1.1.1) | MIT | Product pictures and demos: one thing happens, crop close, few real words, a cause for every movement, and check it frame by frame. |
+| [heydamir/unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)) | CC BY 4.0 | Finding what makes a screen look AI-made before changing it, setting a direction from the product, and fixing it in passes with one signature detail. Changed: our order, words and list are our own. |
+| [felipebasurto/unslop-ui](https://github.com/felipebasurto/unslop-ui) | MIT | Which words and labels on a screen say nothing: labels above headings, lines that repeat the title, and design notes that leaked into the page. |
+| [Prompt Motion](https://prompt-motion.com) by [@p4nthera_](https://x.com/p4nthera_) | A website, nothing copied | Settling the purpose, shape and colours of a video before making it. The guide points to its library for ideas. |
 | [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) (`033b4aa`) | MIT | Look at the result in a browser before calling it done. Several directions before one design. |
 | [morluto/rea](https://github.com/morluto/rea) (`571d2a6`) | MIT | Keep what you observed apart from what you inferred, and say what you don't know. Start from one question about one product, and check the answer against the original. The guide to taking a product apart points to it. Nothing is bundled. |
 | [mattpocock/skills](https://github.com/mattpocock/skills) (`a4351dd`) | MIT | From grill-me: interview the owner first, with a recommended answer to each question, and look facts up yourself. From code-review: keep "what was asked for" apart from "the project's standards", and a short list of warning signs, which it takes from Martin Fowler's *Refactoring*. |
@@ -32,7 +36,7 @@ as they were on December 27, 2026. Everything is in our own words, and the last 
 | [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) (`987b526`) | MIT | Deleting boxes and lines from a diagram. One part that stands out. |
 | [figma/mcp-server-guide](https://github.com/figma/mcp-server-guide) (`e72fb1f`) | Figma's developer terms, no open license | Real values and parts from the design file, not a guess. Nothing was adapted from its text. |
 | [kaankiziltug/logo-design-skill](https://github.com/kaankiziltug/logo-design-skill) (`9e92d67`) | MIT | Left out: logos are a job of their own. |
-| [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) (`afa289a`) | Apache 2.0 | Left out: it makes videos. |
+| [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) (`afa289a`) | Apache 2.0 | Suggested for making a video. Nothing is bundled. |
 
 The list of what a security step should cover was checked against the skills in
 [github/awesome-copilot](https://github.com/github/awesome-copilot), as described in a

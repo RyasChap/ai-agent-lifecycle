@@ -6,6 +6,7 @@ in a line and what it costs them, and let them decide. Read the tool's current p
 | Job | Try first | Good to know |
 |---|---|---|
 | See how good products look | [Mobbin](https://mobbin.com), [Refero](https://refero.design), [ScreensDesign](https://screensdesign.com), [21st.dev](https://21st.dev), [SaaSpo](https://saaspo.com), [Land-book](https://land-book.com), [Toolfolio](https://toolfolio.com) | See "Looking at other products" below |
+| Make a launch video or a moving demo | [Remotion](https://www.remotion.dev), [HyperFrames](https://github.com/heygen-com/hyperframes), [Motion Canvas](https://motioncanvas.io), [Rive](https://rive.app), [Prompt Motion](https://prompt-motion.com) for ideas | `references/showcase.md`. Plain HTML and CSS is often enough on a web page |
 | Read rivals' reviews | Appfigures, AppFollow | `references/exporting-reviews.md` |
 | Run the tests on every change | [GitHub Actions](https://github.com/features/actions), [GitLab CI/CD](https://docs.gitlab.com/ci/), [CircleCI](https://circleci.com), [Buildkite](https://buildkite.com), [Bitrise](https://bitrise.io) | Use the one that comes with where the code lives. Bitrise is made for phone apps, and Buildkite can run on your own machines |
 | Put a website or web app online | [Vercel](https://vercel.com), [Netlify](https://www.netlify.com), [Cloudflare](https://www.cloudflare.com), [Render](https://render.com), [Railway](https://railway.com), [Fly.io](https://fly.io) | See "Which host?" below |

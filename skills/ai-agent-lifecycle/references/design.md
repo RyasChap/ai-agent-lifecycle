@@ -6,6 +6,7 @@ more thing to go out of date. For each kind, answer the question. If the answer 
 | Kind | Make it when | Skip it when |
 |---|---|---|
 | Mockup | Someone will see a new screen, or a layout or flow they know will change | There is no screen: a command-line tool, library, service or script. Or a small fix inside a layout that stays the same |
+| Product picture or demo | A landing page, store listing or README has to show what this does | A real screenshot already explains it |
 | Diagram | Three or more parts talk to each other, data changes state, or the order of events matters and is hard to follow in words | One file or one straight path. A sentence explains it |
 | Docs | Someone outside this change has to do something differently: a new command, setting, API, setup step or data format | Nothing changes for the people who use or run it |
 
@@ -18,6 +19,10 @@ settings screen: a mockup, and a diagram only if saving those settings involves 
 `references/tools.md`. One self-contained HTML file, or the project's own design tool. Use the project's real colours, type and
 parts. If it has none yet, offer two or three directions. Show the normal state, plus empty and error if they differ. Show it to the user and wait for a yes before
 building a new screen: changing a picture is cheaper than changing an app. Never present it as the working app.
+
+**Product picture or demo.** Read `references/showcase.md`.
+
+**"Bolder", "calmer", "it feels off".** Read `references/restyle.md`: one change to a screen that exists, not a new design.
 
 **Diagram.** Mermaid inside a Markdown file, so it shows on GitHub and can be edited as text. One idea per diagram,
 about nine boxes at most, or split it. Names match the code. Drop boxes that always travel together and lines the layout already shows. Make

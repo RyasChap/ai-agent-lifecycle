@@ -169,6 +169,8 @@ If there's a new screen or page, your agent makes a mockup you can open in your 
 
 `/lifecycle:design` picks what's worth drawing, and `/lifecycle:architect` plans the parts, where your data lives, what could go wrong and what to build first. A tiny fix gets neither.
 
+Not happy with a screen? Say `/lifecycle:design make it bolder`, or calmer, simpler, easier to read or livelier. Your agent changes that one thing and leaves the rest alone. It can also draw a picture or a short demo of your product for a landing page, and point out the habits that make a page look AI-made.
+
 ## While it builds
 
 ### It can run by itself
@@ -291,6 +293,7 @@ If your agent is connected to a tool, through MCP, a connector or a command such
 | For | Try first |
 |---|---|
 | Design ideas | [Mobbin](https://mobbin.com), [Refero](https://refero.design), [ScreensDesign](https://screensdesign.com), [21st.dev](https://21st.dev), [SaaSpo](https://saaspo.com), [Land-book](https://land-book.com), [Toolfolio](https://toolfolio.com) |
+| Product videos and motion | [Prompt Motion](https://prompt-motion.com), [Remotion](https://www.remotion.dev), [HyperFrames](https://github.com/heygen-com/hyperframes), [Motion Canvas](https://motioncanvas.io), [Rive](https://rive.app) |
 | Testing every change | [GitHub Actions](https://github.com/features/actions), [GitLab CI/CD](https://docs.gitlab.com/ci/), [CircleCI](https://circleci.com), [Buildkite](https://buildkite.com), [Bitrise](https://bitrise.io) |
 | Putting a website or web app online | [Vercel](https://vercel.com), [Netlify](https://www.netlify.com), [Cloudflare](https://www.cloudflare.com), [Render](https://render.com), [Railway](https://railway.com), [Fly.io](https://fly.io) |
 | Database and sign-in | [Supabase](https://supabase.com), [Firebase](https://firebase.google.com), [Neon](https://neon.com), [Convex](https://www.convex.dev), [PlanetScale](https://planetscale.com), [MongoDB Atlas](https://www.mongodb.com/atlas) |
