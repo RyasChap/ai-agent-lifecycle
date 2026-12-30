@@ -30,11 +30,12 @@ REPLACED = {SKILL + "references/board.md", SKILL + "references/team.md", SKILL +
 LEFT_OUT = {SKILL + "references/second-opinion.md"}
 ADDED = {SKILL + "references/tracking.md": "references/tracking.md", "README.md": "README.md"}
 
-# Nothing may lean on a program that isn't here, install one, or look like code the directory refuses.
-# A word check reads every file, so these go even where they're harmless. Commands need two variables of Claude Code's own.
 # People who installed it only get an update when this number goes up. Raise it for a change to this version alone. It gives way once the
 # full plugin's number is higher.
 OWN_VERSION = "0.41.1"
+
+# Nothing may lean on a program that isn't here, install one, or look like code the directory refuses.
+# A word check reads every file, so these go even where they're harmless. Commands need two variables of Claude Code's own.
 REFUSED = [
     ("a script that isn't in this version", r"lifecycle\.py|reviews\.py|\b(accessibility|looks)\.mjs|`scripts/|<this skill>"),
     ("a command of the script", r"(?m)(^\s*|`)(lifecycle|reviews) (?!of\b)[a-z]+"),
