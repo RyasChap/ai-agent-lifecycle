@@ -2,7 +2,8 @@
 
 The user's own taste comes first: a look, font, colour or example they named beats everything here. If the project already has a
 design system, a `DESIGN.md` or finished screens, match them and use their parts. A small fix changes only what was asked: skip to
-**Build it**.
+**Build it**. Changing how
+something finished feels, such as "bolder" or "calmer": `references/restyle.md`.
 
 **An app for iPhone, iPad, Mac or Android?** Read `references/apps.md` too: Apple's Human Interface Guidelines and Google's rules, in short.
 
@@ -34,12 +35,15 @@ design system, a `DESIGN.md` or finished screens, match them and use their parts
 - **Words.** Real content, never lorem ipsum, invented numbers or made-up quotes. A button says what it does and keeps that name: "Publish",
   then "Published". An error says what happened and how to fix it. An empty screen says how to start.
 - **Every state:** empty, loading, one item, too many, long words, error, no permission, offline.
-- **Movement** shows what changed after someone acts, or marks one moment. Not every section sliding in. Respect reduced motion.
+- **Movement** shows what changed after someone acts, or marks one moment. Not every section sliding in. Respect reduced motion. More: `references/motion.md`.
 - **Everyone.** Works by keyboard, focus is visible, controls have names, touch targets are about 44 points, text contrast is 4.5:1 (3:1
   when large), and colour is never the only signal. The rest: `references/accessibility.md`.
 - Fonts, icons and pictures are ones you're allowed to use. Note where they came from.
 
 ## Look at it
+
+`npx -y -p playwright@1.66.1 node <this skill>/scripts/looks.mjs <address>` points out the habits in step 4 and small layout faults. They're
+hints: keep one the user asked for. It can't tell you whether the screen is good, so look too.
 
 Run it and take screenshots at the sizes people use, narrow and wide, light and dark if supported. Then, in this order:
 
@@ -47,5 +51,8 @@ Run it and take screenshots at the sizes people use, narrow and wide, light and 
 2. Do the main task. Where did you hesitate?
 3. Find the weakest part and fix it. Take one decoration away. Look again, twice at most.
 4. Compare with the mockup and with step 4 above. A passing test doesn't show overlap, clipping or sameness.
+
+**Asked what you think of a screen?** Say what works, then up to five problems, worst first: what a person would run into, where, and the
+change you'd make. Problems with the task come before taste. End with the one change to make first.
 
 Put the screenshots in the pull request.

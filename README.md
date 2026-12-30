@@ -169,6 +169,8 @@ If there's a new screen or page, your agent makes a mockup you can open in your 
 
 `/lifecycle:design` picks what's worth drawing, and `/lifecycle:architect` plans the parts, where your data lives, what could go wrong and what to build first. A tiny fix gets neither.
 
+Not happy with a screen? Say `/lifecycle:design make it bolder`, or calmer, simpler, easier to read or livelier. Your agent changes that one thing and leaves the rest alone. It can also draw a picture or a short demo of your product for a landing page, and point out the habits that make a page look AI-made.
+
 ## While it builds
 
 ### It can run by itself

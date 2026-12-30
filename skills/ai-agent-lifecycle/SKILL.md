@@ -43,7 +43,7 @@ what else could break. No map yet? Write the file for the feature you're about t
 
 5. **Code.** Make the smallest change that fully works: reuse what the project has, then the standard library, then
    what's installed. Reach every caller it affects. Write a test that would have caught the problem. Read
-   `references/code.md` for a bug or code you don't know, `references/shaping.md` before a new part, `references/testing.md` for tests, `references/screens.md` for screens, `references/apps.md` if they belong to an iPhone, iPad, Mac or Android app, and
+   `references/code.md` for a bug or code you don't know, `references/shaping.md` before a new part, `references/testing.md` for tests, `references/screens.md` for screens, `references/restyle.md` to change how one feels, `references/apps.md` if they belong to an iPhone, iPad, Mac or Android app, and
    `references/speed.md` for speed, and `references/accessibility.md` for any screen people will use. AI inside the product? `references/evals.md`. Payments? `references/pricing.md`. When output gets long, or you hand over to a new session: `references/context.md`.
 6. **Inspect.** First use it yourself, then the script, then people.
    - Try it the way a person would, and write down what you saw: `lifecycle tried "<what you did>" --saw "<what happened>"`. In a browser, that's Playwright: `references/testing.md`. What happens underneath, such as requests, leaks and slow parts: `references/browser.md`.
