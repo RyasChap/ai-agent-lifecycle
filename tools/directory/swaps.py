@@ -233,10 +233,9 @@ SWAPS = {
 # They run after the swaps above, on the text those leave.
 POLICY = {
     S + "SKILL.md": [
-        ("to track the work on a GitHub sprint board,", "to track the work on a sprint board,"),
         ("read `references/connect.md`. Use what's\nthere, and offer a new one once. Nothing here needs one.", "read `references/connect.md`. Use only what's\nalready there. Nothing here needs one."),
         ("They can be cards on GitHub too. Offer a board once when there are more than three pieces, or when they ask for one: `references/board.md`.",
-         "They want to see it as a board? It's a page in the project: `references/board.md`."),
+         "They want to see it as a board? It's a page in the project, or cards on GitHub: `references/board.md`."),
         ("| Ask another company's model | `references/second-opinion.md` |\n", ""),
     ],
     R + "accessibility.md": [
@@ -319,10 +318,9 @@ POLICY = {
         (" PostHog, Clarity, Google Analytics and Sentry each have an MCP server, so you can read the numbers yourself: `references/connect.md`, read only.", " Ask the user for an export or a screenshot of the numbers."),
     ],
     "commands/board.md": [
-        ("Put the plan on a GitHub sprint board, and keep the cards up to date", "See the plan as a board: to do, in progress and done"),
-        ("optional: a board you already have, or a piece that changed type", "optional: a piece that changed type"),
+        ("Put the plan on a GitHub sprint board, and keep the cards up to date", "See the plan as a board, in the project or on GitHub, and keep the cards up to date"),
         ("Then say what will be made\nand where, and wait for a yes. A board already: bring it up to date, then say what's being built, what's waiting for them, and which cards aren't in the plan.",
-         "Then write\nthe board. A board already: bring it up to date, then say what's being built, what's waiting for them, and which cards aren't in the plan."),
+         "Then write\nthe board. On GitHub, say what will be made and where first, and wait for a yes. A board already: bring it up to date, then say what's being built, what's waiting for them, and which cards aren't in the plan."),
     ],
     "commands/connect.md": [
         ("See which connected tools would help, and use them safely", "See which of the tools you already have would help, and use them safely"),
@@ -330,10 +328,6 @@ POLICY = {
     ],
     "commands/inspect.md": [("commit, push\nthe branch and open the pull request with the report as its body. Don't merge.", "commit.\nAsk before you push the branch and open the pull request, with the report as its body. Don't merge.")],
     "commands/reverse.md": [("Install nothing without a yes.", "Install nothing.")],
-    "commands/update.md": [
-        ("optional: post it on the board too", "optional: what to look at"),
-        (" Post on the board only if they said yes to that.", ""),
-    ],
 }
 # The next check matches words: shell commands, package managers, variables, and names of settings, credentials or agent files. It asks for
 # them to go, even where they're harmless. So these say the same thing in words. They run last.
