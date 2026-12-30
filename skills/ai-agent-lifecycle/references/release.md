@@ -3,6 +3,7 @@
 Merging, deploying, submitting to a store and announcing are the user's call, each time. Prepare everything, then ask.
 
 **Before**
+- The whole check passed on the exact version you'll release. It already did, and nothing changed since? Then it's done. If anything changed, run all of it.
 - Checks run by themselves on every pull request, and going live is one repeatable step. If not, offer `references/pipeline.md`.
 - Test the build people will get, not the one on your machine: installed fresh, and updated from the last version.
 - Settings, keys and permissions exist where it will run. None are in the code.

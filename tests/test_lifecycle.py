@@ -1267,6 +1267,27 @@ class Team(Repo):
         self.visit("main")
         self.assertIn("NEEDS THE USER", self.pt("team"))
 
+    def test_pieces_that_are_ready_together_can_share_one_check(self):
+        self.grow()
+        self.pt("team", "--start", "--go", "yes")
+        for name, line in (("cap-the-discount", "Cap"), ("nicer-receipt", "Nicer")):
+            self.visit(name)
+            with open(os.path.join(self.dir, ".ai-agent-lifecycle/plan.md"), encoding="utf-8") as f:
+                plan = f.read()
+            self.write(".ai-agent-lifecycle/plan.md", plan.replace("- [ ] " + line, "- [x] " + line))
+            self.write(name + ".txt", "x\n")
+            self.commit(name)
+        self.visit("main")
+        self.git("worktree", "add", "-q", "-b", "team/together", self.main + "-team/together", "main")
+        self.visit("together")
+        self.git("merge", "-q", "team/cap-the-discount")
+        self.git("merge", "-q", "team/nicer-receipt")
+        self.visit("main")
+        self.git("merge", "-q", "team/together")
+        out = self.pt("team", "--clean")
+        self.assertIn("Cleared: Cap the discount", out)
+        self.assertIn("Cleared: Nicer receipt", out)
+
     def test_places_are_limited(self):
         self.grow()
         self.assertIn("1 or more", self.pt("team", "--start", "--go", "yes", "--builders", "0", code=2))
@@ -2036,6 +2057,75 @@ class OneReviewer(Repo):
         self.assertIn("ux hasn't approved", self.pt("ready", code=1))
         self.approve("ux")
         self.pt("ready")
+
+    def sent_back(self, *extra):
+        """The developer said yes and the designer no, about the same version."""
+        self.ready_for_review(*extra)
+        self.approve()
+        self.pt("verdict", "ux", "reject", "--tree", self.tree(), "--notes", "1. no way back")
+
+    def test_after_a_small_fix_only_the_one_who_asked_looks_again(self):
+        self.sent_back()
+        self.write("page.html", "<h1>Shop</h1>\n<a href='/'>Back</a>\n")
+        out = self.pt("ready", code=1)
+        self.assertIn("ux hasn't approved", out)
+        self.assertNotIn("reviewer hasn't", out)
+        self.pt("check")
+        self.pt("bite")
+        self.assertIn("senior developer approved the version before this fix", self.pt("brief", "ux"))
+        self.approve("ux")
+        self.assertIn("before a small fix that another reviewer checked", self.pt("ready"))
+        self.write("page.html", "<h1>Shop</h1>\n")  # nobody asked for this one
+        self.assertIn("ux hasn't approved", self.pt("ready", code=1))
+
+    def test_a_fix_that_reaches_further_is_seen_by_everyone(self):
+        for name, text in (("page.html", "<p>\n" * 60), ("other.py", "x = 1\n")):
+            with self.subTest(name):
+                self.sent_back()
+                self.write(name, text)
+                self.assertIn("reviewer hasn't approved", self.pt("ready", code=1))
+                self.pt("finish", "--drop")
+                self.git("clean", "-fdq")
+                self.git("checkout", "-q", ".")
+
+    def test_risky_work_is_seen_again_by_everyone(self):
+        self.sent_back("--risk", "high")
+        self.write("page.html", "<h1>Shop!</h1>\n")
+        self.assertIn("reviewer hasn't approved", self.pt("ready", code=1))
+
+    def test_a_designers_yes_ends_when_the_fix_changes_a_screen(self):
+        self.ready_for_review()
+        self.approve("ux")
+        self.pt("verdict", "reviewer", "reject", "--tree", self.tree(), "--notes", "1. wrong total")
+        self.write("shop.py", NEW_APP + "\n# fixed\n")
+        self.assertNotIn("ux hasn't", self.pt("ready", code=1))
+        self.write("page.html", "<h1>Shop!</h1>\n")
+        self.assertIn("ux hasn't approved", self.pt("ready", code=1))
+
+    def test_a_reviewer_is_told_not_to_run_the_passed_check_again(self):
+        self.ready_for_review()
+        self.assertIn("Already passed on exactly this version", self.pt("brief", "all"))
+
+    def test_the_old_code_is_tested_once(self):
+        log = os.path.join(self.dir, "..", os.path.basename(self.dir) + ".log")
+        self.addCleanup(lambda: os.path.exists(log) and os.remove(log))
+        with open(os.path.join(self.dir, ".ai-agent-lifecycle/config.json"), encoding="utf-8") as f:
+            cfg = json.load(f)
+        cfg["test"] = "echo x >> '%s' && %s" % (log, cfg["full"])
+        self.write(".ai-agent-lifecycle/config.json", json.dumps(cfg))
+        self.commit("config")
+        runs = lambda: open(log).read().count("x")
+        self.ready_for_review()
+        self.assertEqual(runs(), 2)  # the old code alone, then with the new tests
+        self.write("shop.py", NEW_APP + "\n# fixed\n")
+        self.pt("check")
+        self.pt("bite")
+        self.assertEqual(runs(), 3)
+
+    def test_a_note_for_later_keeps_the_proof(self):
+        self.ready_for_review()
+        self.write(".ai-agent-lifecycle/later.md", "- a name of 900 letters\n")
+        self.assertIn("already proven", self.pt("check"))
 
     def test_risky_or_big_work_gets_one_each(self):
         self.ready_for_review("--risk", "high")

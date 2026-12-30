@@ -21,6 +21,21 @@ what nobody thought to write a test for.
 **A test that sometimes fails** is a bug in the test or in the product. Run it alone and many times, then look for time, order,
 shared data, the network, or two things at once. Never rerun until green, add a sleep, or skip it quietly.
 
+## Test once, not twice
+
+- **While you build:** only the tests for what you changed. `lifecycle map <file>` names them.
+- **When it's done:** the full check, once, on the finished version. Write the docs first, because any later change needs a new check.
+- **It failed?** Fix the cause. Rerun only what failed, what never ran and what the fix touches: `pytest --lf`, `npx playwright test --last-failed`, `jest --onlyFailures`. Then the full check
+  one last time.
+- **Whoever tests or reviews it** uses it on real things. They don't rerun tests that passed on the same code.
+- **The full check is slow?** Set `fast` in `.ai-agent-lifecycle/config.json`. `lifecycle check --fast` is enough for a review, and the full one runs at the end.
+- **Several pieces ready together** share one full check: `references/team.md`.
+
+**Is this test worth it?** Say in one line which everyday problem it prevents: "people paste a phone number with spaces". You can't? It's an edge case. Write one line in
+`.ai-agent-lifecycle/later.md` and move on. Two things always count, however rare: damaged or lost data, and private information getting out.
+
+This cuts repeats, never tests. Don't remove, skip or loosen one to go faster, and run the whole check before every release.
+
 ## Use it like a person would
 
 | What it is | How you use it | Tests that stay |
@@ -53,7 +68,7 @@ short Playwright script that does the same steps and takes screenshots. No Playw
 
 **Walk through it:**
 1. Start the app on this machine with made-up data. Do the main task from start to finish as a new user.
-2. Then try to break it: leave fields empty, type far too much, click twice, press Back, reload halfway, go offline, open a page without
+2. Then do what people really do wrong: leave fields empty, type far too much, click twice, press Back, reload halfway, go offline, open a page without
    permission.
 3. Do it at phone width and with only the keyboard: press Enter on every link and button you click. Read `browser_console_messages` and `browser_network_requests` for errors nobody sees.
 4. Keep a screenshot of the finished task and of anything wrong.

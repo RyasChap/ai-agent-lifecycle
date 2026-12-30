@@ -47,7 +47,8 @@ what else could break. No map yet? Write the file for the feature you're about t
    `references/speed.md` for speed, and `references/accessibility.md` for any screen people will use. AI inside the product? `references/evals.md`. Payments? `references/pricing.md`. When output gets long, or you hand over to a new session: `references/context.md`.
 6. **Inspect.** First use it yourself, then the script, then people.
    - Try it the way a person would, and write down what you saw: `lifecycle tried "<what you did>" --saw "<what happened>"`. In a browser, that's Playwright: `references/testing.md`. What happens underneath, such as requests, leaks and slow parts: `references/browser.md`.
-   - `lifecycle check` runs the project's full check. If this version already passed, it costs nothing.
+   - While you work, run only the tests for what you changed. Then `lifecycle check` runs the full check, once. If this version already passed, it costs nothing. It failed? Rerun only
+     what failed and what the fix touches, then check once more. Never repeat a test on code that already passed it: `references/testing.md`.
    - `lifecycle guard` lists tests or checks you made weaker. Undo each, or give a reason the user will see.
    - `lifecycle bite` runs your new tests on the old code. If they pass there too, they prove nothing: fix them.
    - One reviewer or several? `lifecycle next` says. For a small change it's `lifecycle brief all`: one fresh agent takes every seat.
@@ -55,7 +56,9 @@ what else could break. No map yet? Write the file for the feature you're about t
      should look, add them: `lifecycle risk --ask security`. When unsure about security, ask. For each one, give
      the output of `lifecycle brief <role>`, unchanged, to a fresh agent that hasn't seen this conversation. Start them
      together, and don't say what you hope to hear. No agents? Do it yourself and say it wasn't independent.
-   - Check each finding against the code before you act on it. Fix what was rejected in one pass, the smallest way that works, then start Inspect again. Don't add
+   - Check each finding against the code before you act on it. Fix what was rejected in one pass, the smallest way that works, then start Inspect again. Only the reviewer
+     who sent it back looks again, unless the script names others. Before an extra test or another round, name the everyday problem it prevents. Can't? One line in
+     `.ai-agent-lifecycle/later.md`, and move on. Damaged data and private information getting out always count. Don't add
      a feature to answer a note: new code brings new bugs. Put it in the plan. If a finding is wrong, show the case that proves it:
      `lifecycle answer <role> "<why>"`.
    - `lifecycle ready` prints the report, or what's missing. Open the pull request with it. The user merges.

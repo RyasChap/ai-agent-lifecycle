@@ -49,6 +49,11 @@ If it says two builders changed the same file, merge the smaller one first.
 - **A conflict** is normal when both add a line to the same list, such as routes, a menu or `decisions.md`: keep both. When both changed the same line, send it back to its builder.
 - **The re-check is short.** `lifecycle sync` keeps what still counts, and `lifecycle brief reviewer` asks only about where the two pieces meet.
 
+**Several ready at once?** Let them share one check. Never hold back a finished piece to wait for another.
+1. Make one branch from main in a folder of its own: `git worktree add -b team/together ../<project>-team/together main`. Merge each ready branch into it.
+2. Run the project's full check there, once. Each piece has passed its own reviews, so a fresh agent looks only at where they meet.
+3. It passes? The user merges `team/together` instead of the separate branches. It fails? Find the piece that causes it, take that one out, and send it back to its builder.
+
 **After a merge,** `lifecycle team --clean` clears that folder away, and `lifecycle team --start` fills the free place. `lifecycle board` moves the card to Done.
 
 **Keep the user posted.** `lifecycle update` after each merge, or on a timer: `references/board.md`. It catches what everyone thought someone else was building.

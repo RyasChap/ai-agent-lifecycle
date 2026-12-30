@@ -297,6 +297,12 @@ judging the tests, and looking at callers and removed code are added here.
 **Checks belong to one version of the code.** Test results and reviews stop counting when the code changes, so "it passed"
 always means this version. If nothing changed, nothing is run again.
 
+**Nothing is tested twice.** While building, only the tests for the change run. The full check runs once at the end, and reviewers use the feature instead of running the same tests again.
+After a small fix, only the reviewer who asked for it looks again, unless it touches what another one judges. High-risk work is the exception: everyone looks at the final version.
+
+**No chasing rare cases.** An extra test or another round has to prevent an everyday problem. If it doesn't, it becomes one line in a list for later. Damaged data and leaked private
+information always count.
+
 **New tests have to be able to fail.**
 
 <img src="images/bite.png" width="100%" alt="Would your new test notice if the fix was missing? A test that passes on both the new and the old code missed the problem, proves nothing and is sent back. A test that passes on the new code and fails on the old code is accepted.">

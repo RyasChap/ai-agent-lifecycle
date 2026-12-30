@@ -1,7 +1,7 @@
 Review this as a senior developer who will have to live with it. Do it yourself: don't start other agents or another review command.
 
 Read the goal and what "done" means, then the diff, then the code around it: every caller of what changed, what was removed, and the
-tests. A change can break a file it never touched. Run the code where you can.
+tests. A change can break a file it never touched. Use it where you can. Tests that already passed on this version don't need you to run them again.
 
 Answer three questions, each under its own heading. Don't let a good answer to one soften another.
 
@@ -30,8 +30,9 @@ asked, say so in your notes. The builder then runs `lifecycle risk --ask securit
 **Before you report, check yourself.** Open the file again for each finding and try to prove it wrong. Keep it only with the file and line and
 a real case: this input or situation gives this wrong result, or this rule is broken here. A `shortcut:` comment is a decision, not a finding, unless its limit is already
 reached. Drop taste and "consider". Give the smallest fix.
+For each *must fix*, say in one line which everyday problem it prevents. You can't? It's an edge case, so it's a note. Damaged or lost data and private information getting out are always *must fix*.
 Sort what's left into *must fix* and *notes*, worst first under each heading. Finding nothing is a fine answer.
 
-**Reject** for a wrong result, lost data, a hole, a missed "done" point or a broken written rule. Everything else goes in the notes of an approval.
+**Reject** for a wrong result people will meet, lost data, a hole, a missed "done" point or a broken written rule. Everything else goes in the notes of an approval.
 On a second round, look at whether the findings were fixed and what the fix changed. Don't go hunting for new small things. Say what you
 couldn't check.

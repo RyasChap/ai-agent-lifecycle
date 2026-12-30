@@ -32,7 +32,8 @@ KINDS = ("feature", "bug", "chore")  # what a piece of the plan is. No word for 
 TOO_BIG = 8  # points. From here a piece is split, or says why it can't be
 MAP = ".ai-agent-lifecycle/map"  # one file per feature, so two branches rarely edit the same one
 NO_NOTES = " -- . ':!.ai-agent-lifecycle/*.md' ':!%s'" % RESEARCH  # for a diff that people read
-NOTES = (DECISIONS, PLAN, RELEASES, RESEARCH, THREATS, SPEC, MAP, BOARD, SPRINTS)  # writing these never makes a proof stale
+LATER = ".ai-agent-lifecycle/later.md"
+NOTES = (LATER, DECISIONS, PLAN, RELEASES, RESEARCH, THREATS, SPEC, MAP, BOARD, SPRINTS)  # writing these never makes a proof stale
 TIERS = ("low", "medium", "high")
 DESIGN = ("docs", "diagram", "mockup")
 SCREENS = [
@@ -471,7 +472,7 @@ def together_for(t, cfg, tree):
     """The reviews one fresh agent can do in one go. Big or risky work gets an agent for each, because more eyes find more."""
     if cfg.get("reviews") == "separate" or tier_of(t, cfg, tree)[0] == "high" or t.get("points", 0) >= 5:
         return []
-    left = [r for r in roles_for(t, cfg, tree) if not (last_review(t, r) or {}).get("tree") == tree or last_review(t, r)["verdict"] != "approve"]
+    left = [r for r in roles_for(t, cfg, tree) if not approval(t, cfg, r, tree)]
     return left if len(left) > 1 else []
 
 
@@ -544,10 +545,12 @@ def bite(cfg, t, tree):
         for name in cfg.get("link", ["node_modules", ".venv", "venv"]):
             if os.path.exists(name) and not os.path.exists(os.path.join(old, name)):
                 os.symlink(os.path.abspath(name), os.path.join(old, name))
-        code, out, _ = run(command, cwd=old, timeout=cfg.get("timeout", 1800))
         had_tests = any(is_test(p, cfg) for p in git("ls-tree", "-r", "--name-only", t["base"]).split("\n"))
-        if code and had_tests:
-            return "unclear", "the old code fails its own tests here, so this can't be judged", out
+        if had_tests and t.get("old_passed") != [t["base"], command]:  # the old code doesn't change, so once is enough
+            code, out, _ = run(command, cwd=old, timeout=cfg.get("timeout", 1800))
+            if code:
+                return "unclear", "the old code fails its own tests here, so this can't be judged", out
+            t["old_passed"] = [t["base"], command]
         for s, p in names:
             target = os.path.join(old, p)
             if s == "D":
@@ -989,6 +992,31 @@ def last_review(t, role):
     return None
 
 
+SMALL_FIX = 40  # lines added and removed. Past this, a fix is a change of its own
+
+
+def approval(t, cfg, role, tree):
+    """This reviewer's approval, if it still counts. Someone who approved doesn't look again at a small fix that another
+    reviewer asked for, unless it reaches into what they judge. High risk: everybody looks at everything."""
+    r = last_review(t, role)
+    if not r or r["verdict"] != "approve":
+        return None
+    if r["tree"] == tree:
+        return r
+    if r.get("base", t["base"]) != t["base"] or tier_of(t, cfg, tree)[0] == "high" or not any(
+            x["role"] != role and x["role"] in roles_for(t, cfg, tree) and x["verdict"] == "reject" and x["tree"] == r["tree"] for x in t["reviews"]):
+        return None  # nobody asked for this change, so nobody else is going to look at it
+    before = {p for _, p in changed(t["base"], r["tree"])}
+    fix = [p for _, p in changed(r["tree"], tree)]
+    if any(p not in before and not is_test(p, cfg) for p in fix):
+        return None
+    if sum(len(x) for sides in diff_lines(r["tree"], tree).values() for x in sides) > SMALL_FIX:
+        return None
+    if role in roles_for({"base": r["tree"], "asked": []}, cfg, tree)[1:]:  # everyone but the developer, by what the fix touches
+        return None
+    return r
+
+
 def rejections(t, role):
     """Rejections in a row, newest first."""
     n = 0
@@ -1035,10 +1063,9 @@ def missing(t, cfg, tree):
         todo.append(("nothing shows the tests catch this change", "lifecycle bite"))
     together = together_for(t, cfg, tree)
     for role in roles_for(t, cfg, tree):
-        r = last_review(t, role)
         if rejections(t, role) >= limit:
             todo.append(("%s has rejected this %d times" % (role, limit), "stop and take the disagreement to the owner"))
-        elif not r or r["tree"] != tree or r["verdict"] != "approve":
+        elif not approval(t, cfg, role, tree):
             todo.append(("%s hasn't approved this version" % role, "lifecycle brief %s" % ("all" if role in together else role)))
     return todo
 
@@ -2112,6 +2139,8 @@ def cmd_check(a):
     save(task_file(), t)
     print(tail(out))
     print("\nFAIL %s, exit %d. Full log: %s" % (kind, code, os.path.join(state_dir(), "last.log")))
+    if kind == "full" and t["streak"] < cfg.get("max_rounds", 3):
+        print("Fix the cause, then run only what failed, what never ran and what the fix touches. All green? Then `lifecycle check`, once.")
     if t["streak"] >= cfg.get("max_rounds", 3):
         print("STOP: this is the same failure %d times in a row. Don't try another variation. Tell the owner what "
               "you tried, what you now believe the cause is, and what you need." % t["streak"])
@@ -2190,7 +2219,9 @@ def cmd_bite(a):
         raise Problem("run `lifecycle check` first: the new tests have to pass on the new code")
     verdict, why, out = bite(cfg, t, tree)
     ok = verdict == "yes"
+    old = t.get("old_passed")
     t = task()  # a reviewer may have written a verdict while this ran
+    t["old_passed"] = old
     t["receipts"].append({"kind": "bite", "tree": tree, "ok": ok, "command": cfg.get("test") or cfg["full"],
                           "seconds": 0, "at": int(time.time()), "note": why, "tail": tail(out, 12)[-1500:]})
     save(task_file(), t)
@@ -2225,7 +2256,7 @@ def cmd_brief(a):
     print("You are a %s. You did not write this change. Don't edit any file.\n" % ROLES[roles[0]])
     if len(roles) > 1:
         print("This change is small, so you review it alone, as each of these in turn: %s. Finish one before you begin the next, and give each its own "
-              "verdict. Run the app and its tests once, and use what you saw for all of them.\n" % ", ".join(ROLES[r] for r in roles))
+              "verdict. Use the app once, and use what you saw for all of them.\n" % ", ".join(ROLES[r] for r in roles))
     print("Project: %s\nGoal: %s\nDone means:" % (os.getcwd(), t["goal"]))
     for d in t["done"]:
         print("  - " + d)
@@ -2239,6 +2270,12 @@ def cmd_brief(a):
         print("Compare the change with anything made above, and judge the reason for anything skipped.")
     if t.get("approved"):
         print("The builder says the owner approved the plan with: %s. Does the change stay inside that?" % t["approved"])
+    full = passing(t, "full", tree)
+    if full:
+        print("Already passed on exactly this version: `%s`. Don't run it again. Use the change the way a person would, and run a single test only to answer a question." % full["command"])
+    done = [r for r in roles_for(t, cfg, tree) if r not in roles and (approval(t, cfg, r, tree) or {}).get("tree", tree) != tree]
+    if done:
+        print("The %s approved the version before this fix and won't look again. Say so if the fix breaks something they'd care about." % " and the ".join(ROLES[r] for r in done))
     print("\nThe change:       git diff %s %s%s" % (short(t["base"]), short(tree), NO_NOTES))
     if shutil.which("rtk"):  # its hook cuts long diffs, and a reviewer would never know
         print("rtk is installed and shortens output. Put RTK_DISABLED=1 in front of git diff, and of any test you judge by.")
@@ -2745,8 +2782,8 @@ def report(t, cfg, tree):
     for role in roles_for(t, cfg, tree):
         r = last_review(t, role)
         rounds = len([x for x in t["reviews"] if x["role"] == role])
-        rows.append("| %s | approved in round %d: %s |"
-                    % (ROLES[role].capitalize(), rounds, " ".join(r["notes"].split()).replace("|", "\\|")))
+        rows.append("| %s | approved in round %d%s: %s |"
+                    % (ROLES[role].capitalize(), rounds, "" if r["tree"] == tree else ", before a small fix that another reviewer checked", " ".join(r["notes"].split()).replace("|", "\\|")))
     if t.get("approved"):
         rows.append("| Owner's approval of the plan | %s |" % t["approved"].replace("|", "\\|"))
     if design_rows(t):
