@@ -41,13 +41,9 @@ jobs:
 - **Make it count.** The user turns on the rule that blocks merging while checks fail. Give them the steps. On GitHub, private repositories need
   a paid plan for that. If they don't have one, say that the check only warns.
 
-**A review on every pull request.** Ask first, because each one costs money or uses their plan. Pick one:
+**A review on every pull request.** Run `/lifecycle:review` by hand before each merge. Nothing to set up.
 
-- **Claude's Code Review:** hosted, for Team and Enterprise plans. An owner turns it on for each repository. [How it works](https://code.claude.com/docs/en/code-review)
-- **The agent's own action in CI:** such as Claude Code's [GitHub Action](https://code.claude.com/docs/en/github-actions). It needs a key in the secret store. Never run it with that key on a pull request from a stranger.
-- **By hand:** `/lifecycle:review` before each merge. Nothing to set up.
-
-The first one and Claude Code's `/code-review` read the same `REVIEW.md` as this plugin. An automatic review helps, but it doesn't replace the tests or a person's yes.
+A review helps, but it doesn't replace the tests or a person's yes.
 
 A check fails later? Read its log, make it happen on this machine, and fix the cause. Don't rerun until it's green.
 

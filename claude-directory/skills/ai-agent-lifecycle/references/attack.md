@@ -59,9 +59,3 @@ the other routes, the export, the job. Then:
 4. Keep the attack as a test in the project.
 
 Tell the user what was attacked, what held, what didn't and what nobody tried. Stop anything you started and delete the test data.
-
-## A tool for the whole job
-
-[Strix](https://github.com/usestrix/strix) (Apache 2.0) runs a team of attacking agents in a sandbox and proves what it finds. Offer it once before
-a first release, or when money or many people's data is at stake. It needs Docker and a key for an AI model, it costs money to
-run, your code goes to that model's company, and it can change the folder you point it at, so give it a clean copy. Install nothing without a yes.

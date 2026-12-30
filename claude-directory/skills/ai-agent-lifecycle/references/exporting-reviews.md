@@ -30,10 +30,8 @@ ones beat none. Say the sample is small and hand-picked.
 
 ## Their own app, on the App Store
 
-App Store Connect shows reviews under the app's **Ratings and Reviews**, but Apple's help lists no download button. Three ways round it:
+App Store Connect shows reviews under the app's **Ratings and Reviews**, but Apple's help lists no download button. Two ways round it:
 - **A review tool** connected to their account, such as the two above, then its CSV.
-- **Apple's own API.** They make a key in App Store Connect under **Users and Access**, and keep it in an environment variable, never in the chat. With their yes, call
-  "List all customer reviews for an app", read only, and save the answer as a `.json` file.
 - **Paste them** into the three-column file.
 
 ## Something that isn't a phone app

@@ -49,7 +49,7 @@ login or a rate limit.
 How to export each one, step by step: `references/exporting-reviews.md`.
 
 - **An export from a review tool the user has**, such as Appfigures or AppFollow. The best source for rivals.
-- **The user's own apps:** the CSV download in Google Play Console, or Apple's own API.
+- **The user's own apps:** the CSV download in Google Play Console.
 - **Places with a public API that allows it:** GitHub issues, Hacker News, Stack Exchange.
 - **Reviews the user saved or pasted** themselves.
 - **Not by scraping the App Store or Google Play.** As of December 2026, Apple's terms rule out automated copying and

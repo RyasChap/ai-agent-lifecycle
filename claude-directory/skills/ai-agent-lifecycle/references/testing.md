@@ -40,9 +40,9 @@ This cuts repeats, never tests. Don't remove, skip or loosen one to go faster, a
 
 | What it is | How you use it | Tests that stay |
 |---|---|---|
-| Website or web app | **Playwright MCP**, below | Playwright Test |
+| Website or web app | A real browser, below | Playwright Test |
 | Electron app | Playwright's Electron support | The same |
-| iPhone, iPad or Mac app | The simulator or the app itself. XcodeBuildMCP helps if it's installed | XCTest, with UI tests for the main path |
+| iPhone, iPad or Mac app | The simulator or the app itself. | XCTest, with UI tests for the main path |
 | Android app | An emulator | Compose or Espresso tests |
 | Command-line tool | Run the real command in an empty temporary folder. Check what it prints, its exit code and the files it leaves | The same, as a script |
 | API or service | Start it with a test database and send real requests, including bad ones | The same, in the project's test tool |
@@ -56,9 +56,9 @@ Don't bring a browser to something that has no web page.
 
 ## Playwright, for anything in a browser
 
-The MCP server gives you a real browser to click, type and read in. Look for tools named `browser_navigate`, `browser_snapshot` and so on.
+Do you have browser tools already, such as `browser_navigate` and `browser_snapshot`? Use them to click, type and read.
 
-**Not there?** Offer it once. It's a new outside tool, so the user decides, and adds it with the steps on [its own page](https://github.com/microsoft/playwright-mcp). Suggest `--isolated`, so it keeps no logins. A new session may be needed before the tools show up. If they say no, or it won't start, write a
+**None?** Don't add any. Does the project have Playwright? Write a
 short Playwright script that does the same steps and takes screenshots. No Playwright at all? Say plainly that nobody has tried it in a browser.
 
 **Walk through it:**

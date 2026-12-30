@@ -14,7 +14,7 @@ Write for the person who wasn't here: a new teammate, a user, or the next agent.
 **Decisions.** Use the place and format the project has. If it has none, `docs/decisions/001-<name>.md`. Never rewrite an old one: write a new one that replaces it, and link both ways. Small
 choices go in `.ai-agent-lifecycle/decisions.md`.
 
-**`AGENTS.md` or `CLAUDE.md`.** Everything in it is read every time, so keep it to a page: the commands that really work, the layout in a few lines, one short example of the style you want, what
+**`AGENTS.md` or `CLAUDE.md`.** Only the one in this project, never the user's own in their home folder. Show them the lines and wait for a yes. Everything in it is read every time, so keep it to a page: the commands that really work, the layout in a few lines, one short example of the style you want, what
 to ask about first, and what never to do. Leave out what the code already shows. Agents keep making the same mistake? Add one line. A line nobody needs any more? Remove it.
 
 ## Is it still true?

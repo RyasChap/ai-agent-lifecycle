@@ -5,8 +5,7 @@ in a line and what it costs them, and let them decide. Read the tool's current p
 
 | Job | Try first | Good to know |
 |---|---|---|
-| See how good products look | [Mobbin](https://mobbin.com), [Refero](https://refero.design), [ScreensDesign](https://screensdesign.com), [21st.dev](https://21st.dev), [SaaSpo](https://saaspo.com), [Land-book](https://land-book.com), [Toolfolio](https://toolfolio.com) | See "Looking at other products" below |
-| Make a launch video or a moving demo | [Remotion](https://www.remotion.dev), [HyperFrames](https://github.com/heygen-com/hyperframes), [Motion Canvas](https://motioncanvas.io), [Rive](https://rive.app), [Prompt Motion](https://prompt-motion.com) for ideas | `references/showcase.md`. Plain HTML and CSS is often enough on a web page |
+| See how good products look | [Mobbin](https://mobbin.com), [Refero](https://refero.design), [ScreensDesign](https://screensdesign.com), [SaaSpo](https://saaspo.com), [Land-book](https://land-book.com) | See "Looking at other products" below |
 | Read rivals' reviews | Appfigures, AppFollow | `references/exporting-reviews.md` |
 | Run the tests on every change | [GitHub Actions](https://github.com/features/actions), [GitLab CI/CD](https://docs.gitlab.com/ci/), [CircleCI](https://circleci.com), [Buildkite](https://buildkite.com), [Bitrise](https://bitrise.io) | Use the one that comes with where the code lives. Bitrise is made for phone apps, and Buildkite can run on your own machines |
 | Put a website or web app online | [Vercel](https://vercel.com), [Netlify](https://www.netlify.com), [Cloudflare](https://www.cloudflare.com), [Render](https://render.com), [Railway](https://railway.com), [Fly.io](https://fly.io) | See "Which host?" below |
@@ -14,8 +13,7 @@ in a line and what it costs them, and let them decide. Read the tool's current p
 | Hear about errors | Sentry, Rollbar, Better Stack, GlitchTip or [BugSnag](https://www.bugsnag.com) | See "Which error tracker?" below. The first four are free to start |
 | Release to a few people first | What the host has, or a switch from PostHog | `references/rollout.md` |
 | See what people do | PostHog, Microsoft Clarity, Google Analytics, [Mixpanel](https://mixpanel.com), [Amplitude](https://amplitude.com) or [Plausible](https://plausible.io) | See "Which analytics?" below. The first three are free to start |
-| Look inside a finished app | [REA](https://github.com/morluto/rea), with [Ghidra](https://github.com/NationalSecurityAgency/ghidra) for compiled programs | Only for a product they own or may open: `references/reverse.md` |
-| Build inside Salesforce, Shopify, HubSpot and the like | That product's own command line and MCP server | `references/platforms.md` |
+| Build inside Salesforce, Shopify, HubSpot and the like | That product's own command line | `references/platforms.md` |
 
 Something small needs less. One page with no accounts needs no database. A command-line tool needs no host.
 
@@ -27,12 +25,10 @@ Use these at Validate, to see how rivals handle the same moment, and at Design, 
 - **Refero:** real websites and web products, and their styles. Good for a landing page, a dashboard or a site.
 - **ScreensDesign:** recordings of iPhone apps, good for first-run screens and paywalls. Its revenue figures are estimates, so don't quote them as facts.
 
-- **21st.dev:** app screens, websites and ready React parts. It has a command line and an MCP server, and a free plan with limits.
 - **SaaSpo:** websites of software products, sorted by landing page, pricing page and first screen. Free to browse.
 - **Land-book:** websites of every kind, down to single sections and headlines. Free with limits.
-- **Toolfolio:** a directory of tools, MCP servers and skills. Go there to find a tool, not a screen.
 
-The user can browse all of them. The first three have an MCP server too, so an agent can search them. That needs a paid plan and the user's sign-in: `references/connect.md`.
+The user browses these and sends you what they like.
 
 1. Pick the one moment that matters, such as signing up, the empty first screen or paying. Look at three to five products doing it.
 2. Write down what they share, what each does better, and what all of them get wrong. Link each one.
@@ -99,7 +95,7 @@ Pick by the question, and start with one.
 Mixpanel and Amplitude answer the same questions as PostHog, for teams that live in reports. Plausible counts visits without cookies, and is paid after a trial.
 
 Unsure? A product with accounts: PostHog. A website, shop or landing page: Clarity, plus Google Analytics if they advertise. Sentry goes with any of them,
-because it says why something broke. PostHog, Clarity, Google Analytics and Sentry each have an MCP server, so you can read the numbers yourself: `references/connect.md`, read only.
+because it says why something broke. Ask the user for an export or a screenshot of the numbers.
 
 **Before you add one**
 - **It's the user's decision.** Say what it records and where that goes. A product that promises no tracking keeps the promise: use a feedback link and

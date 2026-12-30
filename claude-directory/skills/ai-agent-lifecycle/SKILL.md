@@ -5,7 +5,7 @@ description: >
   idea against competitors and their bad reviews, scope, design (mockups, diagrams), architect, code, inspect, release (CI/CD, deployment) and monitor, plus a
   committee of senior roles for hard choices, and a feature map so agents know what they're working on. Use when asked whether an idea is worth building, what users dislike
   about rivals, to plan or build something end to end, to take it to production, to learn from a launch, to map a
-  project's features, to set up CI/CD, to track the work on a GitHub sprint board, to run several agents at once as a team of agents, to find bugs, or to "ask the committee". Also for one job on its own: reverse engineer a product, interview, plan, test, review a pull request, debug, simplify, speed, accessibility, docs, standards, SEO, pricing and payments, or evals for AI features. Not for quick questions, or small edits the user wants without ceremony.
+  project's features, to set up CI/CD, to track the work on a sprint board, to run several agents at once as a team of agents, to find bugs, or to "ask the committee". Also for one job on its own: reverse engineer a product, interview, plan, test, review a pull request, debug, simplify, speed, accessibility, docs, standards, SEO, pricing and payments, or evals for AI features. Not for quick questions, or small edits the user wants without ceremony.
 license: MIT
 ---
 
@@ -57,7 +57,7 @@ they say what else could break. No map yet? Write the file for the feature you'r
      who sent it back looks again, unless the fix touches what another one cares about. Before an extra test or another round, name the everyday problem it prevents. Can't? One line in
      `.ai-agent-lifecycle/later.md`, and move on. Damaged data and private information getting out always count. Don't add
      a feature to answer a note: new code brings new bugs. Put it in the plan. If a finding is wrong, show the next reviewer the case that proves it.
-   - Write the report: what's proven, and what nobody checked. Something missing? Do that first. Open the pull request with it. The user merges.
+   - Write the report: what's proven, and what nobody checked. Something missing? Do that first. Ask, then open the pull request with it. The user merges.
      Then tick the piece in the plan and clear the task.
    - Merged the main branch into yours? The full check is old: run it again.
 
@@ -92,14 +92,14 @@ Asked to find bugs, or what to fix first? Read `references/audit.md`.
 
 **Building inside Salesforce, Shopify, HubSpot, ServiceNow or a product like them?** Read `references/platforms.md` before Scope: it changes how you test and go live.
 No host, database or design references yet, or they ask what to use? `references/tools.md`.
-Issues, designs, errors, hosting: if a connected tool would help this step, or the app needs an outside service, read `references/connect.md`. Use what's
-there, and offer a new one once. Nothing here needs one.
+Issues, designs, errors, hosting: if a connected tool would help this step, or the app needs an outside service, read `references/connect.md`. Use only what's
+already there. Nothing here needs one.
 
 ## The spec and the board
 
 Interview, spec, plan, board, in that order. The interview ends in `.ai-agent-lifecycle/spec.md`, which the user says yes to. The plan splits it into user stories
 with points, first as the product manager and then as the engineer: `references/stories.md`.
-They can be cards on GitHub too. Offer a board once when there are more than three pieces, or when they ask for one: `references/board.md`.
+They want to see it as a board? It's a page in the project: `references/board.md`.
 Once there is one, you keep the cards up to date yourself.
 A piece of 8 points or more is split before anyone starts. Bugs are pieces too. They work in sprints, ask about velocity or capacity,
 want to be kept up to date, or ask what's missing? The same guide.
@@ -138,7 +138,6 @@ No task to open, no steps before or after. Do the job, report and stop.
 | Look inside a web page: requests, errors, leaks | `references/browser.md` |
 | Branches, commits, versions, a change list | `references/git.md` |
 | Plan a sprint, or see velocity | `references/board.md` |
-| Ask another company's model | `references/second-opinion.md` |
 
 ## People who use only part of it
 
