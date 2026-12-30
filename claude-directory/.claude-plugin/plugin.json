@@ -22,7 +22,5 @@
     "code-review",
     "security-review"
   ],
-  "icon": "./icon.png",
-  "documentationUrl": "https://aiagentlifecycle.com",
   "supportUrl": "https://github.com/RyasChap/ai-agent-lifecycle/issues"
 }

@@ -18,6 +18,7 @@ ROOT = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 OUT = os.path.join(ROOT, "claude-directory")
 OWN = os.path.join(ROOT, "tools", "directory")  # whole pages written for this version
 SEEN = os.path.join(OWN, "seen.json")  # what the replaced lines said when their new wording was written
+ICON = ".claude-plugin/icon.png"  # the portal finds it there by itself
 SKILL = "skills/ai-agent-lifecycle/"
 GAP = "[...]"  # in a swap: anything between the two ends
 sys.path.insert(0, OWN)
@@ -37,6 +38,7 @@ REFUSED = [
     ("a program that reads past chats, which the directory's policy rules out", r"(?i)\bfunes\b"),
     ("a program this version leaves out", r"(?i)\bgraphify\b|\brtk\b"),
     ("a key taken from the user's machine", r"\$\{?[A-Z_]*(KEY|TOKEN|SECRET)\b"),
+    ("words the portal reads as downloading and running code", r"`eval`"),
     ("a shell line that runs by itself", r"!`"),
 ]
 
@@ -126,7 +128,7 @@ def files():
     manifest = {"name": full["name"], "displayName": "AI Agent Lifecycle"}
     manifest.update({k: full[k] for k in ("version", "description", "author")})
     manifest.update({"homepage": "https://aiagentlifecycle.com", "repository": full["repository"], "license": full["license"], "keywords": full["keywords"],
-                     "icon": "./icon.png", "documentationUrl": "https://aiagentlifecycle.com", "supportUrl": full["repository"] + "/issues"})
+                     "supportUrl": full["repository"] + "/issues"})
     out[".claude-plugin/plugin.json"] = json.dumps(manifest, indent=2, ensure_ascii=False) + "\n"
     return out, {p: h.hexdigest()[:16] for p, h in sorted(seen.items())}
 
@@ -156,7 +158,7 @@ def main():
         bad.append("These lines changed in the full plugin. Look at their wording in tools/directory/, then run this with --seen: " + ", ".join(changed))
     if bad:
         sys.exit("\n".join(bad))
-    there = {os.path.relpath(os.path.join(d, f), OUT).replace(os.sep, "/") for d, _, names in os.walk(OUT) for f in names} - {"icon.png"}
+    there = {os.path.relpath(os.path.join(d, f), OUT).replace(os.sep, "/") for d, _, names in os.walk(OUT) for f in names} - {ICON}
     stale = sorted(p for p in set(out) | there if p not in out or p not in there or read(os.path.join(OUT, p)) != out[p])
     if "--check" in sys.argv:
         if stale:

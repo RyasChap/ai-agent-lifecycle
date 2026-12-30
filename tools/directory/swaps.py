@@ -64,6 +64,10 @@ SWAPS = {
          "**Not there?** Offer it once. The user adds it\nwith the steps on [its own page](https://github.com/ChromeDevTools/chrome-devtools-mcp). Tell them two things first:\n\n"
          "- `--isolated` starts a clean browser that forgets everything.\n- `--no-usage-statistics` and `--no-performance-crux` stop it sending usage numbers and the addresses you test to Google.\n\nA new session may be needed before the\ntools show up."),
     ],
+    R + "checks/web.md": [
+        ("**Addresses the server fetches (SSRF).**", "**Addresses the server opens (SSRF).**"),
+        ("`document.write`, `eval`, `javascript:` links,", "`document.write`, text run as code, `javascript:` links,"),
+    ],
     R + "committee.md": [
         ("or is on the `ask_owner` list in\n`.ai-agent-lifecycle/config.json`, and", "or is on the list under\n\"Deciding without stopping\" in `SKILL.md`, and"),
         ("and log it, with the objection:\n\n[...]--objection \"<z>\"", "and log it in\n`decisions.md`, with \"Decided by: committee\" and the strongest objection: `references/tracking.md`."),

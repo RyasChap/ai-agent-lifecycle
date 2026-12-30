@@ -5,7 +5,7 @@
   that this person may see or change *this* record? Guessing isn't the problem, missing checks are. *(A01, API1, API5)*
 - **Open redirects.** `next`, `return` and `url` parameters only lead to your own pages. Try `//evil.example`,
   `https:evil.example` and `\evil.example`. *(A01)*
-- **Addresses the server fetches (SSRF).** Can someone make it call `localhost`, a private address or the cloud's metadata
+- **Addresses the server opens (SSRF).** Can someone make it call `localhost`, a private address or the cloud's metadata
   address, directly, after a redirect, or through DNS? *(A01)*
 - **Path tricks.** `../`, `%2e%2e%2f`, absolute paths and links in anything that becomes a file name. *(A01)*
 - **Secrets in URLs.** Tokens or personal data in an address end up in logs, history and other sites. *(A01, A04)*
@@ -16,7 +16,7 @@
 - **What the console can read.** Tokens in `localStorage` or global variables, secrets in the bundle, source maps, debug
   output, and personal data the page never shows. *(A02, API3)*
 - **Script injection (XSS).** Stored, reflected and in the page's own code: `innerHTML`, `dangerouslySetInnerHTML`,
-  `document.write`, `eval`, `javascript:` links, unescaped templates, uploaded SVG or HTML. *(A05)*
+  `document.write`, text run as code, `javascript:` links, unescaped templates, uploaded SVG or HTML. *(A05)*
 - **Tricking someone into pasting code (self-XSS).** You can't stop it, so limit the harm: `HttpOnly` cookies, a content security
   policy, and asking for the password again before anything serious. *(A06)*
 - **Messages and prototypes.** `postMessage` checks who sent it. Merging objects from outside can't set `__proto__`. *(A08)*
