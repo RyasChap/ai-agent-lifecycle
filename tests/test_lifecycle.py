@@ -831,6 +831,9 @@ class Risk(Repo):
     def test_lookalike_word_is_fine(self):
         self.assertIn("medium", self.tier("src/authors.py", "x = 1\n"))
 
+    def test_color_tokens_arent_sign_in_tokens(self):
+        self.assertNotIn("sensitive path", self.tier("src/styles/tokens.css", ":root { --ink: #fff }\n"))
+
     def test_risky_line_in_an_innocent_file(self):
         self.assertIn("deletes files", self.tier("src/tidy.py", "import shutil\nshutil.rmtree('x')\n"))
 

@@ -375,7 +375,8 @@ def assess(cfg, base, tree):
             reasons.append("%s: this kind of file usually holds a secret and shouldn't be committed" % p)
         elif is_test(p, cfg):
             continue
-        elif glob_match(p, high) or (words_in(p) & HIGH_WORDS and not glob_match(p, low)):
+        elif glob_match(p, high) or (words_in(p) & HIGH_WORDS and not glob_match(p, low)
+                                          and not p.endswith((".css", ".scss", ".sass", ".less"))):  # styles/tokens.css holds colors
             reasons.append("%s: sensitive path" % p)
         elif os.path.basename(p) in ("package.json", "pyproject.toml") and dependencies(base, p) != dependencies(tree, p):
             reasons.append("%s: outside dependencies changed" % p)
