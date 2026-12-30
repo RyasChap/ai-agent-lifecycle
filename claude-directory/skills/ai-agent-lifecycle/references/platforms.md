@@ -9,24 +9,24 @@ Write the answers in the spec. For a product that isn't in the table below, they
 
 1. **What does it already do?** A setting, a built-in feature or an app from its store beats code that someone has to look after.
 2. **Which copy is safe to work in?** A sandbox, a test store, a developer account. No safe copy? Make one before anything else.
-3. **What's the official way in?** Its command-line tool first, then its own MCP server or plugin, then a connector the user already has. All three use the user's sign-in, so they can do what that person can.
+3. **What's the official way in?** Its own command-line tool, or a connector the user already has. Both use the user's sign-in, so they can do what that person can. Neither there? Work on the files, and let the user do the rest.
 4. **How does the work get into git?** If people also click changes together on the live system, bring those down first. Otherwise your next release wipes them out.
 5. **How is it tested, and where?** Some tests run only inside the product. Find a check that changes nothing there.
 6. **What are the limits, and what's the way back?** Calls, time, records. Many of these products have no undo, so keep the last version ready to send again.
 
-| Product | Command line | For agents | Safe place to work |
-|---|---|---|---|
-| **Salesforce** | `sf` | [Salesforce DX MCP server](https://developer.salesforce.com/docs/platform/sfdx-dev/guide/sfdx-dev-mcp.html) | A sandbox or a scratch org |
-| **Shopify** | `shopify` | [Shopify AI Toolkit](https://shopify.dev/docs/apps/build/ai-toolkit), a plugin for Claude Code, Codex and Cursor | A development store |
-| **HubSpot** | `hs` | [Developer MCP server](https://developers.hubspot.com/docs/developer-tooling/local-development/developer-mcp/tools) | A developer test account |
-| **ServiceNow** | `now-sdk` | [ServiceNow SDK](https://servicenow.github.io/sdk/getting-started), with its own skills for agents | A personal developer instance |
-| **Power Platform** | `pac` | [MCP server built into `pac`](https://learn.microsoft.com/en-us/power-platform/developer/howto/use-mcp) | A development environment |
-| **Jira and Confluence** | `forge` | [Forge MCP server](https://developer.atlassian.com/platform/forge/forge-mcp/). It answers questions and runs nothing | The development environment, then staging |
+| Product | Command line | Safe place to work |
+|---|---|---|
+| **Salesforce** | `sf` | A sandbox or a scratch org |
+| **Shopify** | `shopify` | A development store |
+| **HubSpot** | `hs` | A developer test account |
+| **ServiceNow** | `now-sdk` | A personal developer instance |
+| **Power Platform** | `pac` | A development environment |
+| **Jira and Confluence** | `forge` | The development environment, then staging |
 
 ## Rules for all of them
 
 - **Name the target every time.** Never lean on a default account: it may be the live one. Look at which one you're signed in to before the first command.
-- **The live system is off limits** without a yes for that exact step, reading included when it holds customers' records. Give an MCP server one test account, never all of them.
+- **The live system is off limits** without a yes for that exact step, reading included when it holds customers' records. A connected tool gets one test account, never all of them.
 - **Real customers' records don't leave.** Test with made-up ones, and don't paste rows into the chat.
 - **Ask for the least access,** in the app's own permissions too. Every extra one is a question from the customer's security team.
 - **Try it as an ordinary user.** You're probably signed in as an administrator, who sees everything. Most access bugs show only to the others.
@@ -36,9 +36,6 @@ Write the answers in the spec. For a product that isn't in the table below, they
 ## Salesforce
 
 **Start.** `sf org login web --alias my-sandbox`, which the user does. Then `sf project retrieve start --target-org my-sandbox` brings down what's there. Is there a flow, a validation rule or a trigger on the same object already? Read it before you add another.
-
-**The MCP server** is set up by the user from [Salesforce's own page](https://developer.salesforce.com/docs/platform/sfdx-dev/guide/sfdx-dev-mcp.html). Give it one org, by name, and only the parts you need: metadata, testing and
-code analysis. Never `ALLOW_ALL_ORGS`. No MCP server? `sf` does all of it.
 
 **The check.** Apex tests run inside an org. `validate` runs them against your files and saves nothing, so it can run as often as you like. Use it as the full check:
 

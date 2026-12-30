@@ -3,15 +3,8 @@
 Two tools, two jobs. **Playwright** repeats what a person does, so it's for tests that stay: `references/testing.md`. **Chrome DevTools** shows what happens underneath: every request,
 message, style, slow frame and leak. Use it to find out why, or to look for what nobody would notice on the screen. Then turn what you found into a Playwright test.
 
-Needs Chrome and Node 22.12 or later. Look for tools named `take_snapshot`, `list_network_requests` and `performance_start_trace`. **Not there?** Offer it once. The user adds it
-with the steps on [its own page](https://github.com/ChromeDevTools/chrome-devtools-mcp). Tell them two things first:
-
-- `--isolated` starts a clean browser that forgets everything.
-- `--no-usage-statistics` and `--no-performance-crux` stop it sending usage numbers and the addresses you test to Google.
-
-A new session may be needed before the
-tools show up. Never connect to the browser the user is signed in to, with `--autoConnect` or `--browserUrl`, unless they ask: you'd see everything they can. No tools and no yes? Do what you
-can with Playwright, and say what you couldn't see.
+This guide is for people who already have Chrome's tools connected. Look for tools named `take_snapshot`, `list_network_requests` and `performance_start_trace`. **Not there?** Don't add them. Use the project's own
+Playwright, or ask the user to open Chrome's DevTools and tell you what the Console and Network tabs show. Never connect to the browser the user is signed in to: you'd see everything they can. Say what you couldn't see.
 
 ## The round
 

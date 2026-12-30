@@ -23,7 +23,7 @@ main task. The usual target is WCAG 2.2, level AA. Many places also have laws ab
 
 1. **A tool, on every main screen,** with its windows, menus and errors open, in light and dark. In a browser, use what the project or this
    computer already has: axe in the project's own Playwright tests, [axe DevTools](https://www.deque.com/axe/devtools/) in the user's browser, or Lighthouse in Chrome. Check each page in light and dark, wide and
-   narrow. None there? Offer [axe for Playwright](https://playwright.dev/docs/accessibility-testing) once, because it's a new package, and carry on with the steps below. Say which tool looked at which page, and never call a page
+   narrow. None there? Say so, and carry on with the steps below. Say which tool looked at which page, and never call a page
    clean that no tool opened. For Apple, Xcode's Accessibility Inspector and `performAccessibilityAudit()` in a UI test. For Android, Accessibility Scanner.
    It finds only part of the problems, so no errors doesn't mean it works.
 2. **Only the keyboard.** Press Tab from the top and write down every stop, with whether it can be seen. Then do the main task from start to finish.
@@ -36,7 +36,7 @@ main task. The usual target is WCAG 2.2, level AA. Many places also have laws ab
 4. **Contrast.** 4.5 to 1 for text, 3 to 1 for large text, icons, field borders and the focus ring. Check text over pictures at its worst spot. Don't round up.
 5. **Size.** At least 24 by 24 pixels to press or enough space around it, and about 44 on a phone.
 6. **A screen reader.** VoiceOver (Command F5 on a Mac), NVDA on Windows, TalkBack on Android. Close your eyes and do the main task. An agent can't listen: read the
-   accessibility tree instead (`browser_snapshot` in Playwright MCP), say that's what you did, and ask the user to try the main task once.
+   accessibility tree instead (with a browser tool, if there is one), say that's what you did, and ask the user to try the main task once.
 
 ## What agents get wrong
 

@@ -29,4 +29,4 @@ The committee advises. The user decides anything that costs money, can't be undo
 or loosen a test. For a routine choice that's easy to undo, go with the recommendation and log it in
 `decisions.md`, with "Decided by: committee" and the strongest objection: `references/tracking.md`.
 
-Still close, and costly to get wrong? Offer a model from another company as an extra reader: `references/second-opinion.md`.
+Still close, and costly to get wrong? Say so, and suggest the user asks someone they trust.

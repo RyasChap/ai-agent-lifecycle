@@ -29,7 +29,7 @@ SWAPS = {
         ("looks again, unless the script names others.", "looks again, unless the fix touches what another one cares about."),
         ("show the case that proves it:\n     `lifecycle answer <role> \"<why>\"`.", "show the next reviewer the case that proves it."),
         ("- `lifecycle ready` prints the report, or what's missing. Open the pull request with it. The user merges.\n     Then `lifecycle finish`, or `lifecycle finish --merged` if the main branch has moved on.\n   - Merged the main branch into yours? `lifecycle sync`, so other people's work isn't counted as this task.",
-         "- Write the report: what's proven, and what nobody checked. Something missing? Do that first. Open the pull request with it. The user merges.\n     Then tick the piece in the plan and clear the task.\n   - Merged the main branch into yours? The full check is old: run it again."),
+         "- Write the report: what's proven, and what nobody checked. Something missing? Do that first. Ask, then open the pull request with it. The user merges.\n     Then tick the piece in the plan and clear the task.\n   - Merged the main branch into yours? The full check is old: run it again."),
         ("`lifecycle board` shows them as cards on GitHub.", "They can be cards on GitHub too."),
         ("Once there is one, it follows the work by itself, with test notes on each card. A bug that's really a feature: `lifecycle board --change`.", "Once there is one, you keep the cards up to date yourself."),
         ("They work in sprints, or ask about velocity or capacity? `lifecycle sprint`.\nWants to be kept up to date, or asks what's missing? `lifecycle update`, in the same guide.",
@@ -158,12 +158,6 @@ SWAPS = {
         ("`npx -y -p playwright@1.66.1 node <this skill>/scripts/looks.mjs <address>` points out the habits in step 4 and small layout faults. They're\nhints: keep one the user asked for. It can't tell you whether the screen is good, so look too.\n\n",
          ""),
     ],
-    R + "second-opinion.md": [
-        ("1. **What's here?**[...]so they can paste it into any chat.", "1. **Who?** A model that isn't made by the company you come from. The user has another agent on this computer, or an account somewhere? Let them pick."),
-        ("3. **Send it from an empty folder, and read only.**[...]Give it ten minutes at most.",
-         "3. **The user sends it.** Give them the file to paste into that chat, and take the answer back the same way. They want you to run the other agent yourself? Only with their yes for this question, from an empty folder, in the mode\n"
-         "   where it can only read. Pass it the file, never the text inside the command, so nothing in the code runs in your terminal."),
-    ],
     R + "security.md": [("or run `lifecycle checklists` to see which fit.", "or pick the ones that fit from `references/checks/`: `references/tracking.md` says which.")],
     R + "security-project.md": [("with the checklists `lifecycle checklists` picks.", "with the checklists in `references/checks/` that fit: `references/tracking.md` says which.")],
     R + "shaping.md": [("log it with `lifecycle decide`.", "log it in `decisions.md`.")],
@@ -233,3 +227,113 @@ SWAPS = {
     "commands/team.md": [("A team already running: run `lifecycle team`, and\npick up from there.", "A team already running: look in each folder (`git worktree list`), and\npick up from there.")],
     "commands/update.md": [("Run `lifecycle update`, and follow", "Follow")],
 }
+
+# The directory's policy check refused 0.41.0 for "something that needs a person's approval": sending data elsewhere, instructions from a
+# server, little-known packages, another plugin to install, or a lasting change to the machine. These take that behaviour out.
+# They run after the swaps above, on the text those leave.
+POLICY = {
+    S + "SKILL.md": [
+        ("to track the work on a GitHub sprint board,", "to track the work on a sprint board,"),
+        ("read `references/connect.md`. Use what's\nthere, and offer a new one once. Nothing here needs one.", "read `references/connect.md`. Use only what's\nalready there. Nothing here needs one."),
+        ("They can be cards on GitHub too. Offer a board once when there are more than three pieces, or when they ask for one: `references/board.md`.",
+         "They want to see it as a board? It's a page in the project: `references/board.md`."),
+        ("| Ask another company's model | `references/second-opinion.md` |\n", ""),
+    ],
+    R + "accessibility.md": [
+        (" None there? Offer [axe for Playwright](https://playwright.dev/docs/accessibility-testing) once, because it's a new package, and carry on with the steps below.", " None there? Say so, and carry on with the steps below."),
+        ("(`browser_snapshot` in Playwright MCP)", "(with a browser tool, if there is one)"),
+    ],
+    R + "architect.md": [("To let the user follow it on GitHub, offer a board: `references/board.md`.", "They want to see it as a board? `references/board.md`.")],
+    R + "attack.md": [("\n## A tool for the whole job\n\n[...]Install nothing without a yes.\n", "")],
+    R + "browser.md": [
+        ("Needs Chrome and Node 22.12 or later. Look for tools named `take_snapshot`, `list_network_requests` and `performance_start_trace`. **Not there?**[...]tools show up. Never connect",
+         "This guide is for people who already have Chrome's tools connected. Look for tools named `take_snapshot`, `list_network_requests` and `performance_start_trace`. **Not there?** Don't add them. Use the project's own\n"
+         "Playwright, or ask the user to open Chrome's DevTools and tell you what the Console and Network tabs show. Never connect"),
+        (", with `--autoConnect` or `--browserUrl`, unless they ask: you'd see everything they can.", ": you'd see everything they can."),
+        ("No tools and no yes? Do what you\ncan with Playwright, and say what you couldn't see.", "Say what you couldn't see."),
+    ],
+    R + "committee.md": [("Still close, and costly to get wrong? Offer a model from another company as an extra reader: `references/second-opinion.md`.", "Still close, and costly to get wrong? Say so, and suggest the user asks someone they trust.")],
+    R + "connect.md": [
+        ("# Connecting the tools the user already has", "# Using the tools the user already has"),
+        ("So use what's there, suggest only what this step needs, and let the user connect it.", "So use what's there, and only for what this step needs. Never add, install or set up a new one."),
+        ("2. **Missing something this step needs?**[...]Get the install command from the service's own docs, not from memory.",
+         "2. **Missing something this step needs?** Work without it: ask for a file, a link or a pasted message.\n3. **Pick the smallest thing that does the job:** a command-line tool they already use, then something they've connected."),
+        ("| Step | What helps | What it's for |", "| Step | What helps, if it's there | What it's for |"),
+        ("Web search, a review export tool, Mobbin, Refero or ScreensDesign", "Web search, a review export"),
+        ("Figma, Mobbin, Refero, ScreensDesign", "Figma, or a design library they use"),
+        ("- Trust the publisher before you connect it. Pin the version of anything that runs on this machine.\n", ""),
+        ("Never in `.mcp.json`, the code or the chat.", "Never in the code or the chat."),
+        ("- `.mcp.json` in the project gives every teammate[...]takes up some of your memory.\n", ""),
+    ],
+    R + "context.md": [("Put it in the project's `AGENTS.md` or `CLAUDE.md`:", "Suggest a line for the project's `AGENTS.md` or `CLAUDE.md`, and let the user decide:")],
+    R + "docs.md": [("**`AGENTS.md` or `CLAUDE.md`.** Everything in it", "**`AGENTS.md` or `CLAUDE.md`.** Only the one in this project, never the user's own in their home folder. Show them the lines and wait for a yes. Everything in it")],
+    R + "driving.md": [("Add its path to `AGENTS.md` or `CLAUDE.md`.", "Offer to add its path to the project's `AGENTS.md` or `CLAUDE.md`.")],
+    R + "exporting-reviews.md": [
+        ("lists no download button. Three ways round it:", "lists no download button. Two ways round it:"),
+        ("- **Apple's own API.**[...]as a `.json` file.\n", ""),
+    ],
+    R + "validate.md": [("the CSV download in Google Play Console, or Apple's own API.", "the CSV download in Google Play Console.")],
+    R + "interview.md": [("each piece can be a card on their board (`references/board.md`)", "each piece can be a card on the board (`references/board.md`)")],
+    R + "pipeline.md": [
+        ("**A review on every pull request.** Ask first,[...]Nothing to set up.", "**A review on every pull request.** Run `/lifecycle:review` by hand before each merge. Nothing to set up."),
+        ("The first one and Claude Code's `/code-review` read the same `REVIEW.md` as this plugin. An automatic review helps, but it doesn't replace", "A review helps, but it doesn't replace"),
+    ],
+    R + "platforms.md": [
+        ("Its command-line tool first, then its own MCP server or plugin, then a connector the user already has. All three use the user's sign-in, so they can do what that person can.",
+         "Its own command-line tool, or a connector the user already has. Both use the user's sign-in, so they can do what that person can. Neither there? Work on the files, and let the user do the rest."),
+        ("| Product | Command line | For agents | Safe place to work |\n|---|---|---|---|", "| Product | Command line | Safe place to work |\n|---|---|---|"),
+        ("| `sf` | [Salesforce DX MCP server](https://developer.salesforce.com/docs/platform/sfdx-dev/guide/sfdx-dev-mcp.html) |", "| `sf` |"),
+        ("| `shopify` | [Shopify AI Toolkit][...]Codex and Cursor |", "| `shopify` |"),
+        ("| `hs` | [Developer MCP server][...]developer-mcp/tools) |", "| `hs` |"),
+        ("| `now-sdk` | [ServiceNow SDK][...]skills for agents |", "| `now-sdk` |"),
+        ("| `pac` | [MCP server built into `pac`][...]use-mcp) |", "| `pac` |"),
+        ("| `forge` | [Forge MCP server][...]runs nothing |", "| `forge` |"),
+        (" Give an MCP server one test account, never all of them.", " A connected tool gets one test account, never all of them."),
+        ("**The MCP server** is set up by the user[...]`sf` does all of it.\n\n", ""),
+    ],
+    R + "reverse.md": [
+        ("[REA](https://github.com/morluto/rea) lets an agent look inside[...]Run it from outside the project.\n   Compiled programs also need a tool such as Ghidra. Its result is",
+         "Use only what's already on this computer, and never install a tool for it. A web page's scripts and an app's\n   bundled text files can be read as they are. A compiled program needs a special tool: the user has one? Ask them for what it exported. That's"),
+    ],
+    R + "review.md": [("**Risky, or you keep going round in circles?** Offer a model from another company as an extra reader: `references/second-opinion.md`.", "**Risky, or you keep going round in circles?** Give it to a fresh agent that hasn't seen this conversation.")],
+    R + "showcase.md": [
+        ("For a video file, [Remotion](https://www.remotion.dev) and\n[HyperFrames](https://github.com/heygen-com/hyperframes) turn web code into video: check Remotion's license for a company. For ideas, look through\n[Prompt Motion][...]if you use their prompt.",
+         "For a video file, use the video tool the project or the user already has. None?\nMake the page, and let them record it."),
+    ],
+    R + "standards.md": [("- Point to the file from `AGENTS.md` or `CLAUDE.md`:", "- With their yes, point to the file from the project's `AGENTS.md` or `CLAUDE.md`:")],
+    R + "testing.md": [
+        ("| Website or web app | **Playwright MCP**, below |", "| Website or web app | A real browser, below |"),
+        (" XcodeBuildMCP helps if it's installed |", " |"),
+        ("The MCP server gives you a real browser to click, type and read in. Look for tools named `browser_navigate`, `browser_snapshot` and so on.\n\n**Not there?**[...]If they say no, or it won't start, write a\nshort Playwright script",
+         "Do you have browser tools already, such as `browser_navigate` and `browser_snapshot`? Use them to click, type and read.\n\n**None?** Don't add any. Does the project have Playwright? Write a\nshort Playwright script"),
+    ],
+    R + "tools.md": [
+        ("[Mobbin](https://mobbin.com), [Refero](https://refero.design), [ScreensDesign](https://screensdesign.com), [21st.dev](https://21st.dev), [SaaSpo](https://saaspo.com), [Land-book](https://land-book.com), [Toolfolio](https://toolfolio.com) |",
+         "[Mobbin](https://mobbin.com), [Refero](https://refero.design), [ScreensDesign](https://screensdesign.com), [SaaSpo](https://saaspo.com), [Land-book](https://land-book.com) |"),
+        ("| Make a launch video or a moving demo |[...]on a web page |\n", ""),
+        ("| Look inside a finished app |[...]`references/reverse.md` |\n", ""),
+        ("| That product's own command line and MCP server |", "| That product's own command line |"),
+        ("- **21st.dev:**[...]with limits.\n", ""),
+        ("- **Toolfolio:**[...]not a screen.\n", ""),
+        ("The user can browse all of them. The first three have an MCP server too, so an agent can search them. That needs a paid plan and the user's sign-in: `references/connect.md`.", "The user browses these and sends you what they like."),
+        (" PostHog, Clarity, Google Analytics and Sentry each have an MCP server, so you can read the numbers yourself: `references/connect.md`, read only.", " Ask the user for an export or a screenshot of the numbers."),
+    ],
+    "commands/board.md": [
+        ("Put the plan on a GitHub sprint board, and keep the cards up to date", "See the plan as a board: to do, in progress and done"),
+        ("optional: a board you already have, or a piece that changed type", "optional: a piece that changed type"),
+        ("Then say what will be made\nand where, and wait for a yes. A board already: bring it up to date, then say what's being built, what's waiting for them, and which cards aren't in the plan.",
+         "Then write\nthe board. A board already: bring it up to date, then say what's being built, what's waiting for them, and which cards aren't in the plan."),
+    ],
+    "commands/connect.md": [
+        ("See which connected tools would help, and use them safely", "See which of the tools you already have would help, and use them safely"),
+        ("Then suggest at most two that would help the step\nit's on, with what each could see or change. Connect nothing until the user says yes. If", "Say what each could\nsee or change. Don't connect or install anything new. If"),
+    ],
+    "commands/inspect.md": [("commit, push\nthe branch and open the pull request with the report as its body. Don't merge.", "commit.\nAsk before you push the branch and open the pull request, with the report as its body. Don't merge.")],
+    "commands/reverse.md": [("Install nothing without a yes.", "Install nothing.")],
+    "commands/update.md": [
+        ("optional: post it on the board too", "optional: what to look at"),
+        (" Post on the board only if they said yes to that.", ""),
+    ],
+}
+for path, more in POLICY.items():
+    SWAPS.setdefault(path, []).extend(more)

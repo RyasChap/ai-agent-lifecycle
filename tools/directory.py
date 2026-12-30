@@ -26,6 +26,8 @@ from swaps import SWAPS  # noqa: E402
 
 # Full pages of our own. The first group replaces a page of the full plugin, so a change there has to be looked at.
 REPLACED = {SKILL + "references/board.md", SKILL + "references/team.md", SKILL + "references/loop.md"}
+# Pages that only make sense for something the directory's policy refuses: this one sends code to another company.
+LEFT_OUT = {SKILL + "references/second-opinion.md"}
 ADDED = {SKILL + "references/tracking.md": "references/tracking.md", "README.md": "README.md"}
 
 # Nothing may lean on a program that isn't here, install one, or look like code the directory refuses.
@@ -40,6 +42,11 @@ REFUSED = [
     ("a key taken from the user's machine", r"\$\{?[A-Z_]*(KEY|TOKEN|SECRET)\b"),
     ("words the portal reads as downloading and running code", r"`eval`"),
     ("a shell line that runs by itself", r"!`"),
+    # The policy check refused 0.41.0 for these.
+    ("a tool server to set up", r"(?i)\bMCP server(?!s, hooks)|\bmcp add\b|MCP\*\*|playwright-mcp|devtools-mcp|XcodeBuildMCP"),
+    ("another plugin or a little-known tool to install", r"(?i)AI Toolkit|\bREA\b|\bstrix\b|hyperframes|prompt-motion|toolfolio|21st\.dev|the full version"),
+    ("a way to send code or notes to someone else", r"(?i)model from another company|another company's model|second-opinion|\bgh (project|auth|issue create|pr comment)\b"),
+    ("something that keeps running", r"(?<![\w/])/(loop|schedule)\b|\bcrontab\b|\blaunchctl\b"),
 ]
 
 
@@ -109,7 +116,7 @@ def files():
         for folder, _, names in os.walk(os.path.join(ROOT, top)):
             for name in names:
                 path = os.path.relpath(os.path.join(folder, name), ROOT).replace(os.sep, "/")
-                if name.endswith(".md"):
+                if name.endswith(".md") and path not in LEFT_OUT:
                     out[path] = read(os.path.join(ROOT, path))
     out[SKILL + "SKILL.md"] = read(os.path.join(ROOT, SKILL + "SKILL.md"))
     for path in set(SWAPS) - set(out):

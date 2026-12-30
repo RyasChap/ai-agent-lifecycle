@@ -37,7 +37,7 @@ then, run each command yourself and show the number it printed.
 - Commands here run on this machine, so read the file before you run one from a pull request you don't know.
 - **See each one fail once.** Break the rule on purpose, watch it go red, undo it. Some tools find a problem and still say everything went fine.
 - An exception has a reason, an owner and a date when it ends. Ninety days is plenty.
-- Point to the file from `AGENTS.md` or `CLAUDE.md`: "Read STANDARDS.md. Never change it to make a check pass."
+- With their yes, point to the file from the project's `AGENTS.md` or `CLAUDE.md`: "Read STANDARDS.md. Never change it to make a check pass."
 
 ## The same mistake twice
 

@@ -18,7 +18,7 @@ For a pull request, a branch, a pasted diff or work somebody else did, with no t
 9. **New or updated packages:** needed at all? Who makes it, and is it looked after? Read the change list, not only the number. One update at a time, so you know which one broke it. Look at
    what else came in through the lockfile.
 
-**Risky, or you keep going round in circles?** Offer a model from another company as an extra reader: `references/second-opinion.md`.
+**Risky, or you keep going round in circles?** Give it to a fresh agent that hasn't seen this conversation.
 
 **Answer** with a yes or a no first. Then what must change, worst first, each with the file, the line, what goes wrong for whom, and the smallest fix. Then notes, clearly marked as optional, five
 at most. Say what you ran and what you didn't look at. "Nothing to fix" is a good answer. Don't invent something.

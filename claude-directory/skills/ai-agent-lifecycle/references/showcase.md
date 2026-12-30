@@ -41,10 +41,8 @@ for, its shape (wide, square or tall), the colours and type, and the one line pe
    same way twice. Timers that start each other can't.
 7. **Look at a frame from each second** before showing it. Fix empty moments, cut-off words and things that cross by accident.
 
-On a web page, plain HTML and CSS is often enough. For a video file, [Remotion](https://www.remotion.dev) and
-[HyperFrames](https://github.com/heygen-com/hyperframes) turn web code into video: check Remotion's license for a company. For ideas, look through
-[Prompt Motion](https://prompt-motion.com), a free library of motion videos with the prompt behind each one. Borrow the pacing or the technique,
-never the finished design, and credit the maker if you use their prompt.
+On a web page, plain HTML and CSS is often enough. For a video file, use the video tool the project or the user already has. None?
+Make the page, and let them record it.
 
 ### Two shapes that work well
 
