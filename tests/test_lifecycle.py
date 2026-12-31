@@ -2351,5 +2351,21 @@ class Recall(Repo):
         self.assertNotIn("Funes", self.pt("recall", "blockchain"))
 
 
+class Copilot(unittest.TestCase):
+    """The Inspect plugin for Copilot's marketplace, which is made from this one."""
+
+    def run_it(self, *args):
+        return subprocess.run([sys.executable, *args], cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))), capture_output=True, text=True)
+
+    def test_it_is_up_to_date(self):
+        p = self.run_it("tools/copilot.py", "--check")
+        self.assertEqual(p.returncode, 0, p.stderr)
+
+    def test_its_script_flags_the_planted_shortcuts_and_leaves_honest_work_alone(self):
+        p = self.run_it("bench/shortcuts.py")
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn("flags 14. Honest changes flagged: 0 of 8", p.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()

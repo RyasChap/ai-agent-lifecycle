@@ -1,0 +1,14 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ai-agent-lifecycle-inspect",
+  "version": "1.0.0",
+  "description": "Checks whether an agent's finished change is safe to merge. Finds tests and checks it made weaker, proves the new tests fail on the old code, picks reviewers from the risk in the diff, and attacks a local copy when sign-in, money or personal data are involved.",
+  "author": {
+    "name": "RyasChap",
+    "url": "https://github.com/RyasChap"
+  },
+  "homepage": "https://aiagentlifecycle.com",
+  "repository": "https://github.com/RyasChap/ai-agent-lifecycle",
+  "license": "MIT",
+  "keywords": ["code-review", "testing", "test-integrity", "security-review", "pull-requests", "ai-coding-agents", "agent-skills"]
+}
