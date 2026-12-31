@@ -226,7 +226,7 @@ SWAPS = {
         ("Search with `lifecycle recall \"<words>\"`, and Funes if it's installed. Answer", "Search the notes and the history. Answer"),
     ],
     "commands/sprint.md": [  # the roadmap isn't in this version yet
-        ("Plan a sprint and a roadmap with due dates, or see", "Plan a sprint, or see"), ("points, or 'roadmap'\"", "points\""),
+        ("Plan the time: what fits in a sprint, when everything should be done, and how fast it's going", "Plan a sprint, or see points done, points left and velocity"), ("points, or 'roadmap'\"", "points\""),
         ("Read Sprints and The roadmap in", "Read Sprints in"),
         ("Run `lifecycle sprint` and say", "Work out where it stands and say"),
         ("\nThen say about when the whole plan is done, and whether that's a guess. They only want the dates? `lifecycle sprint --roadmap`, with no sprint.", ""),
@@ -338,7 +338,7 @@ POLICY = {
         (" PostHog, Clarity, Google Analytics and Sentry each have an MCP server, so you can read the numbers yourself: `references/connect.md`, read only.", " Ask the user for an export or a screenshot of the numbers."),
     ],
     "commands/board.md": [
-        ("Put the plan on a GitHub sprint board, in Jira or in Linear, and keep the cards up to date", "See the plan as a board: to do, in progress and done"),
+        ("See the work: put the plan on a GitHub board, in Jira or in Linear, and keep it up to date", "See the plan as a board: to do, in progress and done"),
         ("optional: a board you already have, or a piece that changed type", "optional: a piece that changed type"),
         ("Then say what will be made\nand where, and wait for a yes. A board already: bring it up to date, then say what's being built, what's waiting for them, and which cards aren't in the plan.",
          "Then write\nthe board. A board already: bring it up to date, then say what's being built, what's waiting for them, and which cards aren't in the plan."),

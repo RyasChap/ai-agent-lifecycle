@@ -1,5 +1,5 @@
 ---
-description: "Put the plan on a GitHub sprint board, in Jira or in Linear, and keep the cards up to date"
+description: "See the work: put the plan on a GitHub board, in Jira or in Linear, and keep it up to date"
 argument-hint: "optional: a board you already have, or a piece that changed type"
 disable-model-invocation: true
 ---
