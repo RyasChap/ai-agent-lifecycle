@@ -170,6 +170,7 @@ def files():
     manifest["version"] = max(full["version"], OWN_VERSION, key=lambda v: [int(n) for n in v.split(".")])
     manifest["author"] = dict(full["author"], name="Ryas Chapman")  # the listing shows the legal name, as the website does
     manifest.update({"homepage": "https://aiagentlifecycle.com", "repository": full["repository"], "license": full["license"], "keywords": full["keywords"],
+                     "documentationUrl": "https://aiagentlifecycle.com/learn",
                      "supportUrl": full["repository"] + "/issues", "privacyPolicyUrl": "https://aiagentlifecycle.com/privacy"})
     out[".claude-plugin/plugin.json"] = json.dumps(manifest, indent=2, ensure_ascii=False) + "\n"
     return out, {p: h.hexdigest()[:16] for p, h in sorted(seen.items())}
