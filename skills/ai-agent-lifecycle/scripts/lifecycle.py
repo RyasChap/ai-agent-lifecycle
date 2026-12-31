@@ -6,6 +6,7 @@ State lives inside .git, so it never dirties the project. Only the board and, on
 """
 import argparse
 import contextlib
+import datetime
 import fnmatch
 import functools
 import hashlib
@@ -1400,7 +1401,7 @@ def unplanned():
 def key_pattern():
     """How this project's issues are numbered when they aren't on GitHub, such as PAY-12. None means GitHub's #12."""
     b = load(BOARD, None) or {}
-    return re.escape(b["project"]) + r"-\d+" if b.get("service") in SERVICES else None
+    return SERVICES[b["service"]].get("prefix", re.escape(b["project"]) + "-") + r"\d+" if b.get("service") in SERVICES else None
 
 
 def cards(text):
@@ -1529,7 +1530,7 @@ def undone(c):
 def is_task(card, t):
     goal = " ".join(t["goal"].split()).lower()
     if isinstance(card["number"], str):
-        keys = re.findall(r"(?<![\w-])%s-\d+(?![\w-])" % re.escape(card["number"].rsplit("-", 1)[0].lower()), goal)
+        keys = re.findall(r"(?<![\w-])%s\d+(?![\w-])" % re.escape(re.sub(r"\d+$", "", card["number"]).lower()), goal)
         if keys:
             return card["number"].lower() in keys
     numbers = re.findall(r"#(\d+)", goal) if not isinstance(card["number"], str) else []
@@ -2029,18 +2030,87 @@ def linear_look(b):
                           "select": {x: True for x in ("identifier", "title", "status", "estimate", "dueDate", "labels")}}
 
 
-# Another service needs one more entry here, with its own functions and a guide. Nothing below knows about Jira or Linear.
+AZURE = {"title": "System.Title", "status": "System.State", "type": "System.WorkItemType"}
+AZURE_TEXT = ("System.Description", "Microsoft.VSTS.TCM.ReproSteps")  # a bug shows the second one
+AZURE_MOST = 200  # it reads this many work items at once
+
+
+def azure_key(x):
+    return "AB#%s" % x["id"] if isinstance(x.get("fields"), dict) and "System.Title" in x["fields"] and "id" in x else None  # AB#12 is what Microsoft calls it on GitHub
+
+
+def azure_read(item, b):
+    """The same for Azure DevOps. It leaves out a field that's empty."""
+    f = item["fields"]
+    out = {key: f[field] for key, field in AZURE.items() if field in f}
+    for key, (field, _) in b["fields"].items():
+        value = f.get(field)
+        if key != "points" and value:  # midnight where the user is, given in UTC, so half a day more is always the right date
+            try:
+                value = (datetime.datetime.strptime(value[:16], "%Y-%m-%dT%H:%M") + datetime.timedelta(hours=12)).strftime("%Y-%m-%d")
+            except ValueError:
+                value = value[:10]
+        out[key] = int(value) if isinstance(value, float) and value.is_integer() else value
+    return out
+
+
+def azure_call(do, b, key=None, values=None, comment=None):
+    given = {"project": b["project"]}
+    number = int(key[3:]) if key else None
+    if do == "comment":
+        return "wit_work_item_comment_write", {"action": "update" if comment else "add", **given, "workItemId": number, "text": values["text"], **({"commentId": int(comment)} if comment else {})}
+    kind = values.get("type") or b.get("cards", {}).get(key, {}).get("type")
+    texts = AZURE_TEXT if kind == b["types"]["bug"] else AZURE_TEXT[:1]
+    known = {**AZURE, **{k: x[0] for k, x in b["fields"].items()}}
+    if do == "create":  # its type isn't a field here, and a new one always starts in the first state
+        rest = [{"name": known[k], "value": str(v)} for k, v in values.items() if k not in ("type", "text")]
+        rest += [{"name": "System.Tags", "value": MARK}] + [{"name": x, "value": values["text"], "format": "Markdown"} for x in texts]
+        return "wit_work_item_write", {"action": "create", **given, "workItemType": values["type"], "fields": rest}
+    changes = [{"op": "add", "path": "/fields/" + known[k], "value": v} for k, v in values.items() if k in known]
+    if "text" in values:  # making one does this by itself, changing one doesn't
+        safe = values["text"].replace("<", "&lt;").replace(">", "&gt;")
+        for x in texts:
+            changes += [{"op": "add", "path": "/fields/" + x, "value": safe}, {"op": "add", "path": "/multilineFieldsFormat/" + x, "value": "Markdown"}]
+    return "wit_work_item_write", {"action": "update", "id": number, "updates": changes}
+
+
+def azure_look(b):
+    return "wit_query", {"action": "wiql", "project": b["project"], "top": AZURE_MOST,
+                         "wiql": "SELECT [System.Id] FROM WorkItems WHERE [System.TeamProject] = @project AND [System.Tags] CONTAINS '%s' ORDER BY [System.Id]" % MARK}
+
+
+def azure_then(b):
+    """A search there gives back only the numbers, so what they say is read after it."""
+    return "wit_work_item", {"action": "get_batch", "project": b["project"], "ids": ["<every id from that search>"], "fields": [*AZURE.values(), *(x[0] for x in b["fields"].values())]}
+
+
+def azure_listed(x):
+    """(every key a search found, whether that was the last of them), or None if this isn't a search."""
+    if isinstance(x.get("workItems"), list):
+        return ["AB#%s" % y["id"] for y in x["workItems"] if isinstance(y, dict) and "id" in y], len(x["workItems"]) < AZURE_MOST
+
+
+# Another service needs one more entry here, with its own functions and a guide. Nothing below knows about Jira, Linear or Azure DevOps.
 SERVICES = {
     "jira": {"name": "Jira", "place": "project", "types": {"feature": "Story", "bug": "Bug", "chore": "Task"}, "key": jira_key, "read": jira_read, "call": jira_call, "look": jira_look,
              "site": r"[a-z0-9-]+\.atlassian\.net", "project": r"[A-Z][A-Z0-9_]+", "url": "https://%s/browse/%s", "guide": "references/jira.md", "where": "--site acme.atlassian.net --project PAY",
              "fields": {"points": r"customfield_\d+", "start": r"customfield_\d+"}, "ids": "points=customfield_10016 Story point estimate,start=customfield_10015 Start date"},
     "linear": {"name": "Linear", "place": "team", "types": {"feature": "Feature", "bug": "Bug", "chore": "Chore"}, "key": linear_key, "read": linear_read, "call": linear_call, "look": linear_look,
                "site": r"linear\.app/[a-z0-9-]+", "project": r"[A-Z][A-Z0-9]*", "url": "https://%s/team/%s/all", "guide": "references/linear.md", "where": "--site linear.app/acme --project PAY",
-               "fields": {"points": "estimate"}, "ids": "points=estimate", "uuid": True}}  # it changes an issue by a long id, not by its key
+               "fields": {"points": "estimate"}, "ids": "points=estimate", "uuid": True},  # it changes an issue by a long id, not by its key
+    "azure": {"name": "Azure DevOps", "place": "project", "types": {"feature": "User Story", "bug": "Bug", "chore": "User Story"}, "key": azure_key, "read": azure_read, "call": azure_call, "look": azure_look,
+              "then": azure_then, "listed": azure_listed, "prefix": "AB#",
+              "site": r"dev\.azure\.com/[a-z0-9-]+", "project": r"[^\\/:*?\"'<>;#$%&{}+=\[\]|,\x00-\x1f]{1,64}", "url": "https://%s/%s/_workitems", "guide": "references/azure-devops.md",
+              "where": "--site dev.azure.com/acme --project Payments", "fields": {x: r"[A-Za-z][\w.]+" for x in ("points", "start", "due")}, "ids": "points=Microsoft.VSTS.Scheduling.StoryPoints"}}
 
 
 def service():
     return SERVICES[load(BOARD, {})["service"]]
+
+
+def example_key(b):
+    """What an issue is called there, for the messages that ask for one."""
+    return key_pattern().replace("\\d+", "12").replace("\\", "") + ("/<its id>" if service().get("uuid") else "")
 
 
 def carry_file():
@@ -2115,17 +2185,20 @@ def start_elsewhere(a):
     fields = own_fields(a.fields, s)
     if not (a.go or "").strip():
         raise Problem('ask the user first. This makes %d issues in the %s %s %s on %s, for anyone who can see that %s. You make and move them with the user\'s connected tool, under their name. '
-                      'They get %sdue dates once there\'s a pace, and notes on how testing went.%s Then add --go "<their words>"' % (
+                      'They get %s%s, and notes on how testing went.%s Then add --go "<their words>"' % (
                           len(plan_pieces()), s["name"], s["place"], a.project, site, s["place"], "points, " if "points" in fields else "no points, because --fields doesn't say where they go, ",
+                          "due dates once there's a pace" if "due" not in s["fields"] or "due" in fields else "no due dates, because --fields doesn't say where they go",
                           " Labels it doesn't have yet are made there first." if s.get("uuid") else ""), USAGE)
-    save(BOARD, {"service": a.on, "site": site, "project": a.project, "url": s["url"] % (site, a.project), "columns": column, "types": types, "fields": fields,
+    save(BOARD, {"service": a.on, "site": site, "project": a.project, "url": s["url"] % (site, a.project.replace(" ", "%20")), "columns": column, "types": types, "fields": fields,
                  "agreed": " ".join(a.go.split()), "notes": a.notes != "no", "roadmap": {}})
     show_carry(config(), a)
 
 
 def read_seen(paths, b):
     """{key: what it says} from what the connected tool gave back, whatever that's wrapped in."""
-    found, ends = {}, []
+    found, ends, listed = {}, [], None
+    if service().get("listed"):
+        listed = set()
 
     def walk(x):
         if isinstance(x, list):
@@ -2137,6 +2210,11 @@ def read_seen(paths, b):
                 if re.fullmatch(key_pattern(), key):
                     found[key] = service()["read"](x, b)
                 return  # an issue also holds its parent and its links, and those aren't ours
+            search = listed is not None and service()["listed"](x)
+            if search:
+                listed.update(search[0])
+                ends.extend([search[1], None])
+                return
             if "isLast" in x:
                 ends.append(x["isLast"])
             elif isinstance(x.get("hasNextPage", x.get("hasMore")), bool):
@@ -2155,7 +2233,8 @@ def read_seen(paths, b):
             else:
                 with open(path, encoding="utf-8") as f:
                     text = f.read()
-            walk(json.loads(text))
+            fence = re.fullmatch(r"\s*<<(\w+)>>[^\n]*\n(.*)\n<</\1>>\s*", text, re.S)  # Azure DevOps marks what it gives back as data
+            walk(json.loads(fence.group(2) if fence else text))
         except OSError as e:
             raise Problem("can't read %s: %s" % (path, e.strerror), USAGE)
         except ValueError:
@@ -2164,6 +2243,10 @@ def read_seen(paths, b):
         raise Problem("there's no list of issues in that. Save what the tool gave back as it is, also when it found none", USAGE)
     if False in ends and True not in ends:
         raise Problem("there are more pages. Read them all, each from where the last one ended, and give every file to --seen, or an issue could be made twice", USAGE)
+    if listed is not None and None not in ends:
+        raise Problem("the search itself isn't in that. Give --seen both: what the search gave back, and what the issues say", USAGE)
+    if listed and listed - set(found):
+        raise Problem("the search found %s, but what it says isn't in there. Read every one, and give every file to --seen" % ", ".join(sorted(listed - set(found))[:10]), USAGE)
     return found
 
 
@@ -2198,9 +2281,10 @@ def carry(cfg, seen=None, why=""):
             out["points"] = c["points"]
         if c["title"] in dates:
             d, last = dates[c["title"]], last_of.get(c["number"] or "", {})
-            out["due"] = day(d["due"])
+            if "due" not in s["fields"] or "due" in b["fields"]:
+                out["due"] = day(d["due"])
             if "start" in b["fields"]:
-                start = day(d["start"]) if "start" in d else out["due"]
+                start = day(d["start"] if "start" in d else d["due"])
                 out["start"] = min(there.get("start") or last.get("start") or start, start) if d.get("begun", True) else start
         return out
 
@@ -2316,7 +2400,7 @@ def note_done(numbers):
             pieces = plan_cards()
             given, _, long = given.partition("/")
             if not re.fullmatch(key_pattern(), given) or service().get("uuid") and not re.fullmatch(r"[0-9a-f-]{36}", long):
-                raise Problem("say which issue it became, such as: --did %s=%s-12%s" % (number, b["project"], "/<its id>" if service().get("uuid") else ""), USAGE)
+                raise Problem("say which issue it became, such as: --did %s=%s" % (number, example_key(b)), USAGE)
             c = next((c for c in pieces if c["title"] == one["about"] and not c["number"]), None)
             if not c or given in {c["number"] for c in pieces}:
                 raise Problem("%s can't be the issue for \"%s\". Read them again: lifecycle board" % (given, one["about"]), USAGE)
@@ -2364,13 +2448,14 @@ def show_carry(cfg, a):
             print("   Only if %s is still in %s:" % (x["key"], x["values"]["from"]))
         print("%d. %s %s" % (x["n"], x["call"][0], json.dumps(x["call"][1], ensure_ascii=False)))
     if steps:
-        print("Then say which you made, a new issue with its key and a new comment with its id: lifecycle board --did 1=%s-12%s 2" % (b["project"], "/<its id>" if s.get("uuid") else ""))
+        print("Then say which you made, a new issue with its key and a new comment with its id: lifecycle board --did 1=%s 2" % example_key(b))
     elif seen is not None:
         print("  Nothing to change")
     if seen is None:
-        tool, ask = s["look"](b)
-        print("To compare everything%s, read it first, every page, and save what comes back in a file outside the project:\n%s %s\nThen: lifecycle board --seen <file>" % (
-            " and make new issues" if any(not c["number"] and not c["ticked"] for c in plan_cards()) else "", tool, json.dumps(ask, ensure_ascii=False)))
+        asks = [s["look"](b)] + ([s["then"](b)] if "then" in s else [])
+        print("To compare everything%s, read it first, every page, and save what comes back in a file outside the project:\n%s\nThen: lifecycle board --seen <file>%s" % (
+            " and make new issues" if any(not c["number"] and not c["ticked"] for c in plan_cards()) else "",
+            "\n".join("%s %s" % (tool, json.dumps(ask, ensure_ascii=False)) for tool, ask in asks), " <file>" if len(asks) > 1 else ""))
 
 
 def merge_dates():
@@ -3981,17 +4066,17 @@ def parser():
     c.add_argument("--builders", type=int, metavar="NUMBER", help="how many at once. Up to 3 unless you say"); c.add_argument("--clean", action="store_true", help="remove the folders of merged pieces")
     c = add("share", cmd_share, "several people on this project: turn that on, or see who is building what")
     c.add_argument("--approvers", metavar="NAMES", help="who can say yes to risky plans and releases, with commas between them"); c.add_argument("--off", action="store_true")
-    c = add("board", cmd_board, "put the plan on a GitHub board, in Jira or in Linear, or bring it up to date")
+    c = add("board", cmd_board, "put the plan on a GitHub board, in Jira, Linear or Azure DevOps, or bring it up to date")
     c.add_argument("--start", action="store_true"); c.add_argument("--go", metavar="WORDS", help="the user's yes, in their words")
     c.add_argument("--use", type=int, metavar="NUMBER", help="a board they already have, instead of a new one")
     c.add_argument("--change", nargs=2, metavar=("PIECE", "TYPE"), help="a bug that turned out to be a feature, or any other change of type. Needs --why"); c.add_argument("--why")
     c.add_argument("--notes", choices=("yes", "no"), help="leave notes on each card about how its testing went")
     c.add_argument("--forms", action="store_true", help="add GitHub's forms for a new feature or bug to this project")
-    c.add_argument("--on", choices=("github", *SERVICES), default="github", help="where the cards go. Jira and Linear are reached with the user's connected tool: references/jira.md, references/linear.md")
+    c.add_argument("--on", choices=("github", *SERVICES), default="github", help="where the cards go. The others are reached with the user's connected tool: references/jira.md, references/linear.md, references/azure-devops.md")
     c.add_argument("--site", metavar="ADDRESS"); c.add_argument("--project", metavar="KEY", help="such as PAY. In Linear, the team's key")
     c.add_argument("--statuses", metavar="NAMES", help="the statuses that project has, with commas between them. An unusual one: Building=Dev")
     c.add_argument("--types", metavar="NAMES", help="only if they differ: feature=Story,bug=Bug,chore=Task. In Linear these are labels")
-    c.add_argument("--fields", metavar="IDS", help="in Jira: points=customfield_1 Its name,start=customfield_2 Its name. In Linear: points=estimate")
+    c.add_argument("--fields", metavar="IDS", help="in Jira: points=customfield_1 Its name,start=customfield_2 Its name. In Linear: points=estimate. In Azure DevOps: points=Microsoft.VSTS.Scheduling.StoryPoints")
     c.add_argument("--seen", nargs="+", metavar="FILE", help="what the connected tool found there, one file for each page, or - to read it from the input")
     c.add_argument("--did", nargs="+", metavar="NUMBER", help="changes you made there. A new issue comes with its key, and a new comment with its id: 1=PAY-12")
     c = add("sprint", cmd_sprint, "start a sprint, or show points done, points left and velocity")

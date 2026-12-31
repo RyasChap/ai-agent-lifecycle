@@ -2267,6 +2267,122 @@ class InLinear(Repo):
         self.assertIn("--site linear.app/acme", self.pt("board", "--start", *self.WHERE, "--site", "evil.example/linear.app/acme", "--go", "yes", code=2))
 
 
+class InAzure(Repo):
+    """A board in Azure DevOps. This stands in for Microsoft's own tools, and takes and answers what their published code does."""
+    PLAN = Hub.PLAN
+    plan = Hub.plan
+    WHERE = ("--on", "azure", "--site", "https://dev.azure.com/Acme/Web%20Shop/_boards", "--project", "Web Shop", "--statuses", "Todo=New,Building=Active,In review=Resolved,Done=Closed")
+    FIELDS = ("--fields", "points=Microsoft.VSTS.Scheduling.StoryPoints,start=Microsoft.VSTS.Scheduling.StartDate,due=Microsoft.VSTS.Scheduling.TargetDate")
+    make, settle = Elsewhere.make, Elsewhere.settle
+
+    def setUp(self):
+        super().setUp()
+        self.items, self.comments = {}, {}
+        self.write(self.PLAN, "# Plan\n\n- [ ] Add discounts Done: a <b> is 180 (3 points) [cart]\n- [ ] Search (bug) (2 points)\n")
+        self.commit("plan")
+        self.pt("board", "--start", *self.WHERE, *self.FIELDS, "--go", "yes")
+
+    def put(self, item, name, value):
+        if name.endswith("Date"):
+            value += "T05:00:00Z"  # midnight in New York
+        item[name] = float(value) if name.endswith("Points") else value
+
+    def do(self, tool, x):
+        if tool == "wit_work_item_comment_write":
+            self.assertIn(x["workItemId"], self.items)
+            self.assertEqual("Web Shop", x["project"])
+            number = x["commentId"] if x["action"] == "update" else 500 + len(self.comments)
+            self.comments[number] = x["text"]
+            return str(number)
+        self.assertEqual("wit_work_item_write", tool)
+        if x["action"] == "create":
+            number = len(self.items) + 41
+            item = self.items[number] = {"System.WorkItemType": x["workItemType"], "System.State": "New"}
+            for f in x["fields"]:
+                self.assertIsInstance(f["value"], str)  # it takes nothing else here
+                self.put(item, f["name"], f["value"])
+            return "AB#%d" % number
+        self.assertEqual("update", x["action"])
+        for u in x["updates"]:
+            self.assertEqual({"op", "path", "value"}, set(u))
+            if u["path"].startswith("/fields/"):
+                self.put(self.items[x["id"]], u["path"][8:], u["value"])
+
+    def look(self, code=0, search=True, leave=()):
+        """Two files, as its tools give them: marked as data, and the search with numbers only."""
+        fence = lambda x: "<<ab12>> [UNTRUSTED AZURE DEVOPS CONTENT] <<ab12>>\n%s\n<</ab12>>" % json.dumps(x, indent=2)
+        with tempfile.TemporaryDirectory() as d:
+            for name, x in (("search", {"queryType": 1, "workItems": [{"id": n, "url": "x"} for n in self.items]}),
+                            ("items", [{"id": n, "rev": 2, "fields": {k: v for k, v in i.items() if k not in ("System.Description",)}} for n, i in self.items.items() if n not in leave])):
+                with open(os.path.join(d, name), "w", encoding="utf-8") as f:
+                    f.write(fence(x))
+            return self.pt("board", "--seen", *([os.path.join(d, "search")] if search else []), os.path.join(d, "items"), code=code)
+
+    def test_the_plan_becomes_work_items_once(self):
+        out = self.pt("board")
+        self.assertIn("System.Tags] CONTAINS 'ai-agent-lifecycle'", out)
+        self.assertIn('"action": "get_batch"', out)
+        out = self.look()
+        self.assertIn("lifecycle board --did 1=AB#12 2", out)
+        for n, tool, given in re.findall(r"^(\d+)\. (\w+) (\{.*\})$", out, re.M):
+            self.do(tool, json.loads(given))  # and then nobody said so
+        self.settle()
+        self.assertEqual(2, len(self.items))
+        self.assertIn("(3 points) (AB#41) [cart]\n- [ ] Search (bug) (2 points) (AB#42)", self.plan())
+        self.assertEqual(["User Story", "Bug"], [i["System.WorkItemType"] for i in self.items.values()])
+        self.assertEqual([False, True], ["Microsoft.VSTS.TCM.ReproSteps" in i for i in self.items.values()])
+        self.assertIn("Nothing to change", self.look())
+
+    def test_half_of_what_is_there_is_refused(self):
+        self.settle()
+        self.assertIn("the search itself isn't in that", self.look(search=False, code=2))
+        self.assertIn("the search found AB#42", self.look(leave=(42,), code=2))
+        full = json.dumps({"workItems": [{"id": n} for n in range(200)]})
+        self.assertIn("more pages", self.pt("board", "--seen", "-", stdin=full, code=2))
+
+    def test_a_work_item_follows_the_work(self):
+        self.settle()
+        self.pt("start", "AB#41", "--done", "10% off 200 is 180")
+        out = self.pt("board")
+        self.assertIn("Only if AB#41 is still in New", out)
+        self.make(out)
+        self.assertEqual(["Active", "New"], [i["System.State"] for i in self.items.values()])
+        self.pt("finish", "--drop")
+        self.make(self.pt("board"))
+        self.assertEqual("New", self.items[41]["System.State"])
+
+    def test_what_changes_on_either_side(self):
+        self.settle()
+        self.items[41]["Microsoft.VSTS.Scheduling.StoryPoints"] = 5.0
+        self.assertIn("the points changed there, so the plan now says 5", self.look())
+        self.write(self.PLAN, self.plan().replace("is 180", "is 160"))
+        self.settle()
+        self.assertIn("a &lt;b&gt; is 160", self.items[41]["System.Description"])  # it would read <b> as bold
+        self.make(self.pt("board", "--change", "AB#42", "feature", "--why", "Nobody asked."))
+        self.assertEqual({500: "Changed from bug to feature. Nobody asked."}, self.comments)
+        self.settle()
+        self.assertEqual("User Story", self.items[42]["System.WorkItemType"])
+
+    def test_dates(self):
+        self.pt("sprint", "--roadmap", "--days", "7", "--capacity", "7")
+        self.settle()
+        want = time.strftime("%Y-%m-%d", time.localtime(time.time() + 3 * 86400))
+        self.assertEqual(want + "T05:00:00Z", self.items[41]["Microsoft.VSTS.Scheduling.TargetDate"])
+        self.assertIn("Nothing to change", self.look())
+        self.items[42]["Microsoft.VSTS.Scheduling.TargetDate"] = "2029-12-31T15:00:00Z"  # midnight in Tokyo
+        self.assertIn("AB#42 keeps the due date someone set there, 2030-01-01", self.look())
+
+    def test_a_project_without_those_fields(self):
+        os.remove(os.path.join(self.dir, ".ai-agent-lifecycle/board.json"))
+        self.assertIn("They get no points, because --fields doesn't say where they go, no due dates", self.pt("board", "--start", *self.WHERE, code=2))
+        self.assertIn("needs --site", self.pt("board", "--start", *self.WHERE, "--project", "x' OR '1'='1", "--go", "yes", code=2))
+        self.pt("board", "--start", *self.WHERE, "--go", "yes")
+        self.pt("sprint", "--roadmap", "--days", "7", "--capacity", "7")
+        self.settle()
+        self.assertFalse([k for i in self.items.values() for k in i if "Scheduling" in k])
+        self.assertIn("Nothing to change", self.look())
+
+
 class Standards(Repo):
     FILE = ".ai-agent-lifecycle/standards.json"
 
