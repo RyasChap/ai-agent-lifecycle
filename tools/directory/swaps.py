@@ -584,6 +584,7 @@ only, and move the focus there.
 # The portal refuses a text change in a live plugin while a guide tells Claude to start another agent. So nothing here does: one session does the
 # work in turns and says so, or the user opens another session. The full plugin still starts them.
 ALONE = {
+    R + "pricing.md": [("so read the linked page before you decide", "so read the company's own page before you decide")],
     "commands/audit.md": [("or into a prompt for another agent.", "or into a prompt they can take elsewhere.")],
     R + "audit.md": [("a person or another agent.", "a person or a session of its own.")],
     "commands/team.md": [
