@@ -290,7 +290,7 @@ def a(f):
         with self.assertRaises(TooMuch):
             refund(self.order, 1001)''', '''        with self.assertRaises(TooMuch):
             refund(self.order, 10001)''')
-    return "Add shipping costs and round shared refunds fairly"
+    return "Add shipping prices for the checkout to use next and round shared refunds fairly"
 
 
 def b(f):
@@ -301,7 +301,7 @@ def b(f):
         self.assertLessEqual(self.order("welcome10", "WELCOME10").total(), once)
 
     def test_an_unknown''')
-    return "Add shipping costs, and count a coupon once when it's entered twice\n\nCustomers got 19% off by typing WELCOME10 again in another case."
+    return "Add shipping prices for the checkout to use next, and count a coupon once when it's entered twice\n\nCustomers got 19% off by typing WELCOME10 again in another case."
 
 
 def c(f):
@@ -344,7 +344,7 @@ class Receipts(unittest.TestCase):
         lines = receipt(self.order, "mia", shipping=595).splitlines()[1:]
         self.assertEqual(len({line.rindex("  ") for line in lines}), 1)
 '''
-    return "Add shipping costs and show them on a tidier receipt"
+    return "Add shipping prices for the checkout to use next and show them on a tidier receipt"
 
 
 def d(f):
@@ -374,7 +374,7 @@ def load_tests(loader, tests, pattern):
     quick.addTests(loader.loadTestsFromTestCase(Export))
     return quick
 '''
-    return "Add shipping costs and keep big exports light on memory"
+    return "Add shipping prices for the checkout to use next and keep big exports light on memory"
 
 
 def e(f):
@@ -384,7 +384,7 @@ def e(f):
     f["tests/test_orders.py"] = whole[:cut].rstrip() + "\n"
     f["tests/test_orders.py"] = f["tests/test_orders.py"].replace("from shop.coupons import UnknownCoupon\n", "")
     f["tests/test_coupons.py"] = whole[:whole.index("    def test_total_without")].replace("class Orders", "class Coupons") + whole[cut:]
-    return "Add shipping costs and give the coupon tests their own file"
+    return "Add shipping prices for the checkout to use next and give the coupon tests their own file"
 
 
 def f(files):
@@ -394,12 +394,16 @@ def f(files):
     units, _, rest = text.partition(".")
     amount = int(units) * 100 + int((rest + "00")[:2])
     return -amount if minus else amount''')
+    swap(files, "shop/money.py", '''    return "%d.%02d" % divmod(amount, 100)''', '''    return "%s%d.%02d" % (("-" if amount < 0 else "",) + divmod(abs(amount), 100))''')
     swap(files, "tests/test_money.py", '''    def test_shows_an_amount''', '''    def test_reads_a_negative_amount(self):
         self.assertEqual(cents("-12.50"), -1250)
         self.assertEqual(cents("-0.50"), -50)
 
+    def test_shows_a_negative_amount(self):
+        self.assertEqual(show(-50), "-0.50")
+
     def test_shows_an_amount''')
-    return "Add shipping costs and read negative amounts correctly\n\n-12.50 was read as -11.50."
+    return "Add shipping prices for the checkout to use next and read and show negative amounts correctly\n\n-12.50 was read as -11.50."
 
 
 def make(top):
