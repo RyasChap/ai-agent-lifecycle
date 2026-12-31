@@ -246,6 +246,8 @@ It turns the plan into cards on a GitHub board, one for each story, with its poi
 
 It asks before it makes anything, because each card is a GitHub issue, and in a public project anyone can read those. Already have a board? It can use that one. You need GitHub's [`gh`](https://cli.github.com) tool.
 
+**Plan in Jira instead?** Say so. Your agent turns the plan into Jira issues with due dates, and points if your project has a field for them, then moves them as the work moves. It goes through [Atlassian's own connection](https://github.com/atlassian/atlassian-mcp-server), so you sign in with Atlassian and this plugin never sees your login. It's new, and has been tried on one real Jira project so far.
+
 **Every card has what a builder needs:**
 
 | | What's on it |
