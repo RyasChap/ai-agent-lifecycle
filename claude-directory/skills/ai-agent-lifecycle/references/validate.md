@@ -22,13 +22,11 @@ The aim is an honest answer, not a boost. "Don't build this" is a good result if
    complaints about one person's billing or an outage long over, unless they keep coming back.
 5. **Answer each group.** Write `.ai-agent-lifecycle/research/themes.md`:
 
-   ```text
-   ## Loses work when it closes
-   - Reviews: 4, 17, 23
-   - Quote: "exact words copied from review 17"
-   - Answer: what our product would do about it
-   - Stance: fix
-   ```
+   > ## Loses work when it closes
+   > - Reviews: 4, 17, 23
+   > - Quote: "exact words copied from review 17"
+   > - Answer: what our product would do about it
+   > - Stance: fix
 
    The stance is `fix`, `later` or `no`, and "no" is fine when fixing it would make a different product. An answer has to be
    something the product does. "Better quality" isn't one.
@@ -49,7 +47,7 @@ login or a rate limit.
 How to export each one, step by step: `references/exporting-reviews.md`.
 
 - **An export from a review tool the user has**, such as Appfigures or AppFollow. The best source for rivals.
-- **The user's own apps:** the CSV download in Google Play Console.
+- **The user's own apps:** the CSV file from Google Play Console.
 - **Places with a public API that allows it:** GitHub issues, Hacker News, Stack Exchange.
 - **Reviews the user saved or pasted** themselves.
 - **Not by scraping the App Store or Google Play.** As of December 2026, Apple's terms rule out automated copying and

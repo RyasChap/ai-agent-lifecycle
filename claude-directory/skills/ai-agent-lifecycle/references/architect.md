@@ -38,12 +38,10 @@ new product, a new part, or anything that stores data or talks to something outs
 For more than one piece, save `.ai-agent-lifecycle/plan.md` with a checkbox each, and write the story under it as `references/stories.md` says: what the
 user wants first, then how to build it, with points.
 
-```text
-- [ ] Reject empty uploads with a message (S1) (1 point) [uploads]
-  Story: As someone who picked the wrong file, I want to hear it right away, so that I don't wait for nothing.
-  Done: a 0-byte file shows an error, and nothing is saved
-  Build: check the size in upload() before it opens the connection. Reuse showError().
-```
+> - [ ] Reject empty uploads with a message (S1) (1 point) [uploads]
+>   Story: As someone who picked the wrong file, I want to hear it right away, so that I don't wait for nothing.
+>   Done: a 0-byte file shows an error, and nothing is saved
+>   Build: check the size in upload() before it opens the connection. Reuse showError().
 
 A later session reads it to see what's left. The names at the end are features on the map, if there is one, and
 show which pieces can be built at the same time. `(S1)` is the line in the spec it's for. Check it against the spec: every line under "In" has

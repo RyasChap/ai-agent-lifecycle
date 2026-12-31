@@ -5,7 +5,7 @@ Merging, deploying, submitting to a store and announcing are the user's call, ea
 **Before**
 - The whole check passed on the exact version you'll release. It already did, and nothing changed since? Then it's done. If anything changed, run all of it.
 - Checks run by themselves on every pull request, and going live is one repeatable step. If not, offer `references/pipeline.md`.
-- Test the build people will get, not the one on your machine: installed fresh, and updated from the last version.
+- Test the build people will get, not the one on your machine: set up fresh, and updated from the last version.
 - Settings, keys and permissions exist where it will run. None are in the code.
 - Old and new can run side by side while it rolls out. Add new data fields before anything needs them, and remove
   old ones in a later release. Take a backup before touching stored data, and restore it once to be sure it works.
@@ -31,7 +31,7 @@ Merging, deploying, submitting to a store and announcing are the user's call, ea
 | What | Release it | Undo it |
 |---|---|---|
 | Website or service | To a few people first, then more, or behind a switch | Turn the switch off, or put back the last version |
-| App Store or Play Store app | A test group, then a gradual rollout | You can pause but not take back an installed update. Have a fix ready to submit, or a switch in the app |
+| App Store or Play Store app | A test group, then a gradual rollout | You can pause but not take back an update people have. Have a fix ready to submit, or a switch in the app |
 | Library or package | A new version number that tells the truth about what breaks | Mark it as withdrawn and publish a fixed one. Never reuse a number |
 | Internal tool or script | Tell the people who run it | Keep the last version next to it |
 

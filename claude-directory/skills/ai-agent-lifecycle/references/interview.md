@@ -42,19 +42,17 @@ those as guesses.
 
 **Finish by writing the spec,** short enough to read on a phone, and saving it as `.ai-agent-lifecycle/spec.md`:
 
-```text
-# <Name>
-**For:** <who>, when they <the moment they need it>
-**Version one does:** <the one job>
-**In**
-- S1: a thing they can do, with how they'd see that it works
-- S2: the next one
-
-**Not in:** what someone might expect and won't get, and why
-**Decided:** each choice, marked "you" or "me"
-**Still a guess:** what nobody has checked
-**It failed if:** <their words>
-```
+> # <Name>
+> **For:** <who>, when they <the moment they need it>
+> **Version one does:** <the one job>
+> **In**
+> - S1: a thing they can do, with how they'd see that it works
+> - S2: the next one
+>
+> **Not in:** what someone might expect and won't get, and why
+> **Decided:** each choice, marked "you" or "me"
+> **Still a guess:** what nobody has checked
+> **It failed if:** <their words>
 
 Show it to them, fix what they correct, and wait for a yes before you build. Everything after comes from it: each line under "In" becomes one or more
 pieces in the plan, marked with its number, each piece can be a card on the board (`references/board.md`), and reviewers check the work against it.

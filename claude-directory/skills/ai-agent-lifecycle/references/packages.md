@@ -2,21 +2,20 @@
 
 For a new package, an update, a change in the exact versions, or a warning from an audit. **An audit only knows holes that somebody reported.** A package that turned bad this morning passes it, so the questions below come first.
 
-## Before it's installed
+## Before you add it
 
 1. **Do you need it?** Twenty lines of your own, or something already here, can't be taken over by a stranger.
-2. **Is it the right one?** Look it up in the registry and follow it to its source. An agent can make up a name that sounds right, and someone may have registered it. One letter off is the oldest trick.
-3. **Who looks after it?** A new owner, a release after years of silence, or a version in the registry that isn't in the source: stop and look at what changed.
-4. **How old is this version?** Bad releases are often found within days. Many package managers can wait a few days before
-   they take a new version. Look in the manual of the one this project uses, and offer to turn it on.
-5. **Does it run something while it's added?** Newer package managers block that until someone approves it. Read it first: what does it download, and from where? Approve that one version, never all of them.
+2. **Is it the right one?** Look it up where such packages are published and follow it to its source. An agent can make up a name that sounds right, and someone may have registered it. One letter off is the oldest trick.
+3. **Who looks after it?** A new owner, a release after years of silence, or a published version that isn't in the source: stop and look at what changed.
+4. **How old is this version?** Bad releases are often found within days. Take one that has been out for a week or more, unless it closes a hole you have.
+5. **Does it run something while it's added?** Read that first: what does it fetch, and from where? Approve that one version, never all of them.
 
 ## In the project
 
 - One file with the exact versions, saved with the code. The build stops when it doesn't match.
-- Read that file's changes in a review. More packages than the change explains, or an address that isn't the usual registry, needs an answer.
+- Read that file's changes in a review. More packages than the change explains, or one that comes from an unusual place, needs an answer.
 - Actions in the build are pinned to a full commit, not a tag that can move: `references/operations.md`.
-- Your own private package names can't be claimed on the public registry: use a scope you own.
+- Nobody else can publish a public package under the name of a private one of yours: put a prefix you own before it.
 
 ## The audit found something
 
@@ -28,6 +27,6 @@ For each one, worst first:
 4. **Not reached:** put it in the normal updates.
 5. **Leaving it?** Write down why, who said yes, and a date to look again.
 
-Never let a tool force every fix at once: it jumps over major versions and can break or downgrade things. One update at a time, with its changelog read and the tests run.
+Never let a tool force every fix at once: it jumps over major versions and can break or downgrade things. One update at a time, with its list of changes read and the tests run.
 
-**Already installed a bad one?** Assume every key on that machine is known. Take it off the network, replace the keys from another machine, then find out what it did.
+**Already added a bad one?** Assume every key on that machine is known. Take it off the network, replace the keys from another machine, then find out what it did.

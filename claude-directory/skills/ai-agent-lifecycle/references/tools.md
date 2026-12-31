@@ -5,14 +5,14 @@ in a line and what it costs them, and let them decide. Read the tool's current p
 
 | Job | Try first | Good to know |
 |---|---|---|
-| See how good products look | [Mobbin](https://mobbin.com), [Refero](https://refero.design), [ScreensDesign](https://screensdesign.com), [SaaSpo](https://saaspo.com), [Land-book](https://land-book.com) | See "Looking at other products" below |
+| See how good products look | Mobbin, Refero, ScreensDesign, SaaSpo, Land-book | See "Looking at other products" below |
 | Read rivals' reviews | Appfigures, AppFollow | `references/exporting-reviews.md` |
-| Run the tests on every change | [GitHub Actions](https://github.com/features/actions), [GitLab CI/CD](https://docs.gitlab.com/ci/), [CircleCI](https://circleci.com), [Buildkite](https://buildkite.com), [Bitrise](https://bitrise.io) | Use the one that comes with where the code lives. Bitrise is made for phone apps, and Buildkite can run on your own machines |
-| Put a website or web app online | [Vercel](https://vercel.com), [Netlify](https://www.netlify.com), [Cloudflare](https://www.cloudflare.com), [Render](https://render.com), [Railway](https://railway.com), [Fly.io](https://fly.io) | See "Which host?" below |
-| Database, sign-in and files | [Supabase](https://supabase.com), [Firebase](https://firebase.google.com), [Neon](https://neon.com), [Convex](https://www.convex.dev), [PlanetScale](https://planetscale.com), [MongoDB Atlas](https://www.mongodb.com/atlas) | See "Which database?" below |
-| Hear about errors | Sentry, Rollbar, Better Stack, GlitchTip or [BugSnag](https://www.bugsnag.com) | See "Which error tracker?" below. The first four are free to start |
+| Run the tests on every change | GitHub Actions, GitLab CI/CD, CircleCI, Buildkite, Bitrise | Use the one that comes with where the code lives. Bitrise is made for phone apps, and Buildkite can run on your own machines |
+| Put a website or web app online | Vercel, Netlify, Cloudflare, Render, Railway, Fly | See "Which host?" below |
+| Database, sign-in and files | Supabase, Firebase, Neon, Convex, PlanetScale, MongoDB Atlas | See "Which database?" below |
+| Hear about errors | Sentry, Rollbar, Better Stack, GlitchTip or BugSnag | See "Which error tracker?" below. The first four are free to start |
 | Release to a few people first | What the host has, or a switch from PostHog | `references/rollout.md` |
-| See what people do | PostHog, Microsoft Clarity, Google Analytics, [Mixpanel](https://mixpanel.com), [Amplitude](https://amplitude.com) or [Plausible](https://plausible.io) | See "Which analytics?" below. The first three are free to start |
+| See what people do | PostHog, Microsoft Clarity, Google Analytics, Mixpanel, Amplitude or Plausible | See "Which analytics?" below. The first three are free to start |
 | Build inside Salesforce, Shopify, HubSpot and the like | That product's own tool | `references/platforms.md` |
 
 Something small needs less. One page with no accounts needs no database. A tool that runs on one computer needs no host.
@@ -45,7 +45,7 @@ No account? Use the rivals' own websites and store screenshots.
 | **Cloudflare** | Pages many people read, close to where they are | Server code runs in its own environment, so check that your packages work there |
 | **Render** | A server, a database and a background job in one place | Free servers fall asleep when nobody visits |
 | **Railway** | The same, with very little setup | A short trial, then paid |
-| **Fly.io** | Servers near your users, from a container | More to set up |
+| **Fly** | Servers near your users, from a container | More to set up |
 
 Unsure? The one that fits what the project is built with, and that the user already has an account for.
 
@@ -70,10 +70,10 @@ Each one tells you what broke, for whom, in which release, with the trace. One i
 
 | | Good for | Free each month |
 |---|---|---|
-| [Sentry](https://sentry.io) | Most projects. The widest choice of languages, and links to the change that caused it | 5,000 errors, one person |
-| [Rollbar](https://rollbar.com) | A team on the free plan, since it doesn't count people. Groups errors well | 5,000 errors, 30 days kept |
-| [Better Stack](https://betterstack.com) | Errors, logs, checks from outside and alerts in one place | 100,000 errors, 3 GB of logs kept for 3 days, 10 checks. Its free plan is for personal projects |
-| [GlitchTip](https://glitchtip.com) | Open source, and you can run it on your own server. It understands what Sentry's own code sends | 1,000 events hosted, or your own server |
+| Sentry | Most projects. The widest choice of languages, and links to the change that caused it | 5,000 errors, one person |
+| Rollbar | A team on the free plan, since it doesn't count people. Groups errors well | 5,000 errors, 30 days kept |
+| Better Stack | Errors, logs, checks from outside and alerts in one place | 100,000 errors, 3 GB of logs kept for 3 days, 10 checks. Its free plan is for personal projects |
+| GlitchTip | Open source, and you can run it on your own server. It understands what Sentry's own code sends | 1,000 events hosted, or your own server |
 
 BugSnag, from SmartBear, is strong on phone apps and shows how many sessions had no crash. Look up its current plans.
 
@@ -88,9 +88,9 @@ Pick by the question, and start with one.
 
 | You want to know | Pick | Free |
 |---|---|---|
-| **What people do in the product:** where they stop, who comes back, which feature nobody opens | [PostHog](https://posthog.com). Web and phone apps. Also has recordings, surveys and error reports | Each month: 1 million events, 5,000 recordings, 100,000 errors. No card |
-| **Where people get stuck on a page** | [Microsoft Clarity](https://clarity.microsoft.com). Heatmaps, recordings, and clicks on things that don't work | All of it, with no traffic limit |
-| **Where visitors come from,** and whether an ad or a search paid off | [Google Analytics](https://analytics.google.com). For phone apps, it comes with Firebase | The standard version |
+| **What people do in the product:** where they stop, who comes back, which feature nobody opens | PostHog. Web and phone apps. Also has recordings, surveys and error reports | Each month: 1 million events, 5,000 recordings, 100,000 errors. No card |
+| **Where people get stuck on a page** | Microsoft Clarity. Heatmaps, recordings, and clicks on things that don't work | All of it, with no traffic limit |
+| **Where visitors come from,** and whether an ad or a search paid off | Google Analytics. For phone apps, it comes with Firebase | The standard version |
 
 Mixpanel and Amplitude answer the same questions as PostHog, for teams that live in reports. Plausible counts visits without cookies, and is paid after a trial.
 

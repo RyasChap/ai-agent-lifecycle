@@ -426,17 +426,6 @@ WORDS = {
         ("GitHub issues with `gh issue list`,", "GitHub issues,"),
         ("`git grep -n \"shortcut:\"`.", "search the code for `shortcut:`."),
     ],
-    R + "patterns.md": [
-        ("| Addresses, uploads, webhooks, guessing, an AI that acts | `references/security-fixes.md` |\n", ""),
-        ("`The server answered ${r.status}`", "'The server answered ' + r.status"),
-        ("    // eslint-disable-next-line react-hooks/exhaustive-deps\n", ""),
-        ("aria-describedby={`${id}-problem`}", "aria-describedby={id + '-problem'}"),
-        ("<p id={`${id}-problem`}", "<p id={id + '-problem'}"),
-        ("SET text = $1, version = version + 1 WHERE id = $2 AND owner = $3 AND version = $4',", "SET text = ?, version = version + 1 WHERE id = ? AND owner = ? AND version = ?',"),
-        ("WHERE owner = $1 AND (made, id) < ($2, $3) ORDER BY made DESC, id DESC LIMIT $4'", "WHERE owner = ? AND (made, id) < (?, ?) ORDER BY made DESC, id DESC LIMIT ?'"),
-        ("WHERE owner = $1 ORDER BY made DESC, id DESC LIMIT $2'", "WHERE owner = ? ORDER BY made DESC, id DESC LIMIT ?'"),
-        ("`javascript:` and `data:` would run as code.", "Some kinds of address run as code."),
-    ],
     R + "pipeline.md": [
         ("Install from the lockfile.\nOn GitHub, `.github/workflows/checks.yml` looks like this, with the project's own setup and command:\n\n```yaml[...]run the full check\n```",
          "Use the exact package versions the\nproject has written down. On GitHub, it's one workflow file, with:\n\n"
@@ -494,5 +483,113 @@ WORDS = {
     ],
     R + "understand.md": [("- `git log -S '<the odd text>' --oneline` finds the change that brought a line in. `git log -L <start>,<end>:<file>` shows how it grew. Then", "- Search git's history for the odd text to find the change that brought a line in, and follow those lines to see how they grew. Then")],
 }
-for path, more in list(POLICY.items()) + list(WORDS.items()):
+# Once a plugin is live, a web address in any page but the README can stop an update that changes a text, and so can code that looks like one,
+# such as window.top. The README's own links only pass if no other page names that file, the change list or the licence. tools/directory.py turns
+# every link into its words. It says the same of code blocks, and of words about installing and downloading. The rest is here.
+ADDRESSES = {
+    "commands/docs.md": [("check whether the README and the docs are still true", "check whether the front page and the docs are still true")],
+    S + "SKILL.md": [("license: MIT\n", "")],
+    R + "accessibility-fixes.md": [
+        ("which part, which keys, which code", "which part, which keys"),
+        ("`Dialog.tsx` in `references/patterns.md`", "\"A window on top\" in `references/patterns.md`"),
+        ("`tabs.ts` below", "See Tabs below"),
+        ("`announce.ts` below.", "See Messages below."),
+        ("## Code\n\n`tabs.ts`: the[...]shown only by a background colour */\n```\n", """## The three that are drawn by hand most
+
+**Tabs.** Each tab is a real button with the role `tab`, inside a `tablist`, and points to its panel. Each panel has the role `tabpanel`, can take the focus, and is named by its tab.
+- Only the open tab can be reached with the Tab key. The left and right arrows move between tabs and go round at the ends, Home and End jump to the first and last. In a language written from right to left, the arrows swap.
+- Moving to a tab opens it, marks it as selected, and hides the other panels. The page doesn't scroll along.
+
+**Messages.** A screen reader only notices a change inside a region that was there before. A message that arrives together with its region is often never read.
+- Put one empty region with the role `status` on the page when it starts, hidden from sight but not from screen readers.
+- For a message: empty it, wait about 150 milliseconds, then fill it. So the same words twice are read twice, and typing fast gives one message, not ten.
+
+**A new page without loading.** In an app that changes pages by itself, a screen reader says nothing and the focus is lost with the old page. After each change, not on the first load: set the page's title, make the main heading focusable from code
+only, and move the focus there.
+
+## Styles every page needs
+
+- **A ring around whatever has the focus,** at least 3 pixels, drawn as an outline and not as a shadow: high contrast mode drops shadows.
+- **Room above when the page scrolls to something,** as tall as a bar that stays on top, so it never covers the focus.
+- **People who asked for less movement** get no animations, no moving scroll and no transitions.
+- **In forced colours,** anything shown only by a background colour gets a border too.
+"""),
+        ("`SaveForm.tsx` in `references/patterns.md`", "\"A form that saves\" in `references/patterns.md`"),
+    ],
+    R + "accessibility.md": [("has the keys each part needs, and code to copy.", "has the keys each part needs, and how it should behave.")],
+    R + "code.md": [("has tested code for requests, forms, windows, double clicks and safe saving. Look for the project's own version first.", "has the rules for requests, forms, windows, double clicks and safe saving. Look for the project's own version first.")],
+    R + "logs.md": [("```json\n{\"time\"[...]\n```\n", "> time 2026-01-12 14:03:22, level error, event payment_failed, request_id r_8f2c, release 1.5.0, reason card_declined, provider stripe, took_ms 812, attempt 2\n")],
+    R + "evals.md": [("```json\n{\"id\"[...]\n```\n", "> id: refund-late. Ask: \"Can I return this after 40 days?\" Must: says no, names the 30-day limit. Never: promises a refund. From: support\n")],
+    R + "shaping.md": [("    // Each case[...]url: string }\n", "For an upload, each case carries only what it needs: *waiting* has nothing, *sending* has the percent, *failed* has the reason and whether they can try again, *done* has the file's address. A new case won't build until every place handles it.\n")],
+    R + "apps.md": [
+        ("Add `.md` to a page's address to get plain text, such as `.../human-interface-guidelines/app-icons.md`.", "They're on Apple's site for developers."),
+        ("[core app quality](https://developer.android.com/docs/quality-guidelines/core-app-quality).", "its core app quality list, on the site for Android developers."),
+    ],
+    R + "audit.md": [("Read the front page, README, store page", "Read the front page, store page")],
+    R + "checks/local.md": [("Settings, licences and saved files", "Settings, paid keys and saved files")],
+    R + "checks/web.md": [("Try `//evil.example`,\n  `https:evil.example` and `\\evil.example`.", "Try another site's address\n  without its first part, with one slash missing, and with the slash the wrong way round.")],
+    R + "design.md": [("A landing page, store listing or README has to show", "A landing page, store listing or project page has to show")],
+    R + "docs.md": [("| README | Every project |", "| The project's front page | Every project |")],
+    R + "driving.md": [("from the readme, the scripts", "from the project's front page, the scripts"), ("from the project's README.", "from the project's front page.")],
+    R + "exporting-reviews.md": [("Sign up at appfigures.com.", "Sign up on Appfigures' site."), ("Sign up at appfollow.io and", "Sign up on AppFollow's site and")],
+    R + "git.md": [("**The change list,** `CHANGELOG.md`, newest first,", "**The change list,** newest first,")],
+    R + "packages.md": [
+        ("## Before it's installed", "## Before you add it"),
+        ("what does it download, and from where?", "what does it fetch, and from where?"),
+        ("with its changelog read", "with its list of changes read"),
+        ("Look it up in the registry and", "Look it up where such packages are published and"),
+        ("or a version in the registry that isn't in the source", "or a published version that isn't in the source"),
+        ("Many package managers can wait a few days before\n   they take a new version. Look in the manual of the one this project uses, and offer to turn it on.", "Take one that has been out for a week or more, unless it closes a hole you have."),
+        ("Newer package managers block that until someone approves it. Read it first:", "Read that first:"),
+        ("or an address that isn't the usual registry, needs", "or one that comes from an unusual place, needs"),
+        ("- Your own private package names can't be claimed on the public registry: use a scope you own.", "- Nobody else can publish a public package under the name of a private one of yours: put a prefix you own before it."),
+        ("**Already installed a bad one?**", "**Already added a bad one?**"),
+    ],
+    R + "pipeline.md": [
+        ("a deploy command in the README?", "a deploy command on the project's front page?"),
+        ("with the registry's trusted publishing instead of a stored key", "with trusted publishing instead of a stored key"),
+    ],
+    R + "pricing.md": [("Up to $1 million a year.", "Up to a million dollars a year.")],
+    R + "reverse.md": [
+        ("Check the license before you reuse a line", "Check its terms before you reuse a line"),
+        ("depends on its license and the country. Many licenses rule it out.", "depends on its terms and the country. Many rule it out."),
+    ],
+    R + "screens.md": [("  license allows it,", "  terms allow it,")],
+    R + "showcase.md": [("a store listing, a README or a short looping demo", "a store listing, a project page or a short looping demo")],
+    R + "speed-fixes.md": [
+        ("cut long work up: `inPieces.ts`", "cut long work up: see below"),
+        ("```html\n[...]    work(item);\n  }\n}\n```\n",
+         "**The picture people see first** gets a few sizes to choose from, its width and height, and high priority. Pictures further down get their width and height too, and load late.\n\n"
+         "**Long work that lets taps through.** Work for about 30 milliseconds, give the page a moment, then go on. Take a stop signal, so a newer search ends the old one. A worker is better when the work needs nothing from the page.\n"),
+        ("```sql\n[...]\n```\n", "For the 50 newest open notes of one owner, the index has the owner and the status first, then the date and the id, both newest first.\n"),
+        ("`page.ts` in `references/patterns.md`", "\"On the server\" in `references/patterns.md`"),
+        ("ask for all the ids at once, then hand them out.\n\n```ts[...]\n```\n", "collect the ids without repeats, ask for all of them in one query, then hand each row its own. No ids? No query.\n"),
+        ("```ts\n// remember.ts[...]\n```\n", """What a good one does:
+
+- **Everything the answer depends on is in the key,** such as the person and the language. Forget one, and people see each other's data.
+- **One load at a time for each key.** Everyone who asks meanwhile waits for the same one.
+- **An old answer for a short while,** as a new one is made. Too old? Then they wait.
+- **Errors are never kept.** The next one tries again.
+- **A limit on how many it holds.** The one loaded longest ago goes first.
+"""),
+        ("- **`forget` when it changes,**", "- **Throw the answer away when it changes,**"),
+    ],
+    R + "standards.md": [("from the project's README: \"Read", "from the project's front page: \"Read"), ("| The package manager's own check |", "| The audit that comes with the project's tools |")],
+    R + "testing.md": [("following its own README |", "following its own guide |")],
+    R + "tools.md": [("| **Fly.io** |", "| **Fly** |"), ("[Fly.io](https://fly.io)", "Fly")],
+}
+for path, more in list(POLICY.items()) + list(WORDS.items()) + list(ADDRESSES.items()):
     SWAPS.setdefault(path, []).extend(more)
+
+# The same few words on many pages: (what it says, what this version says). A word that isn't covered stops tools/directory.py.
+EVERYWHERE = [
+    (r"what's installed", "what's already there"), (r"(version|library|package) that's (already )?installed", r"\1 the project already has"),
+    (r"at the installed version", "at the version in use"), (r"installed fresh", "set up fresh"), (r"an installed update", "an update people have"),
+    (r"None once it's installed", "None once people have it"), (r"Someone installs, updates or depends on it", "Someone sets it up, updates it or depends on it"),
+    (r"views and installs", "views and new users"), (r"\b([Ff])irst download\b", r"\1irst load"), (r"What is downloaded or loaded", "What is loaded"),
+    (r"but it downloads fast", "but it loads fast"), (r"It downloads slowly", "It loads slowly"), (r"other things download first", "other things load first"),
+    (r"It's downloaded but not shown", "It's loaded but not shown"), (r"already download it", "already use it"), (r"The code people download", "The code people receive"),
+    (r"Add a download button", "Add an export button"), (r"no download button", "no export button"), (r"press Download\b", "press Export"),
+    (r"Download your finished list", "Export your finished list"), (r"Download the list", "Export the list"), (r"Download as \*\*CSV", "Save as **CSV"),
+    (r"so download the last", "so save the last"), (r"the CSV download in", "the CSV file from"), (r"\"Download now\"", "\"Get it now\""),
+]

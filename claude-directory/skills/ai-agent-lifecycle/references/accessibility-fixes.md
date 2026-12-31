@@ -1,4 +1,4 @@
-# Usable by everyone: which part, which keys, which code
+# Usable by everyone: which part, which keys
 
 `references/accessibility.md` says what to check. This says how to build or repair the parts that go wrong most. Take the platform's own first. Draw your own only if it can't do the job, and then do all of the row.
 
@@ -8,102 +8,46 @@
 |---|---|---|
 | Something to press | `<button>`, or `<a href>` if it goes somewhere | Nothing makes a `<div>` worth it |
 | Show and hide a part | `<details>` | A button with `aria-expanded`, and the part right after it |
-| A window on top | `<dialog>` with `showModal()`: `Dialog.tsx` in `references/patterns.md` | Focus goes in, stays in and comes back. Escape closes it. The page behind is `inert` |
+| A window on top | `<dialog>` with `showModal()`: "A window on top" in `references/patterns.md` | Focus goes in, stays in and comes back. Escape closes it. The page behind is `inert` |
 | A small box that opens | The `popover` attribute | Escape closes it, focus comes back, and it opens with a press, never only by pointing |
 | A choice from a list | `<select>` | `listbox`: arrows, Home, End, and typing the first letters |
 | Type to find a choice | `<input list>`, or a tested library | `combobox`: arrows move `aria-activedescendant` while focus stays in the field, Enter takes it, Escape closes. The number of results is announced |
 | A menu of actions | A `popover` with buttons in it | `role="menu"` only for real app menus: arrows move, Tab leaves, Escape goes back. A list of links on a site isn't a `menu` |
-| Tabs | Headings one after another, if there's room | `tabs.ts` below |
+| Tabs | Headings one after another, if there's room | See Tabs below |
 | Tooltip | Put the words on the page | Shows on focus too, stays while the pointer is on it, Escape hides it. Never the only place for something they need |
-| A message that comes up | A line on the page, near what caused it | `announce.ts` below. It doesn't take the focus, and one with a button doesn't leave by itself |
+| A message that comes up | A line on the page, near what caused it | See Messages below. It doesn't take the focus, and one with a button doesn't leave by itself |
 | A table that sorts | `<table>` with `<th scope>`, a button in the heading | `aria-sort` on the sorted column only |
 | Cards that move by dragging | "Move up" and "Move down" buttons as well | The new place is announced: "Milk, 2 of 5" |
 | An endless list | A "Show more" button | Focus goes to the first new one, and people can still reach the footer |
 
 One Tab stop for a whole group, and arrows inside it. Every button in a long toolbar being its own stop wears people out.
 
-## Code
+## The three that are drawn by hand most
 
-`tabs.ts`: the tabs are `<button role="tab" aria-controls="...">` inside `role="tablist"`, and each panel has `role="tabpanel"`, `tabindex="0"` and `aria-labelledby`.
+**Tabs.** Each tab is a real button with the role `tab`, inside a `tablist`, and points to its panel. Each panel has the role `tabpanel`, can take the focus, and is named by its tab.
+- Only the open tab can be reached with the Tab key. The left and right arrows move between tabs and go round at the ends, Home and End jump to the first and last. In a language written from right to left, the arrows swap.
+- Moving to a tab opens it, marks it as selected, and hides the other panels. The page doesn't scroll along.
 
-```ts
-// tabs.ts
-export function tabs(list: HTMLElement): void {
-  const all = [...list.querySelectorAll<HTMLElement>('[role=tab]')];
-  const show = (tab: HTMLElement, focus = true) => {
-    for (const t of all) {
-      const on = t === tab;
-      t.setAttribute('aria-selected', String(on));
-      t.tabIndex = on ? 0 : -1; // Tab reaches only the open one
-      document.getElementById(t.getAttribute('aria-controls')!)!.hidden = !on;
-    }
-    if (focus) tab.focus();
-  };
-  list.addEventListener('click', (e) => {
-    const tab = (e.target as Element).closest<HTMLElement>('[role=tab]');
-    if (tab) show(tab);
-  });
-  list.addEventListener('keydown', (e) => {
-    const at = all.indexOf(document.activeElement as HTMLElement);
-    const next = getComputedStyle(list).direction === 'rtl' ? -1 : 1;
-    const to = { ArrowRight: at + next, ArrowLeft: at - next, Home: 0, End: all.length - 1 }[e.key];
-    if (at < 0 || to === undefined) return;
-    e.preventDefault(); // or the page scrolls
-    show(all.at(to % all.length)!);
-  });
-  show(all.find((t) => t.getAttribute('aria-selected') === 'true') ?? all[0]!, false);
-}
-```
+**Messages.** A screen reader only notices a change inside a region that was there before. A message that arrives together with its region is often never read.
+- Put one empty region with the role `status` on the page when it starts, hidden from sight but not from screen readers.
+- For a message: empty it, wait about 150 milliseconds, then fill it. So the same words twice are read twice, and typing fast gives one message, not ten.
 
-`announce.ts`: a screen reader only notices a change inside a region that was there before. A message that arrives together with its region is often never read.
+**A new page without loading.** In an app that changes pages by itself, a screen reader says nothing and the focus is lost with the old page. After each change, not on the first load: set the page's title, make the main heading focusable from code
+only, and move the focus there.
 
-```ts
-// announce.ts
-let region: HTMLElement | undefined;
-let wait: ReturnType<typeof setTimeout>;
+## Styles every page needs
 
-/** Call it once without words when the page starts. Then: announce('3 results') */
-export function announce(words = ''): void {
-  if (!region?.isConnected) {
-    region = document.createElement('div');
-    region.setAttribute('role', 'status');
-    region.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap';
-    document.body.append(region);
-  }
-  region.textContent = ''; // so the same words twice are read twice
-  clearTimeout(wait);
-  wait = setTimeout(() => { region!.textContent = words; }, 150); // and typing fast gives one message, not ten
-}
-```
-
-`new-page.ts`: in an app that changes pages without loading, a screen reader says nothing and the focus is lost with the old page. Call this after each change, not on the first load.
-
-```ts
-// new-page.ts
-export function arrived(title: string): void {
-  document.title = title;
-  const heading = document.querySelector<HTMLElement>('main h1');
-  if (!heading) return;
-  heading.tabIndex = -1; // can be focused by code, and isn't an extra stop for Tab
-  heading.focus();
-}
-```
-
-And styles that every page needs:
-
-```css
-:focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }  /* outline, not box-shadow: high contrast mode drops shadows */
-html { scroll-padding-block: 5rem; }                                   /* as tall as a bar that stays on top, so it never covers the focus */
-@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
-@media (forced-colors: active) { .icon-only-state { border: 1px solid ButtonText; } }  /* anything shown only by a background colour */
-```
+- **A ring around whatever has the focus,** at least 3 pixels, drawn as an outline and not as a shadow: high contrast mode drops shadows.
+- **Room above when the page scrolls to something,** as tall as a bar that stays on top, so it never covers the focus.
+- **People who asked for less movement** get no animations, no moving scroll and no transitions.
+- **In forced colours,** anything shown only by a background colour gets a border too.
 
 ## Forms
 
 - `autocomplete` on everything about the person: `name`, `email`, `tel`, `street-address`, `one-time-code`, `current-password`, `new-password`. It saves typing for everyone, and it's a rule of its own.
 - Say what's needed before the field, not after the mistake: "Date, such as 24 March". "Required" is a word, not only a star.
 - A group of choices goes in a `<fieldset>` with its question as the `<legend>`. Without it, people hear "Yes" and don't know to what.
-- Many mistakes? A short list on top that links to each field, and the focus goes there. One or two: `SaveForm.tsx` in `references/patterns.md`.
+- Many mistakes? A short list on top that links to each field, and the focus goes there. One or two: "A form that saves" in `references/patterns.md`.
 - A greyed-out Save button gives no reason, and Tab skips it. Leave it on and say what's missing.
 
 ## New in WCAG 2.2, and often missed

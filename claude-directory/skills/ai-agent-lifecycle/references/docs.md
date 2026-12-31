@@ -4,10 +4,10 @@ Write for the person who wasn't here: a new teammate, a user, or the next agent.
 
 | What | When | What's in it |
 |---|---|---|
-| README | Every project | What it is in one paragraph, how to run it from nothing, the commands, where to look next |
+| The project's front page | Every project | What it is in one paragraph, how to run it from nothing, the commands, where to look next |
 | A decision | It was hard to choose, or would be hard to undo | What you had to solve, what you chose, what you turned down and why, what it costs you |
 | How to use it | People have to do something new | The steps, one example you ran, what to do when it fails |
-| A change list | Someone installs, updates or depends on it | What changed for them, newest first. Not a copy of the commits |
+| A change list | Someone sets it up, updates it or depends on it | What changed for them, newest first. Not a copy of the commits |
 | A comment | The code can't say why | The reason, or the trap. Never what the line does |
 | The project's rules | More than one person or session works here | See below |
 

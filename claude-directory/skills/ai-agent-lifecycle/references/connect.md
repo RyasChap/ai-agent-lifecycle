@@ -14,7 +14,7 @@ real. So use what's there, and only for what this step needs. Never add a new on
 | Scope | GitHub, Linear, Jira, Notion | The issue behind the work, and what was already decided |
 | Design | Figma, or a design library they use | Their real screens, colors and parts, and how good products do the same thing |
 | Architect | The database, such as Supabase or Firebase, read only | The real tables, not a guess |
-| Code | A docs server or the web | The docs for the version that's installed |
+| Code | A docs server or the web | The docs for the version the project already has |
 | Inspect | Playwright, Chrome DevTools, GitHub | Trying it in a browser, seeing what happens underneath, reading failed checks |
 | Release | The host, such as Vercel, Netlify or Cloudflare | Previews, build logs, what's live |
 | Monitor | Sentry, GitHub issues, a support inbox, PostHog, Clarity or Google Analytics | What broke, what people said, and what they do |

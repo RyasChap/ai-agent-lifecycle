@@ -13,5 +13,5 @@
 - **Permissions.** Only those it needs. Sandbox and hardened settings are on, and each exception has a reason. *(A02)*
 - **Libraries and updates.** Loaded only from trusted folders. Updates come over HTTPS and are checked for a valid signature. *(A03, A08)*
 - **Embedded web pages.** Outside pages can't reach the app's own functions. *(A05)*
-- **Data someone can edit.** Settings, licences and saved files can be changed by hand. Nothing important trusts them blindly. *(A08)*
+- **Data someone can edit.** Settings, paid keys and saved files can be changed by hand. Nothing important trusts them blindly. *(A08)*
 - **Overwriting.** Saving is all or nothing, and never replaces a file without asking. *(A10)*
