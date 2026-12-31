@@ -1934,6 +1934,10 @@ class Sprints(Hub):
         out = self.pt("sprint", "--start", "--capacity", "5", "--days", "2")
         self.assertIn("The whole plan: 14 points left", out)
         self.assertIn("Roadmap (a guess so far)", out)
+        self.ago(0.2)  # a few hours in, what the sprint holds is still due in it
+        out = self.pt("sprint", "--roadmap")
+        self.assertRegex(out, r"\| 1 \| .* \| 3 \| Search \|")
+        self.assertRegex(out, r"\| 3 \| .* \| 8 \| Move to")
         self.env["GIT_COMMITTER_DATE"] = "%d +0000" % (time.time() - 1.5 * 86400)
         self.merge("Pay once")
         del self.env["GIT_COMMITTER_DATE"]
