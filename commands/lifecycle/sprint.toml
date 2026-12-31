@@ -1,4 +1,4 @@
-description = "Plan a sprint and a roadmap with due dates, or see points done, points left and velocity"
+description = "Plan the time: what fits in a sprint, when everything should be done, and how fast it's going"
 prompt = '''
 Use the ai-agent-lifecycle skill. Load it first if you haven't in this session.
 
