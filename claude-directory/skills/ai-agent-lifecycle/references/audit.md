@@ -37,7 +37,7 @@ Fix only those, and leave the rest on the list. Each one becomes a piece of work
 
 - **You fix them.** Add each to `.ai-agent-lifecycle/plan.md`, worst first: `- [ ] A full disk never damages the file being saved. Done: <the test> fails before and
   passes after [saving]`. Then take them one at a time through the normal steps, or with `references/loop.md` if they ask you to keep going.
-- **Someone else does,** a person or another agent. Write one prompt they can paste, that makes sense without this conversation:
+- **Someone else does,** a person or a session of its own. Write one prompt they can paste, that makes sense without this conversation:
 
   > Fix these bugs, found in <commit> by <running it / reading the code>. For each, first write a test that fails because of it.
   > If you can't make it fail, stop, tell me and skip it.

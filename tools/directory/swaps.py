@@ -581,7 +581,54 @@ only, and move the focus there.
     R + "testing.md": [("following its own README |", "following its own guide |")],
     R + "tools.md": [("| **Fly.io** |", "| **Fly** |"), ("[Fly.io](https://fly.io)", "Fly")],
 }
-for path, more in list(POLICY.items()) + list(WORDS.items()) + list(ADDRESSES.items()):
+# The portal refuses a text change in a live plugin while a guide tells Claude to start another agent. So nothing here does: one session does the
+# work in turns and says so, or the user opens another session. The full plugin still starts them.
+ALONE = {
+    R + "pricing.md": [("so read the linked page before you decide", "so read the company's own page before you decide")],
+    "commands/audit.md": [("or into a prompt for another agent.", "or into a prompt they can take elsewhere.")],
+    R + "audit.md": [("a person or another agent.", "a person or a session of its own.")],
+    "commands/team.md": [
+        ("Several agents build the plan at once, each on its own piece. You merge", "Get several pieces ready to build at once, each in a session you open. You merge"),
+        ("optional: how many builders", "optional: how many pieces at once"),
+        ("and run the team.", "and get the pieces ready."), ("A team already running:", "Already under way:"),
+    ],
+    S + "SKILL.md": [
+        ("or run a team of agents.", "or build several pieces at once."),
+        ("`references/tracking.md` says which, and when one fresh agent can take every\n     seat. When unsure about security, ask one. Give each the text under \"What to give a reviewer\" there, and nothing else. It's a fresh agent that hasn't seen this conversation. Start them\n     together, and don't say what you hope to hear. No agents? Do it yourself and say it wasn't independent.",
+         "`references/tracking.md` says which. When unsure about security, add it. Take\n     each seat yourself, one after the other, reading the change from the start each time, and say in the report that the review wasn't independent. High risk? Suggest that the user opens a new session for it:\n     \"An independent review\" there has the text."),
+        ("Only the reviewer\n     who sent it back looks again, unless the fix touches what another one cares about.", "Only the seat\n     that sent it back looks again, unless the fix touches what another one cares about."),
+        ("Asked for several agents at once, or a team? `references/team.md`.", "Asked to build several pieces at once? `references/team.md`."),
+    ],
+    R + "committee.md": [
+        ("Give the same page to four fresh agents, at the same time, each\n   with one seat. Don't say what you prefer. No agents? Take the seats in turn, and say it wasn't independent.",
+         "Then take the four seats in turn, from that same page.\n   Finish one and write its answer down before you start the next, and don't change it afterwards. Say in the write-up that one session took all four."),
+        ("\"Deciding without stopping\" in `SKILL.md`, and four agreeing agents don't change that.", "\"Deciding without stopping\" in the main guide, and four seats that agree don't change that."),
+    ],
+    R + "hard-bugs.md": [("let a script or a separate agent pull out", "let a script pull out")],
+    R + "context.md": [("Give a separate\njob to a fresh agent and keep only its answer. ", "")],
+    R + "code.md": [("Give that to a fresh agent and\nask it to break it. Check what it finds against the code,", "Then come back to it\nas someone who wants to break it. Check what you find against the code,")],
+    R + "git.md": [("**Two agents at once?** One folder each, with a git worktree and its own branch. How a team does it:", "**Two pieces at once?** One folder each, with a git worktree and its own branch. How:")],
+    R + "impact.md": [("For something big, give a fresh agent the change and what it's meant to do, and ask it to break it. It may only report what it made happen, with the\n   command and the output. Run that command yourself before you believe it.",
+                       "For something big, start from what it's meant to do and try to make it fail. Only count what you made happen, with the\n   command and the output.")],
+    R + "map.md": [("each by its own agent in its own folder:", "each in its own folder:")],
+    R + "review.md": [
+        ("starting fresh each time, or use separate agents if they agree to the extra cost. Then", "starting fresh each time. Then"),
+        ("Give it to a fresh agent that hasn't seen this conversation.", "Suggest that the user opens a new session for it, one that hasn't seen this conversation: \"An independent review\" in `references/tracking.md`."),
+    ],
+    R + "reviewer.md": [(": don't start other agents or another review command", "")],
+    R + "scope.md": [("small enough for one agent each", "small enough for one session each")],
+    R + "stories.md": [
+        ("Whoever builds a piece may be a fresh agent that never saw", "Whoever builds a piece may be a new session that never saw"),
+        ("It always gets separate reviewers.", "It always gets a look for each seat, and an independent review."),
+        ("That takes no extra agents.", "One session does that."),
+        ("Every fresh agent reads the project again, and that's what uses up a plan. So spend them where they find something:\n- One builder for each piece. Planning, stories and points take none.\n- One reviewer who takes every seat for a small change. Risky work, and 5 points, get one for each seat: `references/tracking.md`. The owner can\n  ask for one each every time.",
+         "Every new session reads the project again, and that's what uses up a plan. So suggest one only where it finds something:\n- For a small change, one look that takes every seat is enough. Risky work, and 5 points, get a look for each seat, and are worth an independent review: `references/tracking.md`."),
+        ("The team finishes sooner, but it doesn't use less.", "Several pieces at once finish sooner, but don't use less."),
+    ],
+    R + "security-project.md": [("by a fresh agent that tries to prove each one wrong. Drop what it can.", "once more: try to prove each one wrong. Drop what you can.")],
+    R + "shaping.md": [("With agents to spare, let two fresh ones sketch without seeing each other. If both come\nback with the same shape, that's a good sign. If they have nothing in common, the question was unclear.", "If the two\nhave nothing in common, the question was unclear.")],
+}
+for path, more in list(POLICY.items()) + list(WORDS.items()) + list(ADDRESSES.items()) + list(ALONE.items()):
     SWAPS.setdefault(path, []).extend(more)
 
 # The same few words on many pages: (what it says, what this version says). A word that isn't covered stops tools/directory.py.

@@ -25,8 +25,8 @@ the break that a search doesn't show.
    - order and timing: start-up, shutdown, two at once, a retry
    - switches that are off here and on for somebody
    - whoever uses your output without telling you: a report, a script, a webhook
-5. **Try to break it once more.** For something big, give a fresh agent the change and what it's meant to do, and ask it to break it. It may only report what it made happen, with the
-   command and the output. Run that command yourself before you believe it.
+5. **Try to break it once more.** For something big, start from what it's meant to do and try to make it fail. Only count what you made happen, with the
+   command and the output.
 
 **Answer with:** what it does, the fact it rests on and how sure (1 to 5), the real risks with `file:line` and how likely, what you checked and cleared, and the cheapest test that would catch
 the worst one. Couldn't prove it? Write "not proven" in the first line.

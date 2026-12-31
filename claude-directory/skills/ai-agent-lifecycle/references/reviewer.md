@@ -1,4 +1,4 @@
-Review this as a senior developer who will have to live with it. Do it yourself: don't start other agents or another review command.
+Review this as a senior developer who will have to live with it. Do it yourself.
 
 Read the goal and what "done" means, then the diff, then the code around it: every caller of what changed, what was removed, and the
 tests. A change can break a file it never touched. Use it where you can. Tests that already passed on this version don't need you to run them again.

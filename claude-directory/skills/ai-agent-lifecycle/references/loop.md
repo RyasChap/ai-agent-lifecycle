@@ -10,7 +10,7 @@ merges, releases, spends money, deletes people's data or approves a high-risk pl
 Nothing outside you counts the rounds or stops you in this version, so keep the count where the user can see it, in `.ai-agent-lifecycle/task.md`: `Round 4 of 20: added the message, check passed`.
 
 **Each round**
-1. Do one thing: write the piece, run the check, fix what failed, or get a review from a fresh agent.
+1. Do one thing: write the piece, run the check, fix what failed, or review it: "Who looks at it" in `references/tracking.md`.
 2. Write down anything the next round needs. Choices go in `decisions.md`, progress in the plan and the task. You may be a new session by then.
 3. Add the round's line, then decide:
    - **Go on** if there's a next step that doesn't need the user. Don't stop to report. If they asked for updates: `references/board.md`.
@@ -21,7 +21,7 @@ Never raise the number of rounds yourself, and don't change a check, a test or t
 
 **One piece needs the user, others don't?** Commit it, keep its branch, write `(waiting: <why>)` in its line in the plan, before the feature names, and carry on. Ask about all of them together at the end.
 
-**A branch for each piece.** Start from the main branch if the pieces don't touch each other. Otherwise start from the piece before, and say so in the pull request. Several agents at once: `references/team.md`.
+**A branch for each piece.** Start from the main branch if the pieces don't touch each other. Otherwise start from the piece before, and say so in the pull request. Several pieces at once: `references/team.md`.
 
 **Something keeps going wrong in the same way?** Fix the cause, not just this case: a missing test, a rule on the feature map, or a line
 in the project's own instructions. Then the next round can't repeat it.

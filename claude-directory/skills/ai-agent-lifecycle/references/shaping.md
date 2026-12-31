@@ -54,8 +54,8 @@ look at them. Then ask of each:
 - What breaks at ten times the data?
 - How do you get out of it?
 
-Pick one, take the best part of the other if it still fits, and log it in `decisions.md`. With agents to spare, let two fresh ones sketch without seeing each other. If both come
-back with the same shape, that's a good sign. If they have nothing in common, the question was unclear.
+Pick one, take the best part of the other if it still fits, and log it in `decisions.md`. If the two
+have nothing in common, the question was unclear.
 
 ## Is it good?
 

@@ -1,13 +1,13 @@
 # Several people on one project
 
-Each person has their own copy, their own branch and their own agent, which can be a different one. Everything they have to agree on is in git, so nobody needs a server or an account.
-For several agents working for one person, read `references/team.md` instead. Both together is fine.
+Each person has their own copy, their own branch and their own coding agent, which can be a different one. Everything they have to agree on is in git, so nobody needs a server or an account.
+For one person with several sessions open, read `references/team.md` instead. Both together is fine.
 
 **Only want a command or two?** Then skip this page. Nothing here is needed for a review or any other job on its own.
 
 ## Agree on it once
 
-Write a short "How we work" at the top of `.ai-agent-lifecycle/decisions.md`: who builds here, and who can say yes to risky plans and releases. Everyone adds the plugin to their own agent.
+Write a short "How we work" at the top of `.ai-agent-lifecycle/decisions.md`: who builds here, and who can say yes to risky plans and releases. Everyone adds the plugin to their own coding agent.
 
 ## What's shared, and what isn't
 

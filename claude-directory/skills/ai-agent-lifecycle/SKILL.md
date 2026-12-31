@@ -4,7 +4,7 @@ description: >
   The whole software development lifecycle (SDLC) for coding agents, from first idea to after launch: validate an
   idea against rivals and their bad reviews, scope, design (mockups, diagrams), architect, code, inspect, release (CI/CD, deployment) and monitor, plus a
   committee for hard choices and a map of the features. Use to build something end to end, take it to production, learn from a launch, find bugs,
-  to track the work on a sprint board, or run a team of agents. Also for one job on its own: interview; reverse engineer a product; get app reviews out of a store; choose a host or database; plan; test;
+  to track the work on a sprint board, or build several pieces at once. Also for one job on its own: interview; reverse engineer a product; get app reviews out of a store; choose a host or database; plan; test;
   review a pull request; debug; simplify; speed, or whether a benchmark is right; security, or whether a package is safe; accessibility; what a page requests; how code works, or why something was decided;
   a page that looks AI-made; Apple's and Google's app rules; Salesforce or Shopify work; docs; standards; SEO; pricing and payments; evals for AI features. Not for quick questions, or small edits.
 ---
@@ -50,11 +50,11 @@ they say what else could break. No map yet? Write the file for the feature you'r
    - Read your own change for tests or checks you made weaker. Undo each, or give a reason the user will see.
    - Run your new tests on the old code. If they pass there too, they prove nothing: fix them. How to do this and the line above: "The four proofs" in `references/tracking.md`.
    - It touches sign-in, permissions, money, files, personal data or an AI model that can act? Attack a copy of it on this machine, the way someone breaking in would: `references/attack.md`.
-   - Who reviews it depends on the change: developer, security, ux, operations, support. `references/tracking.md` says which, and when one fresh agent can take every
-     seat. When unsure about security, ask one. Give each the text under "What to give a reviewer" there, and nothing else. It's a fresh agent that hasn't seen this conversation. Start them
-     together, and don't say what you hope to hear. No agents? Do it yourself and say it wasn't independent.
-   - Check each finding against the code before you act on it. Fix what was rejected in one pass, the smallest way that works, then start Inspect again. Only the reviewer
-     who sent it back looks again, unless the fix touches what another one cares about. Before an extra test or another round, name the everyday problem it prevents. Can't? One line in
+   - Who reviews it depends on the change: developer, security, ux, operations, support. `references/tracking.md` says which. When unsure about security, add it. Take
+     each seat yourself, one after the other, reading the change from the start each time, and say in the report that the review wasn't independent. High risk? Suggest that the user opens a new session for it:
+     "An independent review" there has the text.
+   - Check each finding against the code before you act on it. Fix what was rejected in one pass, the smallest way that works, then start Inspect again. Only the seat
+     that sent it back looks again, unless the fix touches what another one cares about. Before an extra test or another round, name the everyday problem it prevents. Can't? One line in
      `.ai-agent-lifecycle/later.md`, and move on. Damaged data and private information getting out always count. Don't add
      a feature to answer a note: new code brings new bugs. Put it in the plan. If a finding is wrong, show the next reviewer the case that proves it.
    - Write the report: what's proven, and what nobody checked. Something missing? Do that first. Ask, then open the pull request with it. The user merges.
@@ -107,7 +107,7 @@ want to be kept up to date, or ask what's missing? The same guide.
 ## Running by itself
 
 Asked to keep going, or to build the whole plan? Read `references/loop.md`. It says when to go on, stop for the user, or
-finish. Asked for several agents at once, or a team? `references/team.md`. Without that ask, do one step and say what's next.
+finish. Asked to build several pieces at once? `references/team.md`. Without that ask, do one step and say what's next.
 
 ## Several people
 
