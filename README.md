@@ -20,7 +20,7 @@
 
 <img src="docs/images/one.png" alt="One plugin for the entire job. Before you build: rival research, what reviews say, mockups, architecture plan. While it builds: code, tests, bug checks, security. Launch and after: deployments, user feedback, alerts, what's next." width="100%">
 
-Left alone, an agent tends to start writing code straight away. For something new, this has it ask first: who is it for, does it already exist, what could go wrong, and how will we know it works? Your agent is told to get your yes before anything is merged or goes live.
+Left alone, an agent tends to start writing code straight away. This plugin slows it down, whether you're starting something new or working on an app you already have. For a new idea, your agent asks who it's for, whether it already exists, what could go wrong and how you'll know it works. For an existing app, it reads the code you have before changing anything. Your agent is told to get your yes before anything is merged or goes live.
 
 **Use all of it, or only the commands you need, alone or with a team.** Already building something, such as an app inside Salesforce or Power Platform? One command works in the project you have, with nothing to set up.
 

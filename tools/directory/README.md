@@ -2,7 +2,7 @@
 
 *Take your idea to launch, one step at a time.*
 
-Left alone, an AI agent tends to start writing code straight away. For something new, this plugin has it ask first: who is it for, does it already exist, what could go wrong, and how will we know it works? Then it helps with the plan, the mockups, the code, the tests, the reviews, the launch and what happens after. Your agent is told to get your yes before anything is merged or goes live.
+Left alone, an AI agent tends to start writing code straight away. This plugin slows it down, whether you're starting something new or working on an app you already have. For a new idea, your agent asks who it's for, whether it already exists, what could go wrong and how you'll know it works. For an existing app, it reads the code you have before changing anything. Then the plugin helps with the plan, the mockups, the code, the tests, the reviews, the launch and what happens after. Your agent is told to get your yes before anything is merged or goes live.
 
 Use all of it, or only the commands you need, alone or with a team. Already building something, such as an app inside Salesforce or Power Platform? One command, such as `/lifecycle:review`, works in the project you have, with nothing to set up.
 
