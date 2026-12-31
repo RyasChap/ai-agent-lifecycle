@@ -1962,7 +1962,7 @@ def forecast(days=None, capacity=None):
     for c in sorted((c for c in todo if c["points"]), key=lambda c: (not begun(c), not c["sprint"])):  # in the order a sprint takes them
         start, spent = now + spent / pace * 86400, spent + c["points"]
         due = now + spent / pace * 86400
-        out.append({**c, "begun": begun(c), "start": start, "due": due, "in": first + max(0, -(-int((due - since) / 86400 + 1e-6) // length) - 1)})  # hours late is still that sprint
+        out.append({**c, "begun": begun(c), "start": now if begun(c) else start, "due": due, "in": first + max(0, -(-int((due - since) / 86400 + 1e-6) // length) - 1)})  # hours late is still that sprint
     return {"pieces": out, "merged": [{**c, "due": when[c["title"]]} for c in pieces if c["title"] in when], "unsized": [c for c in todo if not c["points"]],
             "points": spent, "finish": now + spent / pace * 86400, "late": now + spent / (slowest or pace / 2) * 86400, "slow": "At the pace of the slowest" if slowest else "At half that pace",
             "why": why, "rough": rough, "room": room, "whatif": bool(capacity and known and velocity(rows)[0]), "now": now}

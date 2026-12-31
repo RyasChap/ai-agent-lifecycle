@@ -1918,9 +1918,11 @@ class Sprints(Hub):
             b["cards"][n]["start"] = self.on(-3)
         with open(path, "w") as f:
             json.dump(b, f)
+        self.write(self.PLAN, self.plan().replace("Tidy up (chore)", "Tidy up (taken by Ana) (chore)"))
         self.pt("sprint", "--roadmap")
         i = self.github()["issues"]
-        self.assertEqual([self.on(-3), self.on(3)], [i[n]["start date"] for n in "21"])  # Search is being built, so it goes first
+        self.assertEqual(self.on(0), i["4"]["start date"])  # two at once, so both have begun
+        self.assertEqual([self.on(-3), self.on(4)], [i[n]["start date"] for n in "21"])  # Search is being built, so it goes first
 
     def test_the_dates_survive_a_github_without_views(self):
         self.pt("board", "--start", "--go", "yes")
