@@ -9,6 +9,7 @@ import sys
 import tempfile
 import time
 import unittest
+import uuid
 
 SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "skills", "ai-agent-lifecycle", "scripts", "lifecycle.py")
 REVIEWS = os.path.join(os.path.dirname(SCRIPT), "reviews.py")
@@ -2165,6 +2166,105 @@ class Elsewhere(Repo):
         self.settle()
         self.assertIn("not with Jira", self.pt("update"))
         self.assertIn("only be posted on a GitHub board", self.pt("update", "--post", "--go", "yes", code=2))
+
+
+class InLinear(Repo):
+    """A board in Linear. This stands in for its own tools, and answers the way they did on a real team."""
+    PLAN = Hub.PLAN
+    plan = Hub.plan
+    WHERE = ("--on", "linear", "--site", "https://linear.app/Acme/team/PAY/all", "--project", "PAY", "--statuses", "Backlog, Todo, In Progress, Done, Canceled, Duplicate")
+    make, settle = Elsewhere.make, Elsewhere.settle
+
+    def setUp(self):
+        super().setUp()
+        self.issues, self.comments = {}, {}
+        self.write(self.PLAN, "# Plan\n\n- [ ] Add discounts Done: 10% off 200 is 180 (3 points) [cart]\n- [ ] Search (bug) (2 points)\n")
+        self.commit("plan")
+        self.pt("board", "--start", *self.WHERE, "--fields", "points=estimate", "--go", "yes")
+
+    def do(self, tool, x):
+        if tool in ("PostComment", "EditComment"):
+            number = x["comment"]["id"] if tool == "EditComment" else str(uuid.uuid4())
+            self.assertIn(number if tool == "EditComment" else x["target"]["id"], self.comments if tool == "EditComment" else self.issues)
+            self.comments[number] = x["body"]
+            return number
+        if tool == "CreateIssue":
+            self.assertEqual({"key": "PAY"}, x["team"])
+            i = {"id": str(uuid.uuid4()), "identifier": "PAY-%d" % (len(self.issues) + 1), "labels": [y["name"] for y in x["labels"]]}
+            self.issues[i["id"]] = i
+        else:
+            self.assertEqual("UpdateIssue", tool)
+            i = self.issues[x["issue"]["id"]]
+            for change in x.get("labels", []):
+                names = [y["name"] for y in change["labels"]]
+                i["labels"] = [y for y in i["labels"] if y not in names] + (names if change["type"] == "add" else [])
+        for name, inside in (("title", None), ("description", None), ("state", "name"), ("estimate", "points"), ("dueDate", "date")):
+            if name in x:
+                i[name] = x[name][inside] if inside else x[name]
+        return "%s/%s" % (i["identifier"], i["id"]) if tool == "CreateIssue" else None
+
+    def look(self, code=0, more=False):
+        found = [{"id": i["id"], "identifier": i["identifier"], "title": i["title"], "status": i["state"], "dueDate": i.get("dueDate"), "labels": [{"id": "x", "name": n} for n in i["labels"]],
+                  "estimate": "%d Points" % i["estimate"] if i.get("estimate") else None} for i in self.issues.values()]
+        return self.pt("board", "--seen", "-", stdin=json.dumps({"generatedFilter": "x", "page": {"offset": 0, "count": len(found), "hasMore": more}, "issues": found}), code=code)
+
+    def issue(self, key):
+        return next(i for i in self.issues.values() if i["identifier"] == key)
+
+    def test_the_plan_becomes_issues_once(self):
+        self.assertIn("more pages", self.look(more=True, code=2))
+        out = self.look()
+        self.assertIn("say which issue it became", self.pt("board", "--did", "1=PAY-1", code=2))  # its id is needed to change it later
+        for n, tool, given in re.findall(r"^(\d+)\. (\w+) (\{.*\})$", out, re.M):
+            self.do(tool, json.loads(given))  # and then nobody said so
+        self.settle()
+        self.assertEqual(2, len(self.issues))
+        self.assertIn("(3 points) (PAY-1) [cart]\n- [ ] Search (bug) (2 points) (PAY-2)", self.plan())
+        self.assertEqual(["ai-agent-lifecycle", "Bug"], self.issue("PAY-2")["labels"])
+        self.assertEqual(["Todo", 3], [self.issue("PAY-1")[x] for x in ("state", "estimate")])  # not the backlog, where Linear would put it
+        self.assertIn("Nothing to change", self.look())
+
+    def test_an_issue_follows_the_work(self):
+        self.settle()
+        self.pt("start", "PAY-1", "--done", "10% off 200 is 180")
+        self.make(self.pt("board"))
+        self.assertEqual("In Progress", self.issue("PAY-1")["state"])
+        self.pt("finish", "--drop")
+        self.make(self.pt("board"))
+        self.assertEqual("Todo", self.issue("PAY-1")["state"])
+
+    def test_what_people_change_there_and_a_new_type(self):
+        self.settle()
+        self.issue("PAY-1")["estimate"] = 5
+        self.issue("PAY-2")["labels"].append("Feature")
+        out = self.look()
+        self.assertIn("the points changed there, so the plan now says 5", out)
+        self.assertIn('the type "Feature and Bug" there, which the plan has no word for', out)
+        self.issue("PAY-2")["labels"].remove("Feature")
+        self.make(self.pt("board", "--change", "PAY-2", "chore", "--why", "Nobody sees it."))
+        self.assertEqual(["Changed from bug to chore. Nobody sees it."], list(self.comments.values()))
+        self.settle()
+        self.assertEqual(["ai-agent-lifecycle", "Chore"], self.issue("PAY-2")["labels"])
+
+    def test_due_dates(self):
+        self.pt("sprint", "--roadmap", "--days", "7", "--capacity", "7")
+        self.settle()
+        self.assertEqual(time.strftime("%Y-%m-%d", time.localtime(time.time() + 3 * 86400)), self.issue("PAY-1")["dueDate"])
+
+    def test_an_issue_nobody_read_yet_is_not_changed(self):
+        self.write(self.PLAN, self.plan().replace("(3 points)", "(3 points) (PAY-7)"))
+        self.pt("start", "PAY-7", "--done", "it works")
+        out = self.pt("board")
+        self.assertIn("PAY-7 has a change waiting, but its id isn't known yet", out)
+        self.assertNotIn("UpdateIssue", out)
+
+    def test_only_linears_own_words(self):
+        os.remove(os.path.join(self.dir, ".ai-agent-lifecycle/board.json"))
+        out = self.pt("board", "--start", *self.WHERE, code=2)
+        self.assertIn("2 issues in the Linear team PAY on linear.app/acme, for anyone who can see that team", out)
+        self.assertIn("Labels it doesn't have yet are made there first", out)
+        self.assertIn("--fields looks like: points=estimate", self.pt("board", "--start", *self.WHERE, "--fields", "points=customfield_1", "--go", "yes", code=2))
+        self.assertIn("--site linear.app/acme", self.pt("board", "--start", *self.WHERE, "--site", "evil.example/linear.app/acme", "--go", "yes", code=2))
 
 
 class Standards(Repo):

@@ -248,6 +248,8 @@ It asks before it makes anything, because each card is a GitHub issue, and in a 
 
 **Plan in Jira instead?** Say so. Your agent turns the plan into Jira issues with story points and due dates, then moves them as the work moves. It goes through [Atlassian's own connection](https://github.com/atlassian/atlassian-mcp-server), so you sign in with Atlassian and this plugin never sees your login. Points need estimates turned on in your Jira project's settings. It's new, and has been tried on one real Jira project so far.
 
+**Or in Linear?** The same, through [Linear's own connection](https://linear.app/docs/mcp). A label says whether an issue is a feature, a bug or a chore, because Linear has no types. Points need estimates turned on in your team's settings. It has been tried on one real Linear team so far.
+
 **Every card has what a builder needs:**
 
 | | What's on it |

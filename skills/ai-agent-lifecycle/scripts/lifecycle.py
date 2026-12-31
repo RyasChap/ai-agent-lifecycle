@@ -1889,7 +1889,7 @@ def cmd_board(a):
             raise Problem("--statuses and --types only go with --start. To change one later, ask the user and edit %s" % BOARD, USAGE)
         if a.fields:  # points or dates that were turned on there after the board was started
             b = load(BOARD, {})
-            b["fields"].update(own_fields(a.fields))
+            b["fields"].update(own_fields(a.fields, service()))
             save(BOARD, b)
         if why:
             keep_note(c["number"], "change %d" % time.time(), public("Changed from %s to %s. %s" % (old, a.change[1], why)), True) if c["number"] else None
@@ -1931,6 +1931,10 @@ def cmd_board(a):
 # ---------- a board this script can't reach: it says what to change, and the agent does that with the user's connected tool ----------
 
 MARK = "ai-agent-lifecycle"  # the label on every issue made from the plan, so the rest of a company's project stays out of it
+
+
+def jira_key(x):
+    return x.get("key") if "fields" in x or "summary" in x else None
 
 
 def jira_read(issue, b):
@@ -1983,9 +1987,56 @@ def jira_look(b):
                                         "fields": ["summary", "status", "issuetype", "duedate"] + [x[0] for x in b["fields"].values()]}
 
 
-# Another service needs one more line here, with its own four functions and a guide. Nothing below knows about Jira.
-SERVICES = {"jira": {"name": "Jira", "types": {"feature": "Story", "bug": "Bug", "chore": "Task"}, "read": jira_read, "call": jira_call, "look": jira_look,
-                     "site": r"[a-z0-9-]+\.atlassian\.net", "project": r"[A-Z][A-Z0-9_]+", "url": "https://%s/browse/%s", "guide": "references/jira.md"}}
+def linear_key(x):
+    return x.get("identifier") if "title" in x else None
+
+
+def linear_read(issue, b):
+    """The same for Linear. It leaves out a field that's empty, and a label says what type a piece is, because Linear has no types."""
+    out = {"id": issue.get("id"), "title": issue.get("title"), "due": issue.get("dueDate")}
+    if "status" in issue:
+        out["status"] = issue["status"]
+    if "points" in b["fields"]:
+        size = re.match(r"\d+", str(issue.get("estimate") or ""))
+        out["points"] = int(size.group()) if size else issue.get("estimate")
+    labels = [str(x.get("name")).split(" \u203a ")[-1] for x in issue.get("labels") or [] if isinstance(x, dict)]  # one in a group is "Type \u203a Bug"
+    out["type"] = " and ".join(x for x in b["types"].values() if x in labels) or None
+    return out
+
+
+def linear_call(do, b, key=None, values=None, comment=None):
+    issue = b.get("ids", {}).get(key)
+    if do == "comment":
+        return ("EditComment", {"comment": {"id": comment}, "body": values["text"]}) if comment else ("PostComment", {"target": {"type": "Issue", "id": issue}, "body": values["text"]})
+    given = {} if do == "create" else {"issue": {"id": issue}}
+    for k, v in values.items():
+        if k in ("title", "text"):
+            given["title" if k == "title" else "description"] = v
+        elif k in ("due", "points"):
+            given["dueDate" if k == "due" else "estimate"] = {"date" if k == "due" else "points": v}
+        elif k == "status":
+            given["state"] = {"name": v}
+        elif k == "type" and do == "edit":
+            given["labels"] = [{"type": "remove", "labels": [{"name": x} for x in b["types"].values() if x != v]}, {"type": "add", "labels": [{"name": v}]}]
+    if do == "create":  # without a state it lands in the team's own first one, which may be the backlog
+        given.update(team={"key": b["project"]}, labels=[{"name": MARK}, {"name": values["type"]}], state={"name": b["columns"][TODO]})
+    return "CreateIssue" if do == "create" else "UpdateIssue", given
+
+
+def linear_look(b):
+    """Every team's issues with our label, since a team is asked for by an id nobody knows by heart. Only this team's are used."""
+    return "ListIssues", {"view": {"type": "All"}, "filter": {"labels": {"$any": [MARK]}}, "archiveMode": "all", "orderBy": "createdAt", "limit": 50, "skip": 0,
+                          "select": {x: True for x in ("identifier", "title", "status", "estimate", "dueDate", "labels")}}
+
+
+# Another service needs one more entry here, with its own functions and a guide. Nothing below knows about Jira or Linear.
+SERVICES = {
+    "jira": {"name": "Jira", "place": "project", "types": {"feature": "Story", "bug": "Bug", "chore": "Task"}, "key": jira_key, "read": jira_read, "call": jira_call, "look": jira_look,
+             "site": r"[a-z0-9-]+\.atlassian\.net", "project": r"[A-Z][A-Z0-9_]+", "url": "https://%s/browse/%s", "guide": "references/jira.md", "where": "--site acme.atlassian.net --project PAY",
+             "fields": {"points": r"customfield_\d+", "start": r"customfield_\d+"}, "ids": "points=customfield_10016 Story point estimate,start=customfield_10015 Start date"},
+    "linear": {"name": "Linear", "place": "team", "types": {"feature": "Feature", "bug": "Bug", "chore": "Chore"}, "key": linear_key, "read": linear_read, "call": linear_call, "look": linear_look,
+               "site": r"linear\.app/[a-z0-9-]+", "project": r"[A-Z][A-Z0-9]*", "url": "https://%s/team/%s/all", "guide": "references/linear.md", "where": "--site linear.app/acme --project PAY",
+               "fields": {"points": "estimate"}, "ids": "points=estimate", "uuid": True}}  # it changes an issue by a long id, not by its key
 
 
 def service():
@@ -2024,13 +2075,13 @@ def pairs(text, what):
     return out
 
 
-def own_fields(text):
+def own_fields(text, s):
     """{"points": [its id, its name]} from --fields"""
     fields = {}
     for key, value in pairs(text, "--fields").items():
         number, _, label = value.partition(" ")
-        if key not in ("points", "start") or not re.fullmatch(r"customfield_\d+", number):
-            raise Problem("--fields looks like: points=customfield_10016 Story point estimate,start=customfield_10015 Start date", USAGE)
+        if key not in s["fields"] or not re.fullmatch(s["fields"][key], number):
+            raise Problem("--fields looks like: %s" % s["ids"], USAGE)
         fields[key] = [number, label.strip() or number]
     return fields
 
@@ -2044,9 +2095,10 @@ def start_elsewhere(a):
         raise Problem("--use is for a GitHub board. Here it's --project", USAGE)
     if not plan_pieces():
         raise Problem("there's nothing to put on a board. Write the pieces in %s first" % PLAN, USAGE)
-    site = re.sub(r"^https?://|/.*$", "", (a.site or "").strip().lower())
-    if not re.fullmatch(s["site"], site) or not re.fullmatch(s["project"], a.project or ""):
-        raise Problem("--on %s needs --site and --project, such as: --site acme.atlassian.net --project PAY" % a.on, USAGE)
+    site = re.fullmatch(r"(?:https?://)?(%s)(?:/.*)?" % s["site"], (a.site or "").strip().lower())
+    if not site or not re.fullmatch(s["project"], a.project or ""):
+        raise Problem("--on %s needs --site and --project, such as: %s" % (a.on, s["where"]), USAGE)
+    site = site.group(1)
     names = [x.strip() for x in (a.statuses or "").split(",") if x.strip()]
     said = pairs(",".join(x for x in names if "=" in x), "--statuses")
     plain_names = {x.lower(): x for x in names if "=" not in x}
@@ -2055,16 +2107,17 @@ def start_elsewhere(a):
     column = {c[0]: said.get(c[0]) or next((plain_names[n.lower()] for n in c if n.lower() in plain_names), None) for c in COLUMNS}
     lacks = [n for n in (TODO, BUILDING, DONE) if not column[n]]
     if lacks:
-        raise Problem("read the statuses of that project with the connected tool, and give them all with --statuses. Which one means %s? Ask the user if it isn't clear, then: --statuses \"%s=<its name>\"" % (
-            " and which ".join(lacks), lacks[0]), USAGE)
+        raise Problem("read the statuses of that %s with the connected tool, and give them all with --statuses. Which one means %s? Ask the user if it isn't clear, then: --statuses \"%s=<its name>\"" % (
+            s["place"], " and which ".join(lacks), lacks[0]), USAGE)
     types = {**s["types"], **pairs(a.types, "--types")}
     if set(types) != set(KINDS):
         raise Problem("--types can name: %s" % ", ".join(KINDS), USAGE)
-    fields = own_fields(a.fields)
+    fields = own_fields(a.fields, s)
     if not (a.go or "").strip():
-        raise Problem('ask the user first. This makes %d issues in the %s project %s on %s, for anyone who can see that project. You make and move them with the user\'s connected tool, under their name. '
-                      'They get %sdue dates once there\'s a pace, and notes on how testing went. Then add --go "<their words>"' % (
-                          len(plan_pieces()), s["name"], a.project, site, "points, " if "points" in fields else "no points, because --fields doesn't say where they go, "), USAGE)
+        raise Problem('ask the user first. This makes %d issues in the %s %s %s on %s, for anyone who can see that %s. You make and move them with the user\'s connected tool, under their name. '
+                      'They get %sdue dates once there\'s a pace, and notes on how testing went.%s Then add --go "<their words>"' % (
+                          len(plan_pieces()), s["name"], s["place"], a.project, site, s["place"], "points, " if "points" in fields else "no points, because --fields doesn't say where they go, ",
+                          " Labels it doesn't have yet are made there first." if s.get("uuid") else ""), USAGE)
     save(BOARD, {"service": a.on, "site": site, "project": a.project, "url": s["url"] % (site, a.project), "columns": column, "types": types, "fields": fields,
                  "agreed": " ".join(a.go.split()), "notes": a.notes != "no", "roadmap": {}})
     show_carry(config(), a)
@@ -2079,14 +2132,15 @@ def read_seen(paths, b):
             for y in x:
                 walk(y)
         elif isinstance(x, dict):
-            if isinstance(x.get("key"), str) and ("fields" in x or "summary" in x):
-                if re.fullmatch(key_pattern(), x["key"]):
-                    found[x["key"]] = service()["read"](x, b)
+            key = service()["key"](x)
+            if isinstance(key, str):
+                if re.fullmatch(key_pattern(), key):
+                    found[key] = service()["read"](x, b)
                 return  # an issue also holds its parent and its links, and those aren't ours
             if "isLast" in x:
                 ends.append(x["isLast"])
-            elif isinstance(x.get("hasNextPage"), bool):
-                ends.append(not x["hasNextPage"])
+            elif isinstance(x.get("hasNextPage", x.get("hasMore")), bool):
+                ends.append(not x.get("hasNextPage", x.get("hasMore")))
             elif x.get("nextPageToken"):
                 ends.append(False)
             for y in x.values():
@@ -2109,7 +2163,7 @@ def read_seen(paths, b):
     if not found and None not in ends:
         raise Problem("there's no list of issues in that. Save what the tool gave back as it is, also when it found none", USAGE)
     if False in ends and True not in ends:
-        raise Problem("there are more pages. Read them all, each with the token the last one ended on, and give every file to --seen, or an issue could be made twice", USAGE)
+        raise Problem("there are more pages. Read them all, each from where the last one ended, and give every file to --seen, or an issue could be made twice", USAGE)
     return found
 
 
@@ -2124,7 +2178,13 @@ def carry(cfg, seen=None, why=""):
     used, last_of = {c["number"] for c in pieces if c["number"]}, b.setdefault("cards", {})
     builder = team_here()
 
+    for k, x in (seen or {}).items():
+        if x.get("id"):
+            b.setdefault("ids", {})[k] = x["id"]
+
     def step(do, about, key=None, values=None, comment=None, **more):
+        if key and s.get("uuid") and key not in b.get("ids", {}):
+            return said.append("  %s has a change waiting, but its id isn't known yet. Read them first: %s" % (key, about))
         steps.append({"do": do, "about": about, "key": key, "values": values, "call": s["call"](do, b, key, values, comment), **more})
 
     f = forecast() if seen is not None and "roadmap" not in habits()["no"] else None
@@ -2254,13 +2314,16 @@ def note_done(numbers):
         key, values = one["key"], one["values"]
         if one["do"] == "create":
             pieces = plan_cards()
-            if not re.fullmatch(key_pattern(), given):
-                raise Problem("say which issue it became, such as: --did %s=%s-12" % (number, b["project"]), USAGE)
+            given, _, long = given.partition("/")
+            if not re.fullmatch(key_pattern(), given) or service().get("uuid") and not re.fullmatch(r"[0-9a-f-]{36}", long):
+                raise Problem("say which issue it became, such as: --did %s=%s-12%s" % (number, b["project"], "/<its id>" if service().get("uuid") else ""), USAGE)
             c = next((c for c in pieces if c["title"] == one["about"] and not c["number"]), None)
             if not c or given in {c["number"] for c in pieces}:
                 raise Problem("%s can't be the issue for \"%s\". Read them again: lifecycle board" % (given, one["about"]), USAGE)
             write_key(c, given)
             key = given
+            if long:
+                b.setdefault("ids", {})[key] = long
             state["status"][key] = b["columns"][TODO]
         if one["do"] == "comment":
             note = next(x for x in state["notes"] if x["card"] == key and x["about"] == one["note"])
@@ -2301,7 +2364,7 @@ def show_carry(cfg, a):
             print("   Only if %s is still in %s:" % (x["key"], x["values"]["from"]))
         print("%d. %s %s" % (x["n"], x["call"][0], json.dumps(x["call"][1], ensure_ascii=False)))
     if steps:
-        print("Then say which you made, a new issue with its key and a new comment with its id: lifecycle board --did 1=%s-12 2" % b["project"])
+        print("Then say which you made, a new issue with its key and a new comment with its id: lifecycle board --did 1=%s-12%s 2" % (b["project"], "/<its id>" if s.get("uuid") else ""))
     elif seen is not None:
         print("  Nothing to change")
     if seen is None:
@@ -3918,17 +3981,17 @@ def parser():
     c.add_argument("--builders", type=int, metavar="NUMBER", help="how many at once. Up to 3 unless you say"); c.add_argument("--clean", action="store_true", help="remove the folders of merged pieces")
     c = add("share", cmd_share, "several people on this project: turn that on, or see who is building what")
     c.add_argument("--approvers", metavar="NAMES", help="who can say yes to risky plans and releases, with commas between them"); c.add_argument("--off", action="store_true")
-    c = add("board", cmd_board, "put the plan on a GitHub board or in Jira, or bring it up to date")
+    c = add("board", cmd_board, "put the plan on a GitHub board, in Jira or in Linear, or bring it up to date")
     c.add_argument("--start", action="store_true"); c.add_argument("--go", metavar="WORDS", help="the user's yes, in their words")
     c.add_argument("--use", type=int, metavar="NUMBER", help="a board they already have, instead of a new one")
     c.add_argument("--change", nargs=2, metavar=("PIECE", "TYPE"), help="a bug that turned out to be a feature, or any other change of type. Needs --why"); c.add_argument("--why")
     c.add_argument("--notes", choices=("yes", "no"), help="leave notes on each card about how its testing went")
     c.add_argument("--forms", action="store_true", help="add GitHub's forms for a new feature or bug to this project")
-    c.add_argument("--on", choices=("github", *SERVICES), default="github", help="where the cards go. Jira is reached with the user's connected tool: references/jira.md")
-    c.add_argument("--site", metavar="ADDRESS"); c.add_argument("--project", metavar="KEY", help="such as PAY")
+    c.add_argument("--on", choices=("github", *SERVICES), default="github", help="where the cards go. Jira and Linear are reached with the user's connected tool: references/jira.md, references/linear.md")
+    c.add_argument("--site", metavar="ADDRESS"); c.add_argument("--project", metavar="KEY", help="such as PAY. In Linear, the team's key")
     c.add_argument("--statuses", metavar="NAMES", help="the statuses that project has, with commas between them. An unusual one: Building=Dev")
-    c.add_argument("--types", metavar="NAMES", help="only if they differ: feature=Story,bug=Bug,chore=Task")
-    c.add_argument("--fields", metavar="IDS", help="points=customfield_1 Its name,start=customfield_2 Its name")
+    c.add_argument("--types", metavar="NAMES", help="only if they differ: feature=Story,bug=Bug,chore=Task. In Linear these are labels")
+    c.add_argument("--fields", metavar="IDS", help="in Jira: points=customfield_1 Its name,start=customfield_2 Its name. In Linear: points=estimate")
     c.add_argument("--seen", nargs="+", metavar="FILE", help="what the connected tool found there, one file for each page, or - to read it from the input")
     c.add_argument("--did", nargs="+", metavar="NUMBER", help="changes you made there. A new issue comes with its key, and a new comment with its id: 1=PAY-12")
     c = add("sprint", cmd_sprint, "start a sprint, or show points done, points left and velocity")
