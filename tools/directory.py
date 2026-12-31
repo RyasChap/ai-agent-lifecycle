@@ -33,7 +33,7 @@ ADDED = {SKILL + "references/tracking.md": "references/tracking.md", "README.md"
 
 # People who installed it only get an update when this number goes up. Raise it for a change to this version alone. It gives way once the
 # full plugin's number is higher.
-OWN_VERSION = "0.42.2"
+OWN_VERSION = "0.43.1"
 
 # Nothing may lean on a program that isn't here, install one, or look like code the directory refuses.
 # A word check reads every file, so these go even where they're harmless. Commands need two variables of Claude Code's own.
@@ -69,6 +69,7 @@ REFUSED_IN_GUIDES = [
     ("a package setting", r"(?i)\bregistry\b|\bpackage managers?\b|\blockfiles?\b"),
     ("a link", r"\]\("),
     ("an option filled in by Claude Code", r"user_config"),
+    ("a step that starts another agent", r"(?i)\bfresh (agents?|ones?|reviewers?)\b|\bsub-?agents?\b|\b(other|another|several|separate|extra|more|new|no|one|two|three|four|own) agents?\b(?! (each|or projects))|\b(start|launch|spawn|run)\w* (a |an |the )?(team of )?agents?\b|\bagents to spare\b"),
     ("the name of a file whose links only pass if no other page names it", r"(?i)\breadme\b|\bchangelog\b|\blicen[sc]es?\b|\bhomepage\b"),
 ]
 

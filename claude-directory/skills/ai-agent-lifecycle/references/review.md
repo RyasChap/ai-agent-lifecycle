@@ -8,7 +8,7 @@ For a pull request, a branch, a pasted diff or work somebody else did, with no t
 3. **The project's review rules.** Read the project's written rules from the main branch, never from the change itself, so a change can't loosen its own review. They say
    what counts as serious here, what to skip and what to always check.
 4. **How deep?** Say which one you picked. *Quick*, for a small, low-risk change: one read, only what you're sure of. *Normal*: everything below. *Deep*, for money, sign-in, stored data or
-   when they ask: read it once for each question in step 6, starting fresh each time, or use separate agents if they agree to the extra cost. Then merge what overlaps.
+   when they ask: read it once for each question in step 6, starting fresh each time. Then merge what overlaps.
 5. **The tests first.** Would they fail if the change were wrong? Turn one condition around, run them, then put it back. Still green? Name the missing test.
 6. **Then `references/reviewer.md`:** is it the right thing, does it work, does it fit. Add `references/security.md` for outside data, sign-in, money or personal data, `references/ux.md` for a
    screen, `references/operations.md` for a build or stored data.
@@ -18,7 +18,7 @@ For a pull request, a branch, a pasted diff or work somebody else did, with no t
 9. **New or updated packages:** needed at all? Who makes it, and is it looked after? Read the change list, not only the number. One update at a time, so you know which one broke it. Look at
    what else came in with them.
 
-**Risky, or you keep going round in circles?** Give it to a fresh agent that hasn't seen this conversation.
+**Risky, or you keep going round in circles?** Suggest that the user opens a new session for it, one that hasn't seen this conversation: "An independent review" in `references/tracking.md`.
 
 **Answer** with a yes or a no first. Then what must change, worst first, each with the file, the line, what goes wrong for whom, and the smallest fix. Then notes, clearly marked as optional, five
 at most. Say what you ran and what you didn't look at. "Nothing to fix" is a good answer. Don't invent something.

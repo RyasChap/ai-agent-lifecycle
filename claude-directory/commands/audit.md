@@ -8,6 +8,6 @@ Read `${CLAUDE_PLUGIN_ROOT}/skills/ai-agent-lifecycle/SKILL.md` if you haven't i
 in `references/`.
 
 **Check the whole project**, with `references/audit.md`. Read only. Give one list, worst first, say how sure you are of each, and what you
-didn't look at. Fix nothing until the user picks. Then turn their picks into tasks, or into a prompt for another agent.
+didn't look at. Fix nothing until the user picks. Then turn their picks into tasks, or into a prompt they can take elsewhere.
 
 The user said: $ARGUMENTS

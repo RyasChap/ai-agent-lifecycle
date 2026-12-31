@@ -5,7 +5,7 @@ database and the budget are theirs to choose. For anything smaller, ask only whe
 Otherwise pick the likely one and say which you picked.
 
 **Asked for a PRD?** That's this: the spec in `.ai-agent-lifecycle/spec.md` says who it's for, what it has to do, what "done" means and what's out. The
-plan then breaks it into pieces small enough for one agent each. Don't write a second document that says the same.
+plan then breaks it into pieces small enough for one session each. Don't write a second document that says the same.
 
 **Look before you add.** Check whether the project already does this, or part of it. Say so if it does. With a
 feature map, searching it is the quickest way: people often ask for something that exists under another name.

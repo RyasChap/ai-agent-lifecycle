@@ -20,7 +20,7 @@ Reading the code and thinking is slow and often wrong. Take one of these from th
 | **Is slow now and then** | One trace of a slow case beside one of a fast case | The first place where they differ |
 | **Gives a wrong answer live only** | The exact input, with personal details taken out, run on the same version here | What differs: data, settings, version, clock, language |
 
-Don't paste a big profile into the chat. Save it, let a script or a separate agent pull out the ten lines that matter, and keep the file. A memory picture holds real passwords and
+Don't paste a big profile into the chat. Save it, let a script pull out the ten lines that matter, and keep the file. A memory picture holds real passwords and
 personal details: treat it like the database, and delete it afterwards.
 
 ## Cut the problem in half, again and again

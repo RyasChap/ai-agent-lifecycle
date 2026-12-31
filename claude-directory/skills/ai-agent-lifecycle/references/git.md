@@ -7,7 +7,7 @@ The project's own habits win: read its last twenty commits, its open branches an
 - **One pull request, one story.** About 100 changed lines is easy to review. Past 400, split it.
 - **Look before you commit** at everything that's staged. No keys, no leftovers, no files you didn't mean to touch.
 - **Ask first** before you push to main, push over shared history, delete a branch that isn't merged, or throw away changes you didn't make.
-- **Two agents at once?** One folder each, with a git worktree and its own branch. How a team does it: `references/team.md`.
+- **Two pieces at once?** One folder each, with a git worktree and its own branch. How: `references/team.md`.
 
 ## One change, from start to finish
 
