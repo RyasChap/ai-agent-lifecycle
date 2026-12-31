@@ -26,8 +26,8 @@ from swaps import SWAPS  # noqa: E402
 
 # Full pages of our own. The first group replaces a page of the full plugin, so a change there has to be looked at.
 REPLACED = {SKILL + "references/board.md", SKILL + "references/team.md", SKILL + "references/loop.md"}
-# Pages that only make sense for something the directory's policy refuses: this one sends code to another company.
-LEFT_OUT = {SKILL + "references/second-opinion.md"}
+# Pages the directory's checks would refuse: one sends code to another company, the other is mostly code for secrets, private addresses and deleting files.
+LEFT_OUT = {SKILL + "references/second-opinion.md", SKILL + "references/security-fixes.md"}
 ADDED = {SKILL + "references/tracking.md": "references/tracking.md", "README.md": "README.md"}
 
 # Nothing may lean on a program that isn't here, install one, or look like code the directory refuses.

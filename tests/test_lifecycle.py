@@ -2324,6 +2324,75 @@ class Guides(unittest.TestCase):
                 for name in re.findall(r"`(references/[\w/-]+\.md)`", f.read()):
                     self.assertTrue(os.path.exists(os.path.join(skill, name)), "%s names %s" % (page, name))
 
+    def test_the_code_people_copy_works(self):
+        """Attacks included: tests/blocks.mjs runs what's in the guides."""
+        try:
+            v = subprocess.run(["node", "--version"], capture_output=True, text=True).stdout.strip()
+        except OSError:
+            v = ""
+        if tuple(int(x) for x in re.findall(r"\d+", v)[:2]) < (22, 18):
+            self.skipTest("needs Node 22.18 or later, this is " + (v or "a machine without it"))
+        p = subprocess.run(["node", "--no-warnings", os.path.join(os.path.dirname(os.path.abspath(__file__)), "blocks.mjs")], capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stderr)
+
+
+class Picks(unittest.TestCase):
+    PICKS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "evals", "picks.py")
+
+    def picks(self, *args, **more):
+        return subprocess.run([sys.executable, self.PICKS, *args], capture_output=True, text=True, **more)
+
+    def test_every_job_the_skill_offers_is_asked_for(self):
+        p = self.picks()
+        self.assertEqual(p.returncode, 0, p.stderr)
+
+    def test_the_sheets_hold_no_answers_and_wrong_ones_are_marked(self):
+        sys.path.insert(0, os.path.dirname(self.PICKS))
+        import picks
+        asks = picks.shuffled(picks.load()[1])
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(self.picks("--sheet", d).returncode, 0)
+            with open(os.path.join(d, "which-guide.md"), encoding="utf-8") as f:
+                self.assertNotIn('"guide"', f.read())
+            right = ({i: "ai-agent-lifecycle" if a["guide"] else "none" for i, a in asks}, {i: a["guide"][0] for i, a in asks if a["guide"]})
+
+            def mark(which, guide):
+                files = []
+                for name, data in (("a", which), ("b", guide)):
+                    files.append(os.path.join(d, name))
+                    with open(files[-1], "w", encoding="utf-8") as f:
+                        json.dump(data, f)
+                return self.picks("--score", *files)
+            self.assertEqual(mark(*right).returncode, 0)
+            quiet = next(i for i, a in asks if not a["guide"])
+            self.assertEqual(mark({**right[0], quiet: "ai-agent-lifecycle"}, right[1]).returncode, 1)
+            self.assertEqual(mark(right[0], {**right[1], next(iter(right[1])): "no-such-guide"}).returncode, 1)
+            self.assertEqual(mark({}, {}).returncode, 1)
+
+    def test_a_run_sees_the_first_guide_and_never_calls_a_failure_right(self):
+        """A stand-in for Claude Code, so this costs nothing."""
+        fake = '''#!%s
+import json, sys
+ask = sys.argv[2]
+use = lambda name, **i: print(json.dumps({"type": "assistant", "message": {"content": [{"type": "tool_use", "name": name, "input": i}]}}), flush=True)
+if "regex" in ask or "Google" in ask:
+    print(json.dumps({"type": "result", "is_error": "Google" in ask, "result": "not signed in"}))
+else:
+    use("Skill", skill="lifecycle:ai-agent-lifecycle")
+    use("Read", file_path="/x/skills/ai-agent-lifecycle/references/%%s.md" %% ("seo" if "README" in ask else "packages"))
+    use("Read", file_path="/x/skills/ai-agent-lifecycle/references/docs.md")
+''' % sys.executable
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "claude"), "w", encoding="utf-8") as f:
+                f.write(fake)
+            os.chmod(os.path.join(d, "claude"), 0o755)
+            env = dict(os.environ, PATH=d + os.pathsep + os.environ["PATH"])
+            for only, word, code in (("npm audit", "right", 0), ("regex", "right", 0), ("README", "WRONG", 1), ("Google", "BROKEN", 1), ("no such words", "0 of 0", 1)):
+                with self.subTest(only):
+                    p = self.picks("--run", "--only", only, env=env)
+                    self.assertEqual(p.returncode, code, p.stdout + p.stderr)
+                    self.assertIn(word, p.stdout)
+
 
 class Recall(Repo):
     def test_a_replaced_decision_stays_and_points_to_the_new_one(self):

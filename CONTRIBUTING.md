@@ -20,6 +20,10 @@ open an issue and pick "It got something wrong" or "I tried it on a real project
    `claude-directory/` is the guides-only version for Claude's plugin directory. The second line makes it from the full plugin, so don't edit it by
    hand: its own wording is in `tools/directory/`.
 
+   Changed code in a guide, or `speed.mjs`? The tests run the parts for a server if you have Node 22.18 or later. The parts for a browser: the line at the top of
+   `bench/pages.mjs`. Changed what the skill says about itself, or added a guide? Add what someone would ask to `evals/picks.json`, then see whether an agent still picks
+   right: `evals/picks.py` says how, and that part uses your own AI account.
+
 4. Open a pull request that says what went wrong before and how you know it's better now.
 
 ## What gets merged
