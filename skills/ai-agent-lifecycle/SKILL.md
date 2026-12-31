@@ -108,6 +108,7 @@ with points, first as the product manager and then as the engineer: `references/
 `lifecycle board` shows them as cards on GitHub. Offer a board once when there are more than three pieces, or when they ask for one: `references/board.md`.
 Once there is one, it follows the work by itself, with test notes on each card. A bug that's really a feature: `lifecycle board --change`.
 A piece of 8 points or more is split before anyone starts. Bugs are pieces too. They work in sprints, or ask about velocity or capacity? `lifecycle sprint`.
+A yes to a plan of more than three pieces, or "how long will it take?": `lifecycle sprint --roadmap` puts about when on each piece.
 Wants to be kept up to date, or asks what's missing? `lifecycle update`, in the same guide.
 
 ## Running by itself
@@ -152,7 +153,7 @@ they ask. It may be a whole team's project. No config means `check`, `guard` and
 | Agree what good enough means | `references/standards.md` |
 | Look inside a web page: requests, errors, leaks | `references/browser.md` |
 | Branches, commits, versions, a change list | `references/git.md` |
-| Plan a sprint, or see velocity | `references/board.md` |
+| Plan a sprint, see velocity, or say when it will be done | `references/board.md` |
 | Set it up for several people, or for the team's own rules | `references/sharing.md` |
 | Ask another company's model | `references/second-opinion.md` |
 

@@ -177,6 +177,8 @@ source, so the board can't drift from what the agent is really doing.
 - Features, bugs and chores each have their own card and label. `lifecycle board --forms` adds matching forms to your project, and never replaces yours.
 - `lifecycle sprint --start --days 7 --capacity 20` fills a sprint from the top of the plan. `lifecycle sprint` shows points merged, points left and velocity over the last three sprints. The dates come from
   the commits on your main branch.
+- `lifecycle sprint --roadmap` puts a start and due date on every piece that has points, and on the whole plan. The pace is what the last three sprints merged. Before any has finished it's the number you gave, and it says that's
+  a guess. The later date is the pace of the slowest of the three, or half your pace while it's a guess. On the board that fills Start date and Target date and adds a Roadmap view. Dates you set there yourself are kept.
 - A piece of 8 points or more isn't started, handed out or put in a sprint until it's split, or has a `Whole:` line that says why it can't be.
 
 It needs `gh`, and permission to use boards: `gh auth refresh -s project`. Only GitHub works so far.

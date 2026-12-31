@@ -1394,9 +1394,16 @@ if two == ["repo", "view"]: out({"nameWithOwner": "me/shop", "visibility": s["vi
 elif two in (["project", "create"], ["project", "view"]): out({"id": "P", "number": 7, "url": "https://github.com/users/me/projects/7"})
 elif two == ["project", "link"]: pass
 elif two == ["api", "graphql"] and "StatusUpdate" in " ".join(a): s.setdefault("posts", []).append([x for x in a if x[:2] in ("s=", "b=")])
+elif two == ["api", "graphql"] and "updateProjectV2ItemFieldValue" in a[-1]:
+    import re
+    for item, field, date in re.findall(r'itemId:"I(\\d+)",fieldId:"(\\w+)",value:{date:"([\\d-]+)"', a[-1]): s["issues"][item][{"FB": "start date", "FT": "target date"}[field]] = date
+elif two == ["api", "graphql"] and "ProjectV2View" in " ".join(a):
+    if s.get("no views"): json.dump(s, open(path, "w")); sys.exit("Field 'createProjectV2View' doesn't exist")
+    s.setdefault("views", []).append(a[-1][2:] + (" roadmap" if "ROADMAP_LAYOUT" in " ".join(a) else " renamed"))
+    out({"data": {"createProjectV2View": {"projectV2View": {"id": "V", "number": 2}}}})
 elif two == ["api", "graphql"]: s["columns"] = ["Todo", "Waiting for you", "Building", "In review", "Done"]
-elif two == ["project", "field-list"]: out({"fields": [{"id": "F0", "name": "Title"}] + ([{"id": "FP", "name": "Points"}, {"id": "FS", "name": "Sprint"}] if s.get("sized") else []) + [{"id": "F", "name": "Status", "options": [{"id": c, "name": c} for c in s["columns"]]}]})
-elif two == ["project", "item-list"]: out({"items": [dict({"id": "I" + n, "content": {"type": "Issue", "number": int(n), "title": i["title"], "body": i["body"], "repository": "me/shop"}}, **{k: i[k] for k in ("status", "points", "sprint") if i.get(k)}) for n, i in s["issues"].items() if i["card"]]})
+elif two == ["project", "field-list"]: out({"fields": [{"id": "F0", "name": "Title"}] + ([{"id": "FP", "name": "Points"}, {"id": "FS", "name": "Sprint"}] if s.get("sized") else []) + ([{"id": "FB", "name": "Start date"}, {"id": "FT", "name": "Target date"}] if s.get("dated") else []) + [{"id": "F", "name": "Status", "options": [{"id": c, "name": c} for c in s["columns"]]}]})
+elif two == ["project", "item-list"]: out({"items": [dict({"id": "I" + n, "content": {"type": "Issue", "number": int(n), "title": i["title"], "body": i["body"], "repository": "me/shop"}}, **{k: i[k] for k in ("status", "points", "sprint", "start date", "target date") if i.get(k)}) for n, i in s["issues"].items() if i["card"]]})
 elif two == ["issue", "create"]:
     n = str(len(s["issues"]) + 1)
     s["issues"][n] = {"title": opt("--title"), "body": opt("--body"), "card": False, "open": True, "label": opt("--label")}
@@ -1409,7 +1416,7 @@ elif two == ["project", "item-add"]:
 elif two == ["label", "create"]:
     if a[2] in s.setdefault("labels", ["bug"]): json.dump(s, open(path, "w")); sys.exit('label with name "%%s" already exists' %% a[2])
     s["labels"].append(a[2])
-elif two == ["project", "field-create"]: s["sized"] = True
+elif two == ["project", "field-create"]: s["dated" if opt("--data-type") == "DATE" else "sized"] = True
 elif two == ["issue", "edit"]:
     i = s["issues"][a[2]]
     for k in ("title", "body"):
@@ -1843,6 +1850,113 @@ class Sprints(Hub):
         out = self.pt("sprint", "--start", "--days", "2")
         self.assertIn("room for 3 points, 3 points planned", out)
         self.assertIn("- [ ] Search (3 points) (sprint 2)", self.plan())
+
+    @staticmethod
+    def on(days):
+        return time.strftime("%Y-%m-%d", time.localtime(time.time() + days * 86400))
+
+    def test_a_roadmap_needs_a_pace(self):
+        self.assertIn("ask the user how many points fit in a week", self.pt("sprint", "--roadmap", code=2))
+        self.assertIn("1 or more", self.pt("sprint", "--roadmap", "--capacity", "0", code=2))
+
+    def test_a_roadmap_says_its_a_guess_and_what_it_left_out(self):
+        out = self.pt("sprint", "--roadmap", "--days", "7", "--capacity", "7")
+        self.assertIn("14 points left, done about", out)  # 2 + 3 + 8 + 1, at a point a day
+        self.assertIn("A guess: 7 points every 7 days", out)
+        self.assertIn("At half that pace", out)
+        self.assertIn("no points yet. The real date is later: Someday", out)
+        self.assertIn("Splitting it will move the dates: Move to the new database", out)
+        self.assertRegex(out, r"\| 1 \| .* \| 2 \| Pay once \|")
+        self.assertRegex(out, r"\| 2 \| .* \| 1 \| Tidy up \|")
+        self.assertIn("14 points left", self.pt("sprint", "--roadmap"))  # it remembers the pace
+
+    def test_dates_go_on_the_board(self):
+        out = self.pt("board", "--start", "--go", "yes")
+        self.assertIn("No due dates yet", out)
+        self.assertNotIn("dated", self.github())
+        out = self.pt("sprint", "--roadmap", "--days", "7", "--capacity", "7")
+        self.assertIn("8 dates changed", out)
+        i = self.github()["issues"]
+        self.assertEqual([self.on(0), self.on(2)], [i["1"][k + " date"] for k in ("start", "target")])
+        self.assertEqual([self.on(2), self.on(5)], [i["2"][k + " date"] for k in ("start", "target")])
+        self.assertNotIn("target date", i["5"])
+        self.assertIn("projects/7/views/2", out)
+        self.assertEqual(["Roadmap (a guess so far) roadmap", "has:target-date renamed"], self.github()["views"])
+        self.assertIn("The dates on the board are right", self.pt("board"))
+        self.assertEqual(2, len(self.github()["views"]))
+
+    def test_a_date_someone_chose_stays(self):
+        self.pt("board", "--start", "--go", "yes")
+        self.pt("sprint", "--roadmap", "--days", "7", "--capacity", "7")
+        s = self.github()
+        s["issues"]["2"]["target date"] = "2030-01-01"
+        self.github(**s)
+        self.assertIn("#2 keeps the target date someone set on the board, 2030-01-01", self.pt("sprint", "--roadmap", "--days", "7", "--capacity", "14"))
+        i = self.github()["issues"]
+        self.assertEqual("2030-01-01", i["2"]["target date"])
+        self.assertEqual(self.on(1), i["1"]["target date"])
+
+    def test_a_board_they_already_had_is_asked_about_first(self):
+        self.pt("board", "--start", "--use", "7", "--go", "yes")
+        self.assertIn("Ask the user", self.pt("sprint", "--roadmap", "--capacity", "7"))
+        self.assertNotIn("dated", self.github())
+        self.pt("used", "--no", "roadmap")
+        self.assertNotIn("Ask the user", self.pt("board"))
+        self.assertIn("8 dates changed", self.pt("sprint", "--roadmap", "--go", "yes please"))
+
+    def test_work_that_began_keeps_its_first_day(self):
+        self.pt("board", "--start", "--go", "yes")
+        self.pt("sprint", "--roadmap", "--days", "7", "--capacity", "7")
+        self.pt("start", "Search", "--done", "it finds things")
+        s = self.github()
+        for n in "12":
+            s["issues"][n]["start date"] = self.on(-3)
+        self.github(**s)
+        path = os.path.join(self.dir, ".ai-agent-lifecycle/board.json")
+        with open(path) as f:
+            b = json.load(f)
+        for n in "12":
+            b["cards"][n]["start"] = self.on(-3)
+        with open(path, "w") as f:
+            json.dump(b, f)
+        self.write(self.PLAN, self.plan().replace("Tidy up (chore)", "Tidy up (taken by Ana) (chore)"))
+        self.pt("sprint", "--roadmap")
+        i = self.github()["issues"]
+        self.assertEqual(self.on(0), i["4"]["start date"])  # two at once, so both have begun
+        self.assertEqual([self.on(-3), self.on(4)], [i[n]["start date"] for n in "21"])  # Search is being built, so it goes first
+
+    def test_the_dates_survive_a_github_without_views(self):
+        self.pt("board", "--start", "--go", "yes")
+        self.github(**{"no views": True})
+        self.assertIn("New view, then Roadmap", self.pt("sprint", "--roadmap", "--capacity", "7"))
+        self.assertIn("target date", self.github()["issues"]["1"])
+
+    def test_a_sprint_makes_the_roadmap_and_merged_work_sets_the_pace(self):
+        self.pt("board", "--start", "--go", "yes")
+        self.commit("plan")
+        out = self.pt("sprint", "--start", "--capacity", "5", "--days", "2")
+        self.assertIn("The whole plan: 14 points left", out)
+        self.assertIn("Roadmap (a guess so far)", out)
+        self.ago(0.2)  # a few hours in, what the sprint holds is still due in it
+        out = self.pt("sprint", "--roadmap")
+        self.assertRegex(out, r"\| 1 \| .* \| 3 \| Search \|")
+        self.assertRegex(out, r"\| 3 \| .* \| 8 \| Move to")
+        self.env["GIT_COMMITTER_DATE"] = "%d +0000" % (time.time() - 1.5 * 86400)
+        self.merge("Pay once")
+        del self.env["GIT_COMMITTER_DATE"]
+        path = os.path.join(self.dir, ".ai-agent-lifecycle/sprints.json")
+        with open(path) as f:
+            one = json.load(f)[0]
+        old = [dict(one, number=n, start=int(time.time() - x * 86400), days=1) for n, x in ((1, 3), (2, 2), (3, 1))]
+        with open(path, "w") as f:
+            json.dump(old, f)
+        out = self.pt("sprint", "--roadmap")
+        self.assertIn("From what the last 3 sprints finished: 0.7 points a day", out)
+        self.assertNotIn("guess", out)
+        self.assertIn("it was", out)
+        self.assertEqual(self.on(-1.5), self.github()["issues"]["1"]["target date"])
+        self.assertEqual("Roadmap renamed", self.github()["views"][-1])
+        self.assertIn("Nothing was saved", self.pt("sprint", "--roadmap", "--capacity", "50"))
 
     def test_forms_never_replace_yours(self):
         self.write(".github/ISSUE_TEMPLATE/bug_report.md", "mine")
