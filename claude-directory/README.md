@@ -2,7 +2,9 @@
 
 *Take your idea to launch, one step at a time.*
 
-Left alone, an AI agent tends to start writing code straight away. This plugin slows it down, whether you're starting something new or working on an app you already have. For a new idea, your agent asks who it's for, whether it already exists, what could go wrong and how you'll know it works. For an existing app, it reads the code you have before changing anything. Then the plugin helps with the plan, the mockups, the code, the tests, the reviews, the launch and what happens after. Your agent is told to get your yes before anything is merged or goes live.
+AI Agent Lifecycle gives your coding agent the commands and skills to work like a senior engineering team. It covers the entire software lifecycle: checking the idea, planning, design, code, tests, reviews, launch and what comes after. It's built so you can move quickly and trust the work your agent does.
+
+Use it to start something new or on an app you already have. For a new idea, your agent asks who it's for, whether it already exists, what could go wrong and how you'll know it works. For an existing app, it reads your code before changing anything. It's told to get your yes before anything is merged or goes live.
 
 Use all of it, or only the commands you need, alone or with a team. Already building something, such as an app inside Salesforce or Power Platform? One command, such as `/lifecycle:review`, works in the project you have, with nothing to set up.
 
