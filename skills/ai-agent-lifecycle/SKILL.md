@@ -105,7 +105,7 @@ there, and offer a new one once. Nothing here needs one.
 
 Interview, spec, plan, board, in that order. The interview ends in `.ai-agent-lifecycle/spec.md`, which the user says yes to. The plan splits it into user stories
 with points, first as the product manager and then as the engineer: `references/stories.md`.
-`lifecycle board` shows them as cards on GitHub, or as issues in Jira (`references/jira.md`) or Linear (`references/linear.md`). Offer a board once when there are more than three pieces, or when they ask for one: `references/board.md`.
+`lifecycle board` shows them as cards on GitHub, or as issues in Jira (`references/jira.md`), Linear (`references/linear.md`) or Asana (`references/asana.md`). Offer a board once when there are more than three pieces, or when they ask for one: `references/board.md`.
 Once there is one, it follows the work by itself, with test notes on each card. A bug that's really a feature: `lifecycle board --change`.
 A piece of 8 points or more is split before anyone starts. Bugs are pieces too. They work in sprints, or ask about velocity or capacity? `lifecycle sprint`.
 A yes to a plan of more than three pieces, or "how long will it take?": `lifecycle sprint --roadmap` puts about when on each piece.

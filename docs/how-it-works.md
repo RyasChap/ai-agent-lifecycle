@@ -19,7 +19,7 @@ software development lifecycle (SDLC), before and after the code.
 | Any time | `/lifecycle:security` | A security review of the whole project, worst first |
 | Any time | `/lifecycle:audit` | Bugs, leaks, untested risky code and code to delete, in one list, worst first, with how sure it is of each. Then tasks for the ones you pick |
 | Any time | `/lifecycle:pipeline` | Automatic checks on pull requests, and a deployment with a way back |
-| Any time | `/lifecycle:board` | The plan as cards on a GitHub board, in Jira or in Linear, moved as the work moves |
+| Any time | `/lifecycle:board` | The plan as cards on a GitHub board, or in Jira, Linear or Asana, moved as the work moves |
 | Any time | `/lifecycle:update` | What's new, what needs you, and what was promised but isn't there |
 | Any time | `/lifecycle:connect` | Which connected tools would help, and how to use them safely |
 | Any time | `/lifecycle:map` | What the project does, feature by feature, and what a change could break |
@@ -183,9 +183,9 @@ source, so the board can't drift from what the agent is really doing.
 
 It needs `gh`, and permission to use boards: `gh auth refresh -s project`.
 
-**In Jira and Linear** the script can't reach the board itself. It prints each change as a call for Atlassian's or Linear's own connection, your agent makes it, and says which it made. So the script never sees your sign-in, and a run that breaks off
-can't make an issue twice: it reads what's there before it makes any. Only issues with the label `ai-agent-lifecycle` are looked at. The guides: [jira.md](../skills/ai-agent-lifecycle/references/jira.md) and
-[linear.md](../skills/ai-agent-lifecycle/references/linear.md).
+**In Jira, Linear and Asana** the script can't reach the board itself. It prints each change as a call for that company's own connection, your agent makes it, and says which it made. So the script never sees your sign-in, and a run that breaks off
+can't make an issue twice: it reads what's there before it makes any. Only issues that say `ai-agent-lifecycle` are looked at. The guides: [jira.md](../skills/ai-agent-lifecycle/references/jira.md),
+[linear.md](../skills/ai-agent-lifecycle/references/linear.md) and [asana.md](../skills/ai-agent-lifecycle/references/asana.md).
 
 ## Get updates that catch what's missing
 
