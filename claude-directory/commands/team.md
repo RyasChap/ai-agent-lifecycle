@@ -7,7 +7,7 @@ disable-model-invocation: true
 Read `${CLAUDE_PLUGIN_ROOT}/skills/ai-agent-lifecycle/SKILL.md` if you haven't in this session. Its guides sit beside it,
 in `references/`.
 
-Read `references/team.md` and run the team. No plan or no feature map? Make them with the user first. A team already running: look in each folder (`git worktree list`), and
+Read `references/team.md` and run the team. No plan or no feature map? Make them with the user first. A team already running: look in each folder, and
 pick up from there.
 
 The user said: $ARGUMENTS

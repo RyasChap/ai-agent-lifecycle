@@ -13,6 +13,9 @@ block you need, rename things to fit, and bring its test case. Written for curre
 | Two tabs or devices erase each other's work | `save-version.ts` |
 | Someone else's record, a link that runs code, a secret in an error | `server-safety.ts` |
 | Page 2 repeats or skips rows | `page.ts` |
+| Addresses, uploads, webhooks, guessing, an AI that acts | `references/security-fixes.md` |
+| A slow page, too many queries, a cache | `references/speed-fixes.md` |
+| Tabs, announcements, focus on a new page | `references/accessibility-fixes.md` |
 
 ## Asking a server for something
 

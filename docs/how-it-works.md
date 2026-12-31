@@ -259,6 +259,10 @@ Some work needs more than the step's own guide, so the agent opens one of these 
 | [Git](../skills/ai-agent-lifecycle/references/git.md) | Branches, commits and versions are a mess | *"Prepare version 1.5"* |
 | [Second opinion](../skills/ai-agent-lifecycle/references/second-opinion.md) | It's a big choice, or a bug that won't go away | *"Ask Codex what we missed"* |
 | [Ready to copy](../skills/ai-agent-lifecycle/references/patterns.md) | You write JavaScript, TypeScript or React | *"Use a safe form here"* |
+| [Closing a hole](../skills/ai-agent-lifecycle/references/security-fixes.md) | The server opens someone's link, takes uploads or webhooks, or an AI can act | *"Stop people guessing passwords"* |
+| [Packages](../skills/ai-agent-lifecycle/references/packages.md) | Adding one, or an audit found something | *"Which of these 14 warnings matter?"* |
+| [Slow, and what to do](../skills/ai-agent-lifecycle/references/speed-fixes.md) | You know what's slow: a page, a tap, a query | *"This query got slow at a million rows"* |
+| [Parts everyone can use](../skills/ai-agent-lifecycle/references/accessibility-fixes.md) | Tabs, menus, messages and forms | *"Make these tabs work with the arrow keys"* |
 | [Moving off something old](../skills/ai-agent-lifecycle/references/moving.md) | Replacing, removing, or changing stored data | *"Move us from Firebase to Postgres"* |
 
 ## Security at every step

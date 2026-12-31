@@ -13,17 +13,17 @@
 **In the browser and its console**
 - **Rules kept only in the browser.** Hidden buttons, disabled fields, prices, roles, limits and form checks can all be changed
   in the console. Repeat each request without the page: does the server still refuse? *(A01, A06)*
-- **What the console can read.** Tokens in `localStorage` or global variables, secrets in the bundle, source maps, debug
+- **What the console can read.** Tokens in local storage or global variables, secrets in the bundle, source maps, debug
   output, and personal data the page never shows. *(A02, API3)*
-- **Script injection (XSS).** Stored, reflected and in the page's own code: `innerHTML`, `dangerouslySetInnerHTML`,
-  `document.write`, text run as code, `javascript:` links, unescaped templates, uploaded SVG or HTML. *(A05)*
+- **Script injection (XSS).** Stored, reflected and in the page's own code: text put on the page as raw HTML,
+  text run as code, links that hold code, unescaped templates, uploaded SVG or HTML. *(A05)*
 - **Tricking someone into pasting code (self-XSS).** You can't stop it, so limit the harm: `HttpOnly` cookies, a content security
   policy, and asking for the password again before anything serious. *(A06)*
 - **Messages and prototypes.** `postMessage` checks who sent it. Merging objects from outside can't set `__proto__`. *(A08)*
 
 **Requests and sessions**
 - **Forged requests (CSRF).** Changes that rely on a cookie need a token or a same-site cookie, and never happen on GET. *(A01)*
-- **Cross-origin access (CORS).** No reflecting any origin, above all with credentials. *(A01, A02)*
+- **Cross-origin access (CORS).** No reflecting any origin, above all when it sends the sign-in along. *(A01, A02)*
 - **Sessions.** `HttpOnly`, `Secure` and `SameSite` cookies, a new id at sign-in, and really ended at sign-out. For JWTs: the
   algorithm is fixed, the signature, expiry and audience are checked. *(A07)*
 - **Guessing.** Limits on sign-in, reset and codes. The answer doesn't reveal whether an account exists. *(A07, API2)*

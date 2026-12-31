@@ -15,13 +15,13 @@ cheaper and just as fast.
 - Everything committed on the main branch. A builder only gets what's committed.
 - Tell the user what will be built at the same time, and that each builder and reviewer uses their plan or credits like a session of its own. Wait for a yes. Two or three builders is a good start.
 
-**Give each piece a branch and a folder next to the project:** `git worktree add -b team/<piece> ../<project>-team/<piece> main`. Write its `task.md` there, as `references/tracking.md` shows.
+**Give each piece a branch and a folder next to the project:** Use a git worktree that starts from the main branch. Write its `task.md` there, as `references/tracking.md` shows.
 
 **Start one fresh agent per folder,** all at the same time. Give each one this:
 
 ```text
 You build one piece: <title>. Work only in <folder>. Read SKILL.md in <skill folder>, then references/code.md and references/tracking.md, then .ai-agent-lifecycle/task.md in your folder.
-Install what the project needs first: a new folder has no installed packages and no .env file. Let the system pick a free port, and use your own test data.
+A new folder has only what's in git, so get the project running first. Let the system pick a free port, and use your own test data.
 Other agents are building <the other titles> right now. If you have to change a file outside your features, keep it to the few lines you need and say so.
 Build it, test it, do the four proofs in tracking.md and commit. Stop when it's ready for review, when you need the user, or when the same thing failed three times. Don't start
 other agents, merge, push, tick the plan, approve anything or answer for the user. Report what you built, what you couldn't check, and any file you
@@ -44,11 +44,11 @@ Did two builders change the same file? Merge the smaller one first.
 - **The second review is short:** only where the two pieces meet.
 
 **Several ready at once?** Let them share one check. Never hold back a finished piece to wait for another.
-1. Make one branch from main in a folder of its own: `git worktree add -b team/together ../<project>-team/together main`. Merge each ready branch into it.
+1. Make one branch from main in a folder of its own. Merge each ready branch into it.
 2. Run the project's full check there, once. Each piece has passed its own reviews, so a fresh agent looks only at where they meet.
 3. It passes? The user merges `team/together` instead of the separate branches. It fails? Find the piece that causes it, take that one out, and send it back to its builder.
 
-**After a merge,** check that nothing in that folder is uncommitted, remove it with `git worktree remove`, tick the piece in the plan and give the free place to the next one.
+**After a merge,** check that nothing in that folder is uncommitted, remove the worktree, tick the piece in the plan and give the free place to the next one.
 
 **Keep the user posted** after each merge: "Updates" in `references/board.md`. It catches what everyone thought someone else was building.
 

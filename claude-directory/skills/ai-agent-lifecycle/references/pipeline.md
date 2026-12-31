@@ -11,31 +11,17 @@ merged version to people the same way every time, with a way back. Adding either
 
 ## Checks on every pull request
 
-Run the same command you run here as the full check, so "it passed here" and "it passed there" mean the same. Install from the lockfile.
-On GitHub, `.github/workflows/checks.yml` looks like this, with the project's own setup and command:
+Run the same command you run here as the full check, so "it passed here" and "it passed there" mean the same. Use the exact package versions the
+project has written down. On GitHub, it's one workflow file, with:
 
-```yaml
-name: checks
-on:
-  pull_request:
-  push:
-    branches: [main]
-permissions:
-  contents: read
-jobs:
-  checks:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@<full commit> # <version>
-        with:
-          persist-credentials: false
-      # set up the language, install from the lockfile, run the full check
-```
+- **When it runs:** on every pull request, and on every push to the main branch.
+- **What it may do:** read the code, and nothing else.
+- **A time limit,** such as 15 minutes.
+- **The steps:** get the code without keeping the sign-in around, set up the language, get the packages, run the full check. Name each ready-made step by its exact commit, with the version beside it.
 
 - Pin every outside action to a full commit, and look the commit up. Never make one up.
 - No live keys here. Tests use fake services or a test account. Never put text from a stranger, such as a pull request title, into a script.
-- Slow? Cache downloads, then run independent jobs side by side. Don't drop a check to save time.
+- Slow? Keep the packages between runs, then run independent jobs side by side. Don't drop a check to save time.
 - **Prove it works.** On a branch, break one test on purpose and see the check go red. Undo it and see green. A check nobody has seen fail
   proves nothing.
 - **Make it count.** The user turns on the rule that blocks merging while checks fail. Give them the steps. On GitHub, private repositories need

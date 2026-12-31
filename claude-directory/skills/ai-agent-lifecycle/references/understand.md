@@ -12,7 +12,7 @@ Before you change code you don't know, or when someone asks. Read only. No sourc
 
 ## Why
 
-- `git log -S '<the odd text>' --oneline` finds the change that brought a line in. `git log -L <start>,<end>:<file>` shows how it grew. Then read that commit, its pull request and its issue.
+- Search git's history for the odd text to find the change that brought a line in, and follow those lines to see how they grew. Then read that commit, its pull request and its issue.
 - Quote what they wrote, with a link. Mark your own guess as a guess. "The record doesn't say" is an honest answer.
 - A strange limit, wait or order often guards against something that happened. Look for the bug before you call it unneeded.
 

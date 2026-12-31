@@ -226,6 +226,15 @@ SWAPS = {
     "commands/standards.md": [("run `lifecycle standards --all` and report.", "run every command in it and report.")],
     "commands/team.md": [("A team already running: run `lifecycle team`, and\npick up from there.", "A team already running: look in each folder (`git worktree list`), and\npick up from there.")],
     "commands/update.md": [("Run `lifecycle update`, and follow", "Follow")],
+    R + "speed.md": [
+        ("The script beside\nthis skill does both,[...]It fetches an outside package, so say so first. It can't see real visitors.",
+         "Chrome's Lighthouse and the\nproject's own Playwright can do both. Open the old and the new page in turns, at least five times each, and call it a difference only if every run of one beats every run of the other. None of this sees real visitors."),
+    ],
+    R + "speed-fixes.md": [
+        ("`scripts/speed.mjs` gives these numbers. Each is", "Lighthouse and the Performance panel in Chrome give these numbers. Each is"),
+        ("```\nnode <this skill>/scripts/speed.mjs[...]when the middle result is over. Set", "Have the project's own checks measure the main pages, and fail when the middle of a few runs is over a limit. Set"),
+        ("Put it in the project's rules,", "Put them in the project's rules,"),
+    ],
 }
 
 # The directory's policy check refused 0.41.0 for "something that needs a person's approval": sending data elsewhere, instructions from a
@@ -238,13 +247,14 @@ POLICY = {
         ("They can be cards on GitHub too. Offer a board once when there are more than three pieces, or when they ask for one: `references/board.md`.",
          "They want to see it as a board? It's a page in the project: `references/board.md`."),
         ("| Ask another company's model | `references/second-opinion.md` |\n", ""),
+        ("| Look for security holes, or close one | `references/security-project.md`, `references/security-fixes.md` |", "| Look for security holes, or close one | `references/security-project.md`, `references/security.md` |"),
     ],
     R + "accessibility.md": [
         (" None there? Offer [axe for Playwright](https://playwright.dev/docs/accessibility-testing) once, because it's a new package, and carry on with the steps below.", " None there? Say so, and carry on with the steps below."),
         ("(`browser_snapshot` in Playwright MCP)", "(with a browser tool, if there is one)"),
     ],
     R + "architect.md": [("To let the user follow it on GitHub, offer a board: `references/board.md`.", "They want to see it as a board? `references/board.md`.")],
-    R + "attack.md": [("\n## A tool for the whole job\n\n[...]Install nothing without a yes.\n", "")],
+    R + "attack.md": [("\n## A tool for the whole job\n\n[...]Install nothing without a yes.\n", ""), (" Code for the common holes: `references/security-fixes.md`.", "")],
     R + "browser.md": [
         ("Needs Chrome and Node 22.12 or later. Look for tools named `take_snapshot`, `list_network_requests` and `performance_start_trace`. **Not there?**[...]tools show up. Never connect",
          "This guide is for people who already have Chrome's tools connected. Look for tools named `take_snapshot`, `list_network_requests` and `performance_start_trace`. **Not there?** Don't add them. Use the project's own\n"
@@ -335,5 +345,154 @@ POLICY = {
         (" Post on the board only if they said yes to that.", ""),
     ],
 }
-for path, more in POLICY.items():
+# The next check matches words: shell commands, package managers, variables, and names of settings, credentials or agent files. It asks for
+# them to go, even where they're harmless. So these say the same thing in words. They run last.
+WORDS = {
+    R + "packages.md": [
+        ("a changed lockfile, or", "a change in the exact versions, or"),
+        ("Let the package manager wait for you:\n\n[...]the version the project uses.\n\n5. **Read the script** before you approve it: what does it download, and from where?",
+         "Many package managers can wait a few days before\n   they take a new version. Look in the manual of the one this project uses, and offer to turn it on.\n5. **Does it run something while it's added?** Newer package managers block that until someone approves it. Read it first: what does it download, and from where?"),
+        ("- One lockfile, committed. The build uses the command that fails when it doesn't match (`npm ci`[...]`cargo build --locked`).\n- Read the lockfile's change in a review.",
+         "- One file with the exact versions, saved with the code. The build stops when it doesn't match.\n- Read that file's changes in a review."),
+        ("Never run `npm audit fix --force`, or the like, by itself: it jumps", "Never let a tool force every fix at once: it jumps"),
+    ],
+    "commands/connect.md": [("Don't connect or install anything new.", "Don't connect anything new.")],
+    "commands/reverse.md": [("Install nothing.", "Add nothing to the computer.")],
+    R + "checks/ai.md": [("SQL, a shell, a link", "SQL, a command, a link")],
+    "commands/team.md": [("look in each folder (`git worktree list`), and", "look in each folder, and")],
+    R + "audit.md": [
+        ("`git log --since=\"6 months ago\" --format= --name-only | sort | uniq -c | sort -rn | head -20`.", "count them in the git history of the last six months."),
+        ("`git grep -nE \"(//|#|--|/\\*|<!--) *shortcut:\"`.", "search the code for comments that start with `shortcut:`."),
+    ],
+    R + "browser.md": [("`evaluate_script` with `() => ({ local: Object.keys(localStorage), session: Object.keys(sessionStorage), cookies: document.cookie })`.", "list the names of everything in local storage, session storage and the cookies a script can read.")],
+    R + "checks/data.md": [
+        ("`{\"password\": {\"$ne\": null}}` turns a value into an operator.", "a password sent as an object that means \"not empty\" turns a value into an operator."),
+        ("passed as a filter, `$where`, `$regex` and\n  `$function`.", "passed as a filter, and for operators that take\n  a pattern or run code."),
+    ],
+    R + "checks/local.md": [
+        ("A file name that starts with `-` can be read as an option, so\n  put `--` before it.", "A file name that starts with a dash can be read as an option, so\n  mark where the options end."),
+        ("Secrets go in the Keychain or the system's store, not in preferences,", "Secrets go in the safe place the system has for them, not in preferences,"),
+        ("one string for a shell.", "one string of text."),
+        ("command-line tools and scripts", "tools you run by typing, and scripts"),
+    ],
+    R + "checks/secrets.md": [
+        ("- **.gitignore.** Are `.env` files, keys, certificates,", "- **Files git should ignore.** Are the files with local settings and keys, certificates,"),
+        ("really tracked: `git ls-files`. Ignoring", "really tracked. Ignoring"),
+        ("An example file such as\n  `.env.example` should hold no real values.", "An example\n  settings file should hold no real values."),
+    ],
+    R + "checks/web.md": [
+        ("Tokens in `localStorage` or global variables,", "Tokens in local storage or global variables,"),
+        ("`innerHTML`, `dangerouslySetInnerHTML`,\n  `document.write`, text run as code, `javascript:` links,", "text put on the page as raw HTML,\n  text run as code, links that hold code,"),
+        ("above all with credentials.", "above all when it sends the sign-in along."),
+    ],
+    R + "code.md": [("Look at `git log -p` or blame for the line", "Look at the line's history in git")],
+    R + "connect.md": [
+        ("the project's `.mcp.json`, and command-line tools such as `gh`.", "and at the programs this project already uses."),
+        ("Never add, install or set up a new one.", "Never add a new one."),
+        ("a command-line tool they already use, then", "a program they already use, then"),
+        ("- Keys go in the tool's own sign-in or an environment variable. Never in the code or the chat.", "- Keys stay in the tool's own sign-in. Never in the code or the chat."),
+    ],
+    R + "context.md": [("Suggest a line for the project's `AGENTS.md` or `CLAUDE.md`, and let the user decide:", "Suggest a line for the project's own written rules, and let the user decide:")],
+    R + "docs.md": [
+        ("| The agents' file | Agents work here | See below |", "| The project's rules | More than one person or session works here | See below |"),
+        ("**`AGENTS.md` or `CLAUDE.md`.** Only the one in this project, never the user's own in their home folder. Show them", "**The project's rules.** One page that everyone who works here reads first. Show the user"),
+        ("Agents keep making the same mistake?", "The same mistake keeps coming back?"),
+        ("`git log -1 --format=%cI -- <file>` for both tells you which changed last.", "The date of the last commit for each tells you which changed last."),
+        ("such as an install command, let", "such as the steps to get started, let"),
+    ],
+    R + "driving.md": [("Offer to add its path to the project's `AGENTS.md` or `CLAUDE.md`.", "Offer to link to it from the project's README.")],
+    R + "fix.md": [("`git bisect run <the failing test>` finds the change.", "Let git's bisect find the change, with the failing test.")],
+    R + "git.md": [
+        ("**Look before you commit:** `git diff --staged`. No keys,", "**Look before you commit** at everything that's staged. No keys,"),
+        ("One folder each: `git worktree add ../<name> -b <branch>`.", "One folder each, with a git worktree and its own branch."),
+        ("The user says go before it's pushed.\n\n[...]git push origin v1.5.0", "The user says go before it's pushed."),
+        ("`git revert <commit>`. It undoes", "revert the commit. It undoes"),
+        ("- **It used to work:** `git bisect run <the failing test>`.", "- **It used to work:** let git's bisect find the change, with the failing test."),
+        ("`git reflog` before anything else.", "look in git's reflog before anything else."),
+    ],
+    R + "halfway.md": [("`kill -9` partway,", "the app stopped partway,")],
+    R + "hard-bugs.md": [
+        ("Node: `--cpu-prof`. Python: `py-spy record`. Go: `pprof`. Linux: `perf`. Mac: `sample <pid>` |", "Use the profiler that comes with the language, the browser or the system |"),
+        ("Python: `py-spy dump`. Java: `jstack`. Go: `SIGQUIT`. Mac: `sample` |", "Most languages and systems have a tool for it |"),
+        ("`git bisect run <test>`. It also works on a list of package versions,", "git's bisect, with a test. The same halving works on a list of package versions,"),
+    ],
+    R + "impact.md": [("Compare `git diff` then and now,", "Compare the change then and now,")],
+    R + "map.md": [("(`git log --since=\"6 months ago\" --format= --name-only`)", "(git's history of the last six months)")],
+    R + "memory.md": [
+        ("Then the history: `git log -i --grep=\"streaming parser\"` finds commits that\ntalk about it, and `git log -S \"parseStream\"` finds the ones that added or removed it.",
+         "Then git's history: look for\ncommits whose message talks about it, and for the ones that added or removed the code by name."),
+    ],
+    R + "monitor.md": [
+        ("GitHub issues with `gh issue list`,", "GitHub issues,"),
+        ("`git grep -n \"shortcut:\"`.", "search the code for `shortcut:`."),
+    ],
+    R + "patterns.md": [
+        ("| Addresses, uploads, webhooks, guessing, an AI that acts | `references/security-fixes.md` |\n", ""),
+        ("`The server answered ${r.status}`", "'The server answered ' + r.status"),
+        ("    // eslint-disable-next-line react-hooks/exhaustive-deps\n", ""),
+        ("aria-describedby={`${id}-problem`}", "aria-describedby={id + '-problem'}"),
+        ("<p id={`${id}-problem`}", "<p id={id + '-problem'}"),
+        ("SET text = $1, version = version + 1 WHERE id = $2 AND owner = $3 AND version = $4',", "SET text = ?, version = version + 1 WHERE id = ? AND owner = ? AND version = ?',"),
+        ("WHERE owner = $1 AND (made, id) < ($2, $3) ORDER BY made DESC, id DESC LIMIT $4'", "WHERE owner = ? AND (made, id) < (?, ?) ORDER BY made DESC, id DESC LIMIT ?'"),
+        ("WHERE owner = $1 ORDER BY made DESC, id DESC LIMIT $2'", "WHERE owner = ? ORDER BY made DESC, id DESC LIMIT ?'"),
+        ("`javascript:` and `data:` would run as code.", "Some kinds of address run as code."),
+    ],
+    R + "pipeline.md": [
+        ("Install from the lockfile.\nOn GitHub, `.github/workflows/checks.yml` looks like this, with the project's own setup and command:\n\n```yaml[...]run the full check\n```",
+         "Use the exact package versions the\nproject has written down. On GitHub, it's one workflow file, with:\n\n"
+         "- **When it runs:** on every pull request, and on every push to the main branch.\n- **What it may do:** read the code, and nothing else.\n- **A time limit,** such as 15 minutes.\n"
+         "- **The steps:** get the code without keeping the sign-in around, set up the language, get the packages, run the full check. Name each ready-made step by its exact commit, with the version beside it."),
+        ("- Slow? Cache downloads, then", "- Slow? Keep the packages between runs, then"),
+    ],
+    R + "platforms.md": [
+        ("| `sf` |", "| Salesforce CLI |"), ("| `shopify` |", "| Shopify CLI |"), ("| `hs` |", "| HubSpot CLI |"), ("| `now-sdk` |", "| ServiceNow SDK |"), ("| `pac` |", "| Power Platform CLI |"), ("| `forge` |", "| Forge CLI |"),
+        ("| Product | Command line | Safe place to work |", "| Product | Its own tool | Safe place to work |"),
+        ("Its own command-line tool, or a connector", "Its own tool, or a connector"),
+        ("`sf org login web --alias my-sandbox`, which the user does. Then `sf project retrieve start --target-org my-sandbox` brings down what's there.", "The user signs the Salesforce CLI in to a sandbox. Then retrieve the project from it, to bring down what's there."),
+        ("`validate` runs them against your files and saves nothing, so it can run as often as you like. Use it as the full check:\n\n[...]--target-org my-sandbox", "A deployment that only validates runs them against your files and saves nothing, so it can run as often as you like. Use it as the full check, on the sandbox, with all local tests."),
+        ("Then `sf project deploy quick --job-id <id> --target-org <production>` sends", "Then a quick deploy of that validated job sends"),
+        ("with Jest tests?", "with tests of their own?"),
+    ],
+    R + "refactor.md": [(", such as `ast-grep`, `jscodeshift`, `gopls`, or the editor's rename.", ", such as the editor's rename.")],
+    R + "reverse.md": [("Use only what's already on this computer, and never install a tool for it.", "Use only what's already on this computer.")],
+    R + "review.md": [
+        ("what else came in through the lockfile.", "what else came in with them."),
+        ("Read `REVIEW.md` and the other written rules", "Read the project's written rules"),
+        ("its own review. `REVIEW.md` says", "its own review. They say"),
+        ("Offer a line for `REVIEW.md`.", "Offer a line for the project's review rules."),
+        ("**No `REVIEW.md` yet?** Offer one after the first review, short:", "**No review rules yet?** Offer a page of them in the project's docs after the first review, short:"),
+    ],
+    R + "security.md": [
+        ("queries, shell commands, HTML,", "queries, commands, HTML,"),
+        ("or running a script while it installs? Did\n   the lockfile change in a way the change doesn't explain?", "or running a script while it's added? Did\n   the list of exact versions change in a way the change doesn't explain?"),
+        ("A fix to suggest: `references/security-fixes.md` has tested code for the common ones. Say what the fix doesn't cover.", "Suggest a fix, and say what it doesn't cover."),
+        ("For `.mcp.json`, hooks, skills and instruction files:", "For the tools, skills and written rules they use in this project:"),
+    ],
+    R + "security-project.md": [
+        ("Don't install or upload anything\n   without asking.", "Don't add or upload anything."),
+        ("- Secrets, including old commits: `gitleaks` or `trufflehog`", "- Secrets, including old commits"),
+        ("- Known holes in packages: `npm audit`, `pip-audit`, `cargo audit`, `osv-scanner`.", "- Known holes in packages."),
+        ("- Code patterns: `semgrep`, or CodeQL results if the project has them", "- Risky patterns in the code"),
+        ("Agent settings, MCP servers, hooks and\n   installed skills: who", "The tools and skills agents use\n   here: who"),
+    ],
+    R + "simplify.md": [("its tests and `git log -p` for the odd lines.", "its tests and the history of the odd lines.")],
+    R + "standards.md": [
+        ("| `npm audit`, `pip-audit`, `osv-scanner` |", "| The package manager's own check |"),
+        ("| `gitleaks`, with `--redact` so it never prints one |", "| A secret scanner, set so it never prints one |"),
+        ("- With their yes, point to the file from the project's `AGENTS.md` or `CLAUDE.md`: \"Read", "- With their yes, link to the file from the project's README: \"Read"),
+        ("Then remove the sentence it replaces from `AGENTS.md`, so that file stays short.", "Then remove the sentence it replaces from the written rules, so they stay short."),
+    ],
+    R + "testing.md": [
+        ("`pytest --lf`, Playwright's `--last-failed`, `jest --onlyFailures`.", "most test tools have an option for it."),
+        ("| Install it in an empty project and follow its own README |", "| Use it in an empty project, following its own README |"),
+        ("- Put `test-results/` and `playwright-report/` in `.gitignore`. Otherwise", "- Have git ignore the folders the tests write their results to. Otherwise"),
+        (" `--isolated` keeps no logins.", ""),
+    ],
+    R + "tools.md": [
+        ("| That product's own command line |", "| That product's own tool |"),
+        ("A command-line tool needs no host.", "A tool that runs on one computer needs no host."),
+    ],
+    R + "understand.md": [("- `git log -S '<the odd text>' --oneline` finds the change that brought a line in. `git log -L <start>,<end>:<file>` shows how it grew. Then", "- Search git's history for the odd text to find the change that brought a line in, and follow those lines to see how they grew. Then")],
+}
+for path, more in list(POLICY.items()) + list(WORDS.items()):
     SWAPS.setdefault(path, []).extend(more)

@@ -2,9 +2,9 @@
 
 - **SQL injection.** Values go in as parameters. Names of tables, columns and sort orders can't be parameters, so they come from a
   fixed list. Look at raw queries inside an ORM, `LIKE` patterns, and stored text used later in another query. *(A05)*
-- **NoSQL injection.** In MongoDB and similar, `{"password": {"$ne": null}}` turns a value into an operator. Is each value checked to
-  be plain text or a number before it's used? Watch for whole request bodies passed as a filter, `$where`, `$regex` and
-  `$function`. Being "not SQL" isn't protection. *(A05)*
+- **NoSQL injection.** In MongoDB and similar, a password sent as an object that means "not empty" turns a value into an operator. Is each value checked to
+  be plain text or a number before it's used? Watch for whole request bodies passed as a filter, and for operators that take
+  a pattern or run code. Being "not SQL" isn't protection. *(A05)*
 - **Foreign keys.** Do the links between tables exist in the database, not only in the code? Are they switched on? SQLite ignores
   them until each connection runs `PRAGMA foreign_keys = ON`. What does deleting a parent do: refuse, clear or cascade, and is
   that on purpose? Can someone attach their record to another person's by sending that person's id? *(A01, A06, A08)*

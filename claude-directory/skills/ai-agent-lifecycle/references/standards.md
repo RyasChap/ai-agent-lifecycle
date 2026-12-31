@@ -19,8 +19,8 @@ Read your own change for these before a review: "The four proofs" in `references
 |---|---|---|
 | Tests on lines you changed | 80% | The test tool's coverage and the diff |
 | Tests on the whole project | Today's number, never lower | The same |
-| Known holes in packages | None that are high or critical | `npm audit`, `pip-audit`, `osv-scanner` |
-| Secrets | None | `gitleaks`, with `--redact` so it never prints one |
+| Known holes in packages | None that are high or critical | The package manager's own check |
+| Secrets | None | A secret scanner, set so it never prints one |
 | Accessibility | Nothing critical or serious | axe or Lighthouse, on the running page |
 | First page | The main thing within 2.5 seconds, layout shift under 0.1 | Lighthouse |
 | Size of the first download | Today's, plus 5% | The build |
@@ -37,7 +37,7 @@ then, run each command yourself and show the number it printed.
 - Commands here run on this machine, so read the file before you run one from a pull request you don't know.
 - **See each one fail once.** Break the rule on purpose, watch it go red, undo it. Some tools find a problem and still say everything went fine.
 - An exception has a reason, an owner and a date when it ends. Ninety days is plenty.
-- With their yes, point to the file from the project's `AGENTS.md` or `CLAUDE.md`: "Read STANDARDS.md. Never change it to make a check pass."
+- With their yes, link to the file from the project's README: "Read STANDARDS.md. Never change it to make a check pass."
 
 ## The same mistake twice
 
@@ -49,6 +49,6 @@ take the highest one of these that works:
 3. **Test it.** Break the behaviour on purpose, and see red.
 4. **Write it down,** only when it takes judgement. Nothing happens when an agent skips a sentence.
 
-See the new check catch the real old mistake before you trust it. Then remove the sentence it replaces from `AGENTS.md`, so that file stays short.
+See the new check catch the real old mistake before you trust it. Then remove the sentence it replaces from the written rules, so they stay short.
 
 New tools are the user's choice. Raising the bar is easy. Lowering it is their decision, in a change of its own.

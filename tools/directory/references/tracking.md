@@ -9,7 +9,7 @@ All in `.ai-agent-lifecycle/`, in the project. Make one when you need it, not be
 
 | File | Holds | In git |
 |---|---|---|
-| `task.md` | The task that's open now | No: add it to the file that `git rev-parse --git-path info/exclude` names |
+| `task.md` | The task that's open now | No: have git ignore it on this computer only |
 | `spec.md`, `plan.md` | What the user wants, and the pieces | Yes |
 | `decisions.md` | Choices, with the reason and how to undo them | Yes |
 | `map/` | One file for each feature: `references/map.md` | Yes |
@@ -25,7 +25,7 @@ For anything bigger than a small fix. One task is one piece of the plan. Update 
 ```text
 # Reject empty uploads with a message
 Branch: empty-uploads, started from main at 4f2a1c9
-Full check: npm test
+Full check: the project's test command
 Risk: medium, because it takes a file from a person
 Approved: "yes, go ahead" (the user's own words. Only needed for high risk)
 
@@ -36,7 +36,7 @@ Approved: "yes, go ahead" (the user's own words. Only needed for high risk)
 - Mockup: skipped, the page already shows errors this way
 
 ## Checks
-- 8c1d2e7, npm test: 143 passed, 0 failed
+- 8c1d2e7, full check: 143 passed, 0 failed
 - 8c1d2e7, new test on the old code: failed, "expected an error, got 200"
 
 ## Tried by hand
@@ -46,7 +46,7 @@ Approved: "yes, go ahead" (the user's own words. Only needed for high risk)
 - 8c1d2e7, developer, fresh agent: approve. Couldn't check: very slow connections
 ```
 
-**Lost, resumed or starting a new session?** Read `task.md`, `plan.md`, `git status` and `git log --oneline -10`, in that order. Say what's done, what's missing and the one next step. If the notes and git disagree, git is right.
+**Lost, resumed or starting a new session?** Read `task.md`, `plan.md`, what git says isn't committed and the last ten commits, in that order. Say what's done, what's missing and the one next step. If the notes and git disagree, git is right.
 
 ## How risky is it?
 
@@ -69,7 +69,7 @@ Unsure between two? Take the higher one, and never lower it halfway.
 
 Small, and not high risk? One fresh agent takes every seat, one after the other. High risk, or 5 points and up? One fresh agent each, started together.
 
-**Which security checklists?** `references/checks/secrets.md` always. Then `web.md` for a website or server, `data.md` if it stores anything, `local.md` for an app, command-line tool or script, and `ai.md` if an AI model is
+**Which security checklists?** `references/checks/secrets.md` always. Then `web.md` for a website or server, `data.md` if it stores anything, `local.md` for an app, a tool or a script, and `ai.md` if an AI model is
 part of it, all in `references/checks/`.
 
 ## The four proofs
@@ -77,15 +77,9 @@ part of it, all in `references/checks/`.
 Commit first, so each result belongs to one version. Any change to the code after that makes the result old.
 
 1. **The full check.** Run the project's own command, once, on the finished version. Write down the commit, the command and the line with the totals.
-2. **No check made weaker.** Read `git diff <start> -- <test folders and settings>`. Look for a test that was deleted or skipped, a check taken out, an expected answer changed to match the
+2. **No check made weaker.** Read what changed in the tests and settings since the start. Look for a test that was deleted or skipped, a check taken out, an expected answer changed to match the
    code, a checker silenced, an error swallowed, or a limit loosened. Undo each, or tell the user the reason.
-3. **The new tests fail on the old code.** Otherwise they prove nothing:
-
-   ```text
-   git worktree add --detach ../old-version <start>
-   ```
-
-   Copy only the new and changed tests into `../old-version` and run just those there. They should fail because the behaviour is missing, not because an import is. Then `git worktree remove --force ../old-version`.
+3. **The new tests fail on the old code.** Otherwise they prove nothing. Check out the starting commit in a git worktree beside the project. Copy only the new and changed tests into it and run just those there. They should fail because the behaviour is missing, not because an import is. Then remove the worktree.
    All the code is new? Then break the main line behind each "done" point in that copy instead, and see a test catch it.
 4. **You used it yourself,** the way a person would: what you did, and what you saw.
 
@@ -98,7 +92,7 @@ You are a <role>. You did not write this change. Don't edit any file.
 Project: <folder>
 Goal: <goal>. Done means: <each line>
 Risk: <risk, and why>. The owner approved: "<their words>", or nothing yet
-The change: git diff <start> <commit>
+The change: everything from commit <start> to commit <commit>
 Already passed on this version: <command>. Don't run it again. Use the change the way a person would.
 Read the owner's choices in .ai-agent-lifecycle/spec.md, and the rules of these features: <map files>
 Follow this guide: <full path to the guide for the role>, and these checklists: <paths>
