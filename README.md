@@ -20,13 +20,15 @@
 
 <img src="docs/images/one.png" alt="One plugin for the entire job. Before you build: rival research, what reviews say, mockups, architecture plan. While it builds: code, tests, bug checks, security. Launch and after: deployments, user feedback, alerts, what's next." width="100%">
 
-Left alone, an agent tends to start writing code straight away. This makes it stop and ask first: who is it for, does it already exist, what could go wrong, and how will we know it works? You make the big calls.
+Left alone, an agent tends to start writing code straight away. For something new, this has it ask first: who is it for, does it already exist, what could go wrong, and how will we know it works? Your agent is told to get your yes before anything is merged or goes live.
+
+**Use all of it, or only the commands you need, alone or with a team.** Already building something, such as an app inside Salesforce or Power Platform? One command works in the project you have, with nothing to set up.
 
 It only loads the guide for the step you're on, so having everything in one place doesn't fill up your agent's memory.
 
 ## Start here
 
-You need git and Python 3.9 or later. It's free, there's no account, and its scripts only go online for the GitHub board, or to open a page you ask them to check.
+You need git and Python 3.9 or later. It's free, there's no account, and its scripts only go online for the GitHub board, to open a page you ask them to check, or to see what your teammates pushed.
 
 1. Install it. This works for more than 70 agents, needs [Node](https://nodejs.org), and asks which of yours to add it to:
 
@@ -214,6 +216,17 @@ You say yes to the plan. Then the agents build at the same time, each on its own
 
 A team finishes sooner, but it uses your plan or credits faster too, because every builder and reviewer is an agent of its own. It tells you roughly how many runs to expect before you say yes. Not in a hurry? The loop does the same work one story at a time.
 
+### Work on it with other people
+
+Each person has their own copy of the project and their own agent. One can use Claude Code and another Codex or Cursor. Ask for it once, *"set this up for the three of us"*, and:
+
+- **You see who has what.** Start a piece and the plan says it's yours. A teammate's agent sees that as soon as you push, and offers them something else.
+- **You share the thinking.** The spec, the plan, the decisions and the map are files in your project, so nobody's agent starts from zero.
+- **You choose who says yes** to risky plans and releases. Their name goes with it.
+- **Your own rules win.** Write down how your team works, and every agent follows the same page.
+
+One person's checks never count for someone else: a teammate still looks before you merge. It works through git, so there's no server and no account, and nobody sees a piece until it's pushed. [How it works](skills/ai-agent-lifecycle/references/sharing.md).
+
 ### You can follow it on a board
 
 <img src="docs/images/board.png" alt="Follow the work on a sprint board. An example with four columns. Todo: Search. Building: Discount codes. Waiting for you: Pay by card. Done: Sign in, Cart." width="100%">
@@ -312,7 +325,7 @@ None come built in, you don't need all of them, and whatever you already use win
 
 It suggests at most two, says what each could see or change, and connects nothing until you say yes. It also plans the services your idea itself needs, such as payments or sign-in.
 
-**Building inside Salesforce, Shopify or a product like them?** Your agent uses that product's own command line, MCP server or connector. It works in a test copy, runs the tests there, and touches the live one only after your yes. [How that works](skills/ai-agent-lifecycle/references/platforms.md).
+**Building inside Salesforce, Power Platform, Shopify or a product like them?** Your agent uses that product's own command line, MCP server or connector. It works in a test copy, runs the tests there, and touches the live one only after your yes. [How that works](skills/ai-agent-lifecycle/references/platforms.md).
 
 ### It tries your idea, not just its tests
 

@@ -2394,6 +2394,168 @@ else:
                     self.assertIn(word, p.stdout)
 
 
+class Sharing(Repo):
+    """Two people, each with their own copy of one project."""
+    PLAN = ".ai-agent-lifecycle/plan.md"
+    TEXT = ("# Plan\n- [ ] Pay by card (3 points) [payments]\n  Done: a card is charged once\n"
+            "- [ ] Send a receipt (2 points) [email]\n  Done: an email arrives\n")
+
+    def share(self, *extra):
+        self.git("config", "user.name", "Ana")
+        self.write(self.PLAN, self.TEXT)
+        self.pt("share", *extra)
+        self.commit("plan")
+        self.git("branch", "-f", "main", "work")
+        self.hub, self.ana, self.ben = self.dir + "/.git/hub.git", self.dir, self.dir + "/.git/ben"
+        self.git("clone", "-q", "--bare", self.dir, self.hub)
+        self.git("--git-dir", self.hub, "symbolic-ref", "HEAD", "refs/heads/main")
+        self.git("remote", "add", "origin", self.hub)
+        self.git("fetch", "-q")
+        self.git("clone", "-q", "-b", "main", self.hub, self.ben)
+        self.at(self.ben)
+        self.git("config", "user.name", "Ben")
+        self.at(self.ana)
+
+    def read(self, path):
+        with open(os.path.join(self.dir, path), encoding="utf-8") as f:
+            return f.read()
+
+    def at(self, person):
+        self.dir = person
+
+    def take(self, piece, branch):
+        self.git("checkout", "-q", "-b", branch, "origin/main")
+        said = self.pt("start", piece)
+        self.git("commit", "-q", "-m", "Take", "--", self.PLAN)
+        self.git("push", "-q", "-u", "origin", branch)
+        return said
+
+    def test_a_piece_someone_took_is_not_offered_or_started_twice(self):
+        self.share()
+        self.assertIn("git push -u origin pay", self.take("Pay by card", "pay"))
+        self.assertIn("(taken by Ana) [payments]", self.git("show", "HEAD:" + self.PLAN))
+        self.at(self.ben)
+        out = self.pt("next")
+        self.assertIn("Taken: Pay by card. Ana is building it on the branch pay", out)
+        self.assertIn("Next in the plan: Send a receipt (2 points) [email] (1 left)", out)
+        self.git("checkout", "-q", "-b", "mine")
+        self.assertIn("Ana is building it", self.pt("start", "Pay by card", code=2))
+        self.assertIn("Started", self.pt("start", "Pay by card", "--take-over"))
+        self.assertIn("(taken by Ben)", self.read(self.PLAN))
+
+    def test_two_people_in_one_file(self):
+        self.share()
+        self.take("Pay by card", "pay")
+        self.write("shop.py", NEW_APP)
+        self.commit("ana")
+        self.git("push", "-q", "origin", "pay")
+        self.at(self.ben)
+        self.git("checkout", "-q", "-b", "receipt")
+        self.start("--force")
+        self.good_change()
+        self.pt("whole", "it's a small fix the plan never had")
+        self.pt("check")
+        self.pt("bite")
+        self.approve()
+        self.assertIn("Ana changes shop.py too, for: Pay by card", self.pt("ready"))
+
+    def test_a_branch_first_and_a_name_that_comes_off_again(self):
+        self.share()
+        self.git("checkout", "-q", "main")
+        self.assertIn("make a branch first", self.pt("start", "Pay by card", code=2))
+        self.take("Pay by card", "pay")
+        self.pt("finish", "--drop")
+        self.assertNotIn("taken", self.read(self.PLAN))
+
+    def test_a_piece_handed_out_in_the_plan(self):
+        self.share()
+        self.git("checkout", "-q", "main")
+        self.write(self.PLAN, self.TEXT.replace("(3 points)", "(3 points) (taken by Ben)"))
+        self.commit("hand out")
+        self.git("push", "-q", "origin", "main")
+        self.assertIn("The plan gives it to Ben", self.pt("next"))
+        self.at(self.ben)
+        self.git("pull", "-q")
+        self.assertIn("Next in the plan: Pay by card", self.pt("next"))
+        self.git("checkout", "-q", "-b", "pay")
+        self.pt("start", "Pay by card")
+
+    def test_finished_and_merged_pieces_are_gone_for_everyone(self):
+        self.share()
+        self.take("Pay by card", "pay")
+        self.write(self.PLAN, self.read(self.PLAN).replace("[ ] Pay", "[x] Pay"))
+        self.commit("done")
+        self.git("push", "-q", "origin", "pay:main")
+        self.at(self.ben)
+        self.assertNotIn("Pay by card", self.pt("next"))
+        self.git("checkout", "-q", "-b", "pay-too")
+        self.assertIn("already built this", self.pt("start", "Pay by card", code=2))
+
+    def decide(self, what):
+        return self.pt("decide", what, "--choice", "a", "--why", "b", "--undo", "c")
+
+    def test_two_decisions_with_one_number(self):
+        self.share()
+        self.decide("The first one?")
+        self.commit("first")
+        self.git("push", "-q", "origin", "HEAD:main")
+        self.at(self.ben)
+        self.git("pull", "-q")
+        self.git("checkout", "-q", "-b", "receipt")
+        self.pt("start", "Send a receipt")
+        self.assertIn("D-002", self.decide("Which mail service?"))
+        self.assertIn("D-003", self.pt("decide", "Mail again?", "--choice", "a", "--why", "b", "--undo", "c", "--replaces", "D-002"))
+        self.commit("ben")
+        self.at(self.ana)
+        self.assertIn("D-002", self.decide("Round prices?"))
+        self.commit("ana")
+        self.git("push", "-q", "origin", "HEAD:main")
+        self.at(self.ben)
+        self.git("fetch", "-q")
+        subprocess.run(["git", "merge", "-q", "origin/main"], cwd=self.dir, env=self.env, capture_output=True)  # a conflict: both added at the top
+        out = self.pt("sync")
+        self.assertIn("Kept both sides", out)
+        self.assertIn("Your D-002 is now D-004", out)
+        self.git("commit", "-q", "-m", "merge")
+        self.assertIn("Now comparing with", self.pt("sync"))
+        text = self.read(".ai-agent-lifecycle/decisions.md")
+        self.assertEqual(sorted(re.findall(r"^## (D-\d+: .*)", text, re.M)), ["D-001: The first one?", "D-002: Round prices?", "D-003: Mail again?", "D-004: Which mail service?"])
+        self.assertTrue(all(len(re.findall("^- (?:Chose|Why|To undo):", x, re.M)) == 3 for x in text.split("\n## ")[1:]), text)
+        self.assertIn("- Replaces: D-004", text)
+        self.assertIn("agent, with Ben", text.split("D-004: ")[1])
+        self.assertIn("agent, with Ana", text.split("D-002: ")[1].split("##")[0])
+        self.assertNotIn("<<<<", text)
+
+    def test_whose_yes_counts(self):
+        self.share("--approvers", "Ana, Cy")
+        self.at(self.ben)
+        self.git("checkout", "-q", "-b", "pay")
+        self.pt("start", "Pay by card")
+        self.assertIn("Ask one of: Ana, Cy", self.pt("approve", "yes", code=1))
+        self.pt("approve", "yes, go", "--by", "ana")
+        self.assertIn("Ask one of", self.pt("release", "1.0", "--undo", "u", "--watch", "w", "--go", "go", code=1))
+
+    def test_a_colleagues_branch_with_my_own_task_still_open(self):
+        self.share()
+        self.take("Pay by card", "pay")
+        self.git("checkout", "-q", "-b", "other", "origin/main")
+        self.assertIn("belongs to the branch pay, and you're on other", self.pt("next"))
+
+    def test_alone_nothing_changes(self):
+        self.write(self.PLAN, self.TEXT)
+        self.commit("plan")
+        self.assertNotIn("share", self.pt("next"))
+        self.pt("start", "Pay by card")
+        self.assertNotIn("taken", self.read(self.PLAN))
+        self.pt("finish", "--drop")
+        self.env.update(GIT_AUTHOR_NAME="Ben", GIT_AUTHOR_EMAIL="ben@example.com")
+        self.write("x.txt", "x")
+        self.commit("someone else")
+        self.assertIn("More than one person", self.pt("next"))
+        self.pt("used", "--no", "sharing")
+        self.assertNotIn("More than one person", self.pt("next"))
+
+
 class Recall(Repo):
     def test_a_replaced_decision_stays_and_points_to_the_new_one(self):
         self.pt("decide", "Which sign-in?", "--choice", "email codes", "--why", "nothing to remember", "--undo", "swap it")

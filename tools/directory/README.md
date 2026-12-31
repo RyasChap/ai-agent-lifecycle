@@ -2,9 +2,11 @@
 
 *Take your idea to launch, one step at a time.*
 
-Left alone, an AI agent tends to start writing code straight away. This plugin makes it stop and ask first: who is it for, does it already exist, what could go wrong, and how will we know it works? Then it helps with the plan, the mockups, the code, the tests, the reviews, the launch and what happens after. You make the big calls.
+Left alone, an AI agent tends to start writing code straight away. For something new, this plugin has it ask first: who is it for, does it already exist, what could go wrong, and how will we know it works? Then it helps with the plan, the mockups, the code, the tests, the reviews, the launch and what happens after. Your agent is told to get your yes before anything is merged or goes live.
 
-It's one skill with a guide for each job, and 43 slash commands. Your agent reads only the guide it needs.
+Use all of it, or only the commands you need, alone or with a team. Already building something, such as an app inside Salesforce or Power Platform? One command, such as `/lifecycle:review`, works in the project you have, with nothing to set up.
+
+It's one skill with a guide for each job, and 43 slash commands. Your agent reads only the guides it needs.
 
 ## Try it
 
@@ -60,6 +62,7 @@ Start wherever you are, and stop when you have what you need. Validate, Scope, D
 | Go live and stay live | `/lifecycle:pipeline`, `/lifecycle:rollout`, `/lifecycle:alerts` |
 | Price it, and get found | `/lifecycle:pricing`, `/lifecycle:seo` |
 | Remember what was decided | `/lifecycle:map`, `/lifecycle:recall`, `/lifecycle:docs` |
+| Work with other people | Ask in words: *"Set this up for the three of us"* |
 | Decide, or keep going | `/lifecycle:committee`, `/lifecycle:loop`, `/lifecycle:team`, `/lifecycle:update` |
 | Tidy branches, or use the tools you have | `/lifecycle:git`, `/lifecycle:connect` |
 

@@ -2,11 +2,12 @@
 """lifecycle: keeps track of where the work is, and ties every check to the exact version it was run on.
 
 Standard library only, Python 3.9+. Run `lifecycle.py help` for the commands.
-State lives inside .git, so it never dirties the project. Nothing here uses the network.
+State lives inside .git, so it never dirties the project. Only the board and, on a shared project, `git fetch` use the network.
 """
 import argparse
 import contextlib
 import fnmatch
+import functools
 import hashlib
 import json
 import os
@@ -878,6 +879,9 @@ def plan_pieces():
         return []
     with open(PLAN, encoding="utf-8") as f:
         left = re.findall(r"^\s*[-*] \[ \] (.+)$", f.read(), re.M)
+    if shared():
+        gone = set(taken()) | merged_cards()[1]
+        left = [x for x in left if cards("- [ ] " + x)[0]["title"] not in gone]
     return [(x, [s.strip().lower() for s in tag.group(1).split(",")] if tag else [])
             for x in left for tag in [re.search(r"\[([^\]]+)\]\s*$", x)]]
 
@@ -887,7 +891,7 @@ def side_by_side(m, pieces, files, busy=()):
     def apart(a, b):
         return (a is not b and "shared" not in (a["status"], b["status"]) and not linked(m, a, b)
                 and not any(covers(a["code"], p) and covers(b["code"], p) for p in files))
-    picked, before = [], [slugs for _, slugs in busy]
+    picked, before = [], [slugs for _, slugs in busy] + [[s for s in x["features"] if s in m] for x in taken().values()]
     for text, slugs in pieces:
         if not slugs or any(s not in m for s in slugs):
             if not before:
@@ -982,6 +986,181 @@ def cmd_map(a):
     found = map_problems(m, files)
     if found:
         print("\n%d thing%s on the map no longer true: lifecycle map --check" % (len(found), " is" if len(found) == 1 else "s are"))
+
+
+# ---------- several people on one project ----------
+
+def shared():
+    return bool(load(CONFIG, {}).get("shared"))
+
+
+def me():
+    return re.sub(r"[()\[\]\s]+", " ", git("config", "user.name", check=False).stdout).strip() or "someone"
+
+
+@functools.lru_cache(maxsize=None)
+def fresh():
+    """See what the others pushed. Offline is fine, as long as we say so."""
+    if git("remote", "get-url", "origin", check=False).returncode:
+        return "There's no origin to compare with, so nobody else's work shows here."
+    try:
+        p = subprocess.run(["git", "fetch", "-q", "origin"], capture_output=True, text=True, timeout=30, stdin=subprocess.DEVNULL, env=dict(os.environ, GIT_TERMINAL_PROMPT="0"))
+        return "" if p.returncode == 0 else "Couldn't reach origin, so somebody may have pushed something newer."
+    except subprocess.TimeoutExpired:
+        return "Origin didn't answer, so somebody may have pushed something newer."
+
+
+@functools.lru_cache(maxsize=None)
+def taken():
+    """{title: {who, branch, when, features}} for pieces that the main branch gives to someone else, or that are being built on another branch."""
+    found, main = {}, "origin/" + default_branch()
+    if not shared() or git("rev-parse", "-q", "--verify", main, check=False).returncode:
+        return found
+    here, merged = "origin/" + git("rev-parse", "--abbrev-ref", "HEAD"), merged_cards()[1]
+    plan = cards(git("show", "%s:%s" % (main, PLAN), check=False).stdout)
+    old = {c["title"]: c["who"] for c in plan}
+    for c in plan:  # handed out in the plan itself, before there's a branch
+        if c["who"] and c["who"].lower() != me().lower() and not c["ticked"]:
+            found[c["title"]] = {"who": c["who"], "branch": main[7:], "when": "", "features": c["features"]}
+    rows = git("for-each-ref", "--no-merged", main, "--sort=-committerdate", "--format=%(refname:short)%09%(committerdate:relative)", "refs/remotes/origin").splitlines()
+    for ref, when in (row.split("\t") for row in rows):
+        if ref in (here, main, "origin", "origin/HEAD"):
+            continue
+        for c in cards(git("show", "%s:%s" % (ref, PLAN), check=False).stdout):
+            if c["who"] and c["title"] not in merged and c["who"] != old.get(c["title"]):
+                found.setdefault(c["title"], {"who": c["who"], "branch": ref[7:], "when": when, "features": c["features"]})
+    return found
+
+
+def claim(title, who):
+    """Write who is building a piece in its line of the plan, or take the name out."""
+    with open(PLAN, encoding="utf-8") as f:
+        lines = f.read().split("\n")
+    c = next(c for c in plan_cards() if c["title"] == title)
+    line = re.sub(r" \(taken by [^)]*\)", "", lines[c["line"]])
+    lines[c["line"]] = put(line, "taken by " + who) if who else line
+    with open(PLAN, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines))
+
+
+def whose(x):
+    return "%s is building it on the branch %s, last pushed %s" % (x["who"], x["branch"], x["when"]) if x["when"] else "The plan gives it to " + x["who"]
+
+
+def others_lines():
+    return ["Taken: %s. %s" % (title, whose(x)) for title, x in taken().items()]
+
+
+def overlaps(files):
+    """Files this change shares with a piece someone else is building."""
+    main, out = "origin/" + default_branch(), []
+    for title, x in taken().items():
+        if x["when"]:
+            both = sorted(set(files) & set(git("diff", "--name-only", "%s...origin/%s" % (main, x["branch"])).splitlines()))
+            if both:
+                out.append("%s changes %s too, for: %s. Whichever merges second needs care" % (x["who"], few(both), title))
+    return out
+
+
+def sharing_hint():
+    """One line, when a project has more than one person in it and isn't set up for that. Silent once they've said no."""
+    if shared() or turned_down("sharing"):
+        return ""
+    names, mails = set(), set()
+    for row in git("log", "--since=90.days", "-n", "500", "--format=%an%x09%ae", check=False).stdout.splitlines():
+        name, mail = row.split("\t")
+        if "[bot]" not in name and "noreply@anthropic" not in mail and name not in names and mail not in mails:
+            names.add(name)
+            mails.add(mail)
+    return ("More than one person works here. `lifecycle share` lets their agents see who is building what. Offer it once: references/sharing.md. "
+            'If they say no: lifecycle used --no sharing') if len(names) > 1 else ""
+
+
+def said_by(by):
+    """Whose yes this is. Alone, there's only one person it can be."""
+    allowed = load(CONFIG, {}).get("approvers", [])
+    by = " ".join((by or (me() if shared() else "")).split())
+    if allowed and by.lower() not in [x.lower() for x in allowed]:
+        raise Problem('%s can\'t give this yes here. Ask one of: %s. Then add --by "<their name>"' % (by or "Nobody named", ", ".join(allowed)))
+    return by
+
+
+def settle_lists():
+    """In a merge that stopped: everyone adds at the top of the same lists, so git sees a conflict where there is none. Keeps every entry whole."""
+    said = []
+    for path in (DECISIONS, RELEASES, LATER):
+        stages = {row.split()[2]: row.split()[1] for row in git("ls-files", "-u", "--", path).splitlines()}
+        if not {"2", "3"} <= set(stages):
+            continue
+        cut = r"^(?=## )" if path != LATER else r"(?<=\n)"
+        old, one, two = ([x.rstrip("\n") for x in re.split(cut, git("cat-file", "-p", stages[n]) + "\n", flags=re.M)] if n in stages else [] for n in "123")
+        name = lambda x: x.split("\n")[0]
+        was, a, b = ({name(x): x for x in side} for side in (old, one, two))
+        out = []
+        for key in [k for k in a if k not in b and k not in was] + list(b):
+            x, y, z = a.get(key), b.get(key), was.get(key)
+            if None in (x, y):
+                if z is None:  # new on one side
+                    out.append(x or y or "")
+                continue  # or taken out on one
+            out.append(y if x in (y, z) else x if y == z else "\n".join(y.split("\n") + [line for line in x.split("\n") if line not in y.split("\n")]))
+        head = [x for x in out if not x.startswith("## ")] if path != LATER else out
+        body = [x for x in out if x.startswith("## ")] if path != LATER else []
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(("\n\n".join(head + body) if body else "\n".join(head)) + "\n")
+        git("add", "--", path)
+        said.append("Kept both sides of %s" % path)
+    return said
+
+
+def settle_numbers(ref):
+    """Two people can both log a D-012 before they see each other's. The one that isn't merged yet gets the next free number."""
+    said = []
+    for path, letter in ((DECISIONS, "D"), (RELEASES, "R")):
+        if not os.path.exists(path):
+            continue
+        head = r"^## %s-(\d+): (.*)$" % letter
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+        theirs = {n: title for n, title in re.findall(head, git("show", "%s:%s" % (ref, path), check=False).stdout, re.M)}
+        parts, after = re.split(r"^(?=## )", text, flags=re.M), max([int(n) for n in re.findall(head.replace(": (.*)$", ":"), text, re.M)] or [0])
+        for i, part in reversed(list(enumerate(parts))):  # oldest first
+            found = re.match(head, part, re.M)
+            if found and theirs.get(found.group(1), found.group(2)) != found.group(2):
+                after += 1
+                old, new = "%s-%s" % (letter, found.group(1)), "%s-%03d" % (letter, after)
+                parts[i] = part.replace(old, new, 1)
+                parts = [re.sub(r"(- Replaced by: )%s(?= on)" % old, r"\g<1>" + new, x) if "- Replaces: " + x[3:8] in part else x for x in parts]
+                ours = lambda x: (re.match(head, x, re.M) or [""])[0] not in ["## %s-%s: %s" % (letter, n, title) for n, title in theirs.items()]
+                parts = [re.sub(r"(- Replaces: )%s\b" % old, r"\g<1>" + new, x) if ours(x) else x for x in parts]
+                said.append("Your %s is now %s, because someone else's %s was merged first: %s" % (old, new, old, found.group(2)))
+        new = "".join(x if x.endswith("\n\n") or x is parts[-1] else x.rstrip("\n") + "\n\n" for x in parts)
+        if new != text:
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(new)
+    return said
+
+
+def cmd_share(a):
+    """Several people, each with their own copy and their own agent. Turns it on, then says who is on what."""
+    cfg = config()
+    if a.off or a.approvers is not None or not cfg.get("shared"):
+        cfg["shared"] = not a.off
+        if a.approvers is not None:
+            cfg["approvers"] = [x.strip() for x in a.approvers.split(",") if x.strip()]
+        if not cfg.get("approvers"):
+            cfg.pop("approvers", None)
+        save(CONFIG, cfg)
+        if a.off:
+            print("Off. Commit %s, so it's off for everyone." % CONFIG)
+            return
+        print("This project is shared now. Commit %s, and get it merged, so it holds for everyone.\n"
+              "Yes to risky plans and releases: %s. How it works, and how the others get the skill: references/sharing.md"
+              % (CONFIG, ", ".join(cfg.get("approvers", [])) or "anyone, with their name on it"))
+        return
+    print("\n".join([x for x in [fresh()] if x] + (others_lines() or ["Nobody else has pushed a piece they're building."])))
+    if cfg.get("approvers"):
+        print("Yes to risky plans and releases: " + ", ".join(cfg["approvers"]))
 
 
 # ---------- what is still missing ----------
@@ -1155,6 +1334,8 @@ def cmd_init(a):
                          "deleting or migrating people's data", "privacy promises", "publishing, releasing or messaging anyone",
                          "changing something the owner already approved"]}
     os.makedirs(".ai-agent-lifecycle", exist_ok=True)
+    if a.force:  # new commands, same people and same rules
+        cfg = {**load(CONFIG, {}), **cfg}
     save(CONFIG, cfg)
     if not os.path.exists(DECISIONS):
         with open(DECISIONS, "w", encoding="utf-8") as f:
@@ -1224,13 +1405,13 @@ def cards(text):
             words = found.group(2)
             number = re.search(r"\(#(\d+)\)", words)
             title = re.sub(r"\s*\[[^\]]+\]\s*$", "", words)
-            title = re.sub(r"\s*\((?:#\d+|waiting[^)]*|\d+ points?|bug|chore|feature|sprint \d+|%s)\)" % PROMISES, "", title)
+            title = re.sub(r"\s*\((?:#\d+|waiting[^)]*|taken by [^)]*|\d+ points?|bug|chore|feature|sprint \d+|%s)\)" % PROMISES, "", title)
             title, _, done = title.partition(" Done: ")
             tag = re.search(r"\[([^\]]+)\]\s*$", words)
             out.append({"line": i, "promises": [x for group in re.findall(r"\((%s)\)" % PROMISES, words) for x in re.findall(r"S\d+", group)],
                         "features": [x.strip().lower() for x in tag.group(1).split(",")] if tag else [],
                         "points": int((re.search(r"\((\d+) points?\)", words) or [0, 0])[1]), "kind": (re.search(r"\((bug|chore|feature)\)", words) or [0, "feature"])[1],
-                        "sprint": int((re.search(r"\(sprint (\d+)\)", words) or [0, 0])[1]), "story": [], "ticked": found.group(1) != " ", "waiting": "(waiting" in words, "title": title.strip().rstrip(".")[:200],
+                        "sprint": int((re.search(r"\(sprint (\d+)\)", words) or [0, 0])[1]), "story": [], "ticked": found.group(1) != " ", "waiting": "(waiting" in words, "who": (re.search(r"\(taken by ([^)]*)\)", words) or [0, ""])[1], "title": title.strip().rstrip(".")[:200],
                         "done": done.strip(), "number": int(number.group(1)) if number else None})
         elif out and re.match(r"\s+[-*]? *[A-Z][a-z]+: \S", line):  # the story under it: "Story: ...", "Done: ...", "Build: ..."
             out[-1]["story"].append(line.strip(" \t-*"))
@@ -1480,6 +1661,8 @@ def sync_board(cfg, create, drift=None, asks=None, why="", dropped=None):
             continue
         if c["ticked"]:
             want = DONE if c["number"] in merged or c["title"] in titles else REVIEW
+        elif c["title"] in taken() and c["number"] in here and not (t and is_task(c, t)):
+            continue  # somebody else moves that one
         elif t and is_task(c, t):
             want = REVIEW if not todo else WAITING if any("owner" in how for _, how in todo) else BUILDING
         else:
@@ -1915,6 +2098,9 @@ def standing(cfg):
             if os.path.isdir(p["path"]):
                 with in_folder(p["path"]):
                     mark = tree_now()
+        elif c["title"] in taken():
+            state, mark = "building", taken()[c["title"]]["when"]
+            c["other"] = taken()[c["title"]]["who"]
         elif c["ticked"]:
             state = "in review"
         elif c["waiting"]:
@@ -1952,6 +2138,8 @@ def cmd_update(a):
             save(BOARD, b)
         if not b.get("updates"):
             raise Problem('ask the user first: this writes updates on %s, for anyone who can see it. Then add --go "<their words>", once' % b["url"], USAGE)
+    if shared() and fresh():
+        print(fresh() + "\n")
     rows = standing(cfg)
     if not rows and not promises()[0]:
         raise Problem("there's nothing to follow yet. Write the spec and the plan first", USAGE)
@@ -1975,7 +2163,7 @@ def cmd_update(a):
         pieces[c["title"]] = {"state": state, "mark": mark, "since": was["since"] if same else now}
         if old["at"] and was.get("state") != state:
             news.append("%s: %s" % (c["title"], state if was else "new in the plan, " + state))
-        if state == "building" and now - pieces[c["title"]]["since"] >= STUCK:
+        if state == "building" and "other" not in c and now - pieces[c["title"]]["since"] >= STUCK:
             stuck.append("%s: nothing has changed for %d minutes" % (c["title"], (now - pieces[c["title"]]["since"]) // 60))
     clock = lambda at: time.strftime("%H:%M" if now - at < 12 * 3600 else "%b %d, %H:%M", time.localtime(at))
     count = [state for _, state, _ in rows].count("merged")
@@ -1993,7 +2181,7 @@ def cmd_update(a):
     part("Stuck", stuck)
     part("Out, with no Help line on the map for someone who gets stuck", sorted({m[slug]["name"] for c, state, _ in rows if state == "merged"
          for slug in c["features"] if slug in m and m[slug]["status"] in ("live", "building") and not m[slug]["help"]}))
-    part("Building now", [c["title"] for c, state, _ in rows if state == "building"])
+    part("Building now", [c["title"] + (" (%s)" % c["other"] if "other" in c else "") for c, state, _ in rows if state == "building"])
     part("Checked, waiting to be merged", [c["title"] for c, state, _ in rows if state == "in review"])
     part("Next", [c["title"] for c, state, _ in rows if state == "todo"][:3])
     if rows and count == len(rows) and not missed:
@@ -2029,6 +2217,18 @@ def cmd_start(a):
                       "Whole: <why>" % story["points"], USAGE)
     if not a.done:
         raise Problem('say how we will know it works: --done "<something you can observe>"', USAGE)
+    mine = shared() and story and not story["ticked"] and git("rev-parse", "--abbrev-ref", "HEAD") != default_branch()
+    if shared() and story:
+        note = fresh()
+        if note:
+            print(note)
+        if not story["ticked"] and story["title"] in merged_cards()[1]:
+            raise Problem("somebody already built this, and it's merged. Bring your copy up to date", USAGE)
+        other = taken().get(story["title"])
+        if other and not a.take_over:
+            raise Problem("this one is taken. %s. Pick another piece, or ask them. They handed it to you? Work on their branch, or add --take-over" % whose(other), USAGE)
+        if not mine and not story["ticked"]:
+            raise Problem("make a branch first, so the others can see who has this piece", USAGE)
     risk, asked = a.risk, []
     if t:  # the next piece of the same work: what was risky about it still is
         asked = t.get("asked", [])
@@ -2049,6 +2249,11 @@ def cmd_start(a):
     print("Started: %s\nBase: %s" % (a.goal, short(base)))
     for line in story["story"] if story else []:
         print("  " + line)
+    if mine:
+        claim(story["title"], me())
+        if not team_here():  # there, the lead pushes for everyone
+            print("The plan says you have it now. The others see that once it's pushed, so do it before you build, if the user lets you push:\n"
+                  '  git commit -m "Take: %s" -- %s && git push -u origin %s' % (story["title"].replace('"', "'"), PLAN, branch))
     left = [c for c in plan_cards() if not c["ticked"]]
     if len(left) > 1 and not story:
         print("The plan has %d pieces left, and this isn't one of them. Building one? Start it by its name, such as: %s" % (len(left), left[0]["title"]))
@@ -2062,8 +2267,9 @@ def cmd_start(a):
         print("High risk%s: show the owner the plan before writing code." % ("" if a.risk == "high" else ", carried over"))
     for name in a.feature:
         print("\n" + feature_text(m, m[name.lower()], project_files()))
-    if map_hint(m, config()):
-        print(map_hint(m, config()))
+    for hint in (map_hint(m, config()), sharing_hint()):
+        if hint:
+            print(hint)
     if os.path.isdir(CODE_MAP) and shutil.which("graphify"):
         wrong = refresh_code_map()
         print("The code map couldn't be refreshed, so don't rely on it: " + wrong if wrong else "The code map is up to date.")
@@ -2079,6 +2285,15 @@ def cmd_sync(a):
         ref = "origin/" + ref
     if git("rev-parse", "--abbrev-ref", "HEAD") == default_branch():
         raise Problem("you are on %s. This is for a branch that has merged it" % default_branch(), USAGE)
+    said = settle_lists() + settle_numbers(ref)
+    if said:
+        print("\n".join(said))
+    left = git("diff", "--name-only", "--diff-filter=U").splitlines()
+    if left or os.path.exists(git("rev-parse", "--git-path", "MERGE_HEAD")):
+        if said:
+            git("add", "--", *[p for p in (DECISIONS, RELEASES) if os.path.exists(p)])
+        print("%s, then commit the merge and run lifecycle sync again." % ("Still a conflict in %s. Settle that" % few(left) if left else "Look it over"))
+        return
     base = git("merge-base", ref, "HEAD")
     if git("merge-base", "--is-ancestor", t["base"], base, check=False).returncode:
         raise Problem("this task began on commits that aren't in %s, so its starting point has to stay" % ref)
@@ -2410,8 +2625,8 @@ def cmd_answer(a):
 
 
 def cmd_approve(a):
-    t = task()
-    t["approved"] = a.words
+    t, by = task(), said_by(a.by)
+    t["approved"] = "%s: %s" % (by, a.words) if by else a.words
     save(task_file(), t)
     print("Recorded the owner's approval.")
 
@@ -2419,11 +2634,15 @@ def cmd_approve(a):
 def cmd_decide(a):
     config()
     text = open(DECISIONS, encoding="utf-8").read() if os.path.exists(DECISIONS) else "# Decisions\n"
-    taken = [text]  # other agents may be logging theirs in other worktrees
+    seen = [text]  # other agents may be logging theirs in other worktrees
     for path in re.findall(r"^worktree (.+)$", git("worktree", "list", "--porcelain"), re.M):
         with contextlib.suppress(OSError):
-            taken.append(open(os.path.join(path, DECISIONS), encoding="utf-8").read())
-    number = max([int(n) for n in re.findall(r"^## D-(\d+)", "\n".join(taken), re.M)] or [0]) + 1
+            seen.append(open(os.path.join(path, DECISIONS), encoding="utf-8").read())
+    if shared():
+        fresh()
+        for ref in git("for-each-ref", "--format=%(refname)", "refs/remotes/origin").splitlines():
+            seen.append(git("show", "%s:%s" % (ref, DECISIONS), check=False).stdout)
+    number = max([int(n) for n in re.findall(r"^## D-(\d+)", "\n".join(seen), re.M)] or [0]) + 1
     if a.replaces:  # the old one stays: "what did we try before?" is often the question
         old = int(re.sub(r"\D", "", a.replaces) or 0)
         found = re.search(r"^## D-%03d:.*?(?=\n*^## |\s*\Z)" % old, text, re.M | re.S)
@@ -2431,7 +2650,7 @@ def cmd_decide(a):
             raise Problem("there's no decision %s to replace" % a.replaces, "lifecycle recall <words> finds its number")
         text = text[:found.end()] + "\n- Replaced by: D-%03d on %s" % (number, time.strftime("%Y-%m-%d")) + text[found.end():]
     entry = "## D-%03d: %s\n\n- Date: %s\n- Chose: %s\n- Why: %s\n- Decided by: %s\n- To undo: %s\n" % (
-        number, a.question, time.strftime("%Y-%m-%d"), a.choice, a.why, a.by, a.undo)
+        number, a.question, time.strftime("%Y-%m-%d"), a.choice, a.why, a.by + (", with " + me() if shared() and a.by == "agent" else ""), a.undo)
     if a.objection:
         entry += "- Objection: %s\n" % a.objection
     if a.replaces:
@@ -2514,12 +2733,13 @@ def cmd_release(a):
                             ("--go: the owner's words", a.go)):
             if not flat(value):
                 raise Problem("a release needs " + name, USAGE)
+        by = said_by(a.by)
         if git("status", "--porcelain", "--", ".", ":(exclude).ai-agent-lifecycle"):
             raise Problem("there are uncommitted changes, so this isn't the version you'd be releasing")
         number = max([int(n) for n in re.findall(r"^## R-(\d+)", text, re.M)] or [0]) + 1
         entry = "## R-%03d: %s\n\n- Date: %s\n- Commit: %s\n- To undo: %s\n%s\n- Owner said: %s\n" % (
             number, flat(a.what), time.strftime("%Y-%m-%d"), git("rev-parse", "--short=12", "HEAD"), flat(a.undo),
-            "\n".join("- Watch: " + flat(w) for w in a.watch), flat(a.go))
+            "\n".join("- Watch: " + flat(w) for w in a.watch), (by + ": " if by else "") + flat(a.go))
         first = re.search(r"^## ", text, re.M)
         text = text[:first.start()] + entry + "\n" + text[first.start():] if first else text.rstrip() + "\n\n" + entry
         said = "Logged R-%03d. Release it, then watch what you listed." % number
@@ -2576,12 +2796,12 @@ def cmd_used(a):
 
 def cmd_next(a):
     cfg, t = config(), task(required=False)
-    nexts, m = [], load_map()
+    m, note = load_map(), fresh() if shared() else ""
     for number in open_releases():
         print("R-%03d is out and nobody has written how it went. See references/monitor.md." % number)
-    if os.path.exists(PLAN):
-        with open(PLAN, encoding="utf-8") as f:
-            nexts = [m.group(1) for m in re.finditer(r"^\s*[-*] \[ \] (.+)$", f.read(), re.M)]
+    nexts = [text for text, _ in plan_pieces()]
+    if note:
+        print(note)
     if not t:
         print("No task open.")
         if not nexts:
@@ -2589,6 +2809,11 @@ def cmd_next(a):
                   "New idea: start at Validate. Feature or fix: start at Scope.")
         if map_hint(m, cfg) and not "They only use" in "".join(habit_lines(habits())):
             print(map_hint(m, cfg))
+        for line in [sharing_hint()] + others_lines():
+            if line:
+                print(line)
+        if taken() and not nexts:
+            print("Everything left in the plan is taken. Offer to review one of those instead")
         if nexts:
             print("Next in the plan: %s (%d left)" % (nexts[0], len(nexts)))
             together = side_by_side(m, plan_pieces(), project_files()) if m else []
@@ -2599,6 +2824,10 @@ def cmd_next(a):
         return
     tree = tree_now()
     tier, _ = tier_of(t, cfg, tree)
+    here = git("rev-parse", "--abbrev-ref", "HEAD")
+    if t["branch"] not in (here, "HEAD") and default_branch() not in (here, t["branch"]) and not git("rev-parse", "-q", "--verify", "refs/heads/" + t["branch"], check=False).returncode:
+        print("This task belongs to the branch %s, and you're on %s. Going on with this branch instead? lifecycle finish --drop, then lifecycle start "
+              "\"<what this branch is for>\" --base origin/%s" % (t["branch"], here, default_branch()))
     print("Goal: %s" % t["goal"])
     for d in t["done"]:
         print("  done means: %s" % d)
@@ -2615,6 +2844,8 @@ def cmd_next(a):
         print("Next: %s" % todo[0][1])
     if nexts:
         print("%d left in the plan after this" % max(0, len(nexts) - 1))
+    for line in others_lines():
+        print(line)
 
 
 def loop_step(cfg, t):
@@ -2747,7 +2978,7 @@ def team_plant(a, team, main):
         raise Problem('ask the user first. This starts %d builder%s: %s. That is about %d agent runs in all: one to build each piece, one to review it, '
                       'and some fixes. Each uses their plan or credits like a session of its own, and risky pieces take more. Then add --go "<their words>"' % (
                           len(picked), "" if len(picked) == 1 else "s", "; ".join(map(title, picked)), 3 * len(picked)), USAGE)
-    root = os.path.realpath(".")
+    root, pushes = os.path.realpath("."), []
     for x in picked:
         slug = re.sub(r"[^a-z0-9]+", "-", title(x).lower()).strip("-")[:40].strip("-") or "piece"
         path = os.path.join(root + "-team", slug)
@@ -2759,7 +2990,12 @@ def team_plant(a, team, main):
         p = subprocess.run(command + [w for f in slugs[x] for w in ("--feature", f)], cwd=path, capture_output=True, text=True)
         if p.returncode:
             raise Problem("%s has a folder but its task didn't open: %s" % (title(x), p.stderr.strip()))
+        if shared():
+            git("commit", "-q", "-m", "Take: " + title(x), "--", PLAN, cwd=path)
+            pushes.append("team/" + slug)
         print("New builder: %s\n  folder %s" % (title(x), path))
+    if pushes:
+        print("Push these, so the other people see what's taken: git push origin " + " ".join(pushes))
     print("Start one agent in each folder, with the prompt in references/team.md.\n")
 
 
@@ -2931,6 +3167,11 @@ def cmd_ready(a):
     save(task_file(), t)
     print(text)
     print("READY. Use %s as the pull request body. Merging is the owner's call." % path)
+    if shared():
+        fresh()
+        for line in overlaps([p for _, p in changed(t["base"], tree)]):
+            print(line)
+        print("Someone other than %s should look before it's merged. These notes don't count as their review." % me())
 
 
 def cmd_finish(a):
@@ -2944,6 +3185,10 @@ def cmd_finish(a):
     old = os.path.join(state_dir(), "done")
     os.makedirs(old, exist_ok=True)
     os.replace(task_file(), os.path.join(old, "%d.json" % time.time_ns()))
+    story = story_of(t["goal"])
+    if a.drop and shared() and story and story["who"] == me() and not story["ticked"] and git("rev-parse", "--abbrev-ref", "HEAD") == t["branch"]:
+        claim(story["title"], "")
+        print("Your name is off that piece. Commit and push the plan, so the others know it's free.")
     print("Dropped." if a.drop else "Finished: %s" % t["goal"])
     follow_board(cfg, closed=t, ending=ending, dropped=a.drop)
 
@@ -3029,7 +3274,7 @@ def parser():
     c = add("start", cmd_start, "open a task")
     c.add_argument("goal"); c.add_argument("--done", action="append", default=[]); c.add_argument("--risk", choices=TIERS)
     c.add_argument("--base", help="compare with where this branch left <ref>, for work already begun")
-    c.add_argument("--force", action="store_true")
+    c.add_argument("--force", action="store_true"); c.add_argument("--take-over", action="store_true", help="someone else had this piece, and handed it to you")
     c.add_argument("--feature", action="append", default=[], help="a feature on the map that this changes. Prints what it needs and what needs it")
     c = add("map", cmd_map, "what the project does, feature by feature, and which code, data and rules belong to each")
     c.add_argument("what", nargs="*", help="a feature, a file, a kind of data or a word"); c.add_argument("--check", action="store_true")
@@ -3047,6 +3292,8 @@ def parser():
     c = add("team", cmd_team, "several builders at once: hand out pieces that don't touch each other, and show who needs what")
     c.add_argument("--start", action="store_true", help="fill the free places"); c.add_argument("--go", metavar="WORDS", help="the user's yes, in their words")
     c.add_argument("--builders", type=int, metavar="NUMBER", help="how many at once. Up to 3 unless you say"); c.add_argument("--clean", action="store_true", help="remove the folders of merged pieces")
+    c = add("share", cmd_share, "several people on this project: turn that on, or see who is building what")
+    c.add_argument("--approvers", metavar="NAMES", help="who can say yes to risky plans and releases, with commas between them"); c.add_argument("--off", action="store_true")
     c = add("board", cmd_board, "put the plan on a GitHub board, or bring the board up to date")
     c.add_argument("--start", action="store_true"); c.add_argument("--go", metavar="WORDS", help="the user's yes, in their words")
     c.add_argument("--use", type=int, metavar="NUMBER", help="a board they already have, instead of a new one")
@@ -3084,7 +3331,7 @@ def parser():
     c = add("answer", cmd_answer, "tell the next reviewer why a finding was turned down")
     c.add_argument("role", choices=ROLES); c.add_argument("text")
     c = add("approve", cmd_approve, "record the owner's approval of a high-risk plan")
-    c.add_argument("words")
+    c.add_argument("words"); c.add_argument("--by", metavar="NAME", help="who said it, if that isn't the person here")
     c = add("decide", cmd_decide, "log a decision with a number and a way to undo it")
     c.add_argument("question"); c.add_argument("--choice", required=True); c.add_argument("--why", required=True)
     c.add_argument("--undo", required=True); c.add_argument("--by", default="agent"); c.add_argument("--objection")
@@ -3096,7 +3343,7 @@ def parser():
     c.add_argument("base", help="what the branch will be merged into, such as origin/main")
     c = add("release", cmd_release, "log a release with its way back, or close one with how it went")
     c.add_argument("what", nargs="?"); c.add_argument("--undo"); c.add_argument("--watch", action="append", default=[])
-    c.add_argument("--go"); c.add_argument("--close", type=int, metavar="NUMBER"); c.add_argument("--result")
+    c.add_argument("--go"); c.add_argument("--by", metavar="NAME", help="who said go, if that isn't the person here"); c.add_argument("--close", type=int, metavar="NUMBER"); c.add_argument("--result")
     c = add("finish", cmd_finish, "close the task")
     c.add_argument("--drop", action="store_true"); c.add_argument("--merged", action="store_true")
     add("hook", cmd_hook, "Claude Code hook (reads JSON on stdin)")

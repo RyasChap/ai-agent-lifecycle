@@ -39,6 +39,8 @@ SWAPS = {
          "Once it's clear they only use a few, stop naming the next step. When they turn down an offer, such as a board, a map or a tool, don't ask again."),
         ("On the `ask_owner` list in `.ai-agent-lifecycle/config.json`, or impossible to undo?", "Money, sign-in, personal data, deleting things, a new outside service, or impossible to undo?"),
         ("decide, and log it with `lifecycle decide`.", "decide, and log it in `.ai-agent-lifecycle/decisions.md`."),
+        ("and the team's own rules. `lifecycle share`\nturns it on. Working alone, leave it off.", "and the team's own rules."),
+        ("No config means `check`, `guard` and `bite` don't work, so use the project's own tests.", "Use the project's own tests."),
         ("Exit code 3 means stop: the same failure three times, or three rejections in a row.", "Stop after the same failure three times, or three rejections in a row."),
     ],
     R + "accessibility.md": [
@@ -296,6 +298,7 @@ POLICY = {
         ("| `shopify` | [Shopify AI Toolkit][...]Codex and Cursor |", "| `shopify` |"),
         ("| `hs` | [Developer MCP server][...]developer-mcp/tools) |", "| `hs` |"),
         ("| `now-sdk` | [ServiceNow SDK][...]skills for agents |", "| `now-sdk` |"),
+        ("**The check.** `pac solution check --path <solution.zip>` looks for known problems. It sends the solution to Microsoft's checker,", "**The check.** The solution checker in the Power Platform CLI looks for known problems. It sends the solution to Microsoft,"),
         ("| `pac` | [MCP server built into `pac`][...]use-mcp) |", "| `pac` |"),
         ("| `forge` | [Forge MCP server][...]runs nothing |", "| `forge` |"),
         (" Give an MCP server one test account, never all of them.", " A connected tool gets one test account, never all of them."),

@@ -145,6 +145,18 @@ One agent builds one piece at a time. A team is several at once, with one of the
 Three is the default, and you can ask for as many as your computer and plan can take. [Addy Osmani suggests 3 to 5](https://addyosmani.com/blog/code-agent-orchestra/), because checking the work is the slow part, not writing it.
 It runs on your computer, in the agent you already use. It isn't a server that works while your computer is off.
 
+## Share it with other people
+
+`lifecycle share` is for several people, each with their own copy. It's off until someone asks, so working alone stays as it was. When git shows more than one author, your agent offers it once.
+
+- **Taking a piece** writes `(taken by Ana)` in the plan, on Ana's branch. `lifecycle next` and `start` fetch, read the plan on every branch that isn't merged, and refuse a piece that's taken. Two people who take the same one in the
+  same minute can still both get it, until one of them pushes.
+- **The decision list** is where two people clash most, because everyone adds at the top. `lifecycle sync` keeps both sides, and gives a new number to a decision whose number someone else used first.
+- **`approvers`** in the config limits whose yes counts for risky plans and releases. The agent writes the name, so it's a record, not a lock. Branch protection is the lock.
+- **Checks and reviews stay in one person's copy.** `lifecycle audit` works out a branch's risk without them.
+
+The commands for a job on its own need none of this. They leave nothing in the project's files.
+
 ## Follow it on a board
 
 The order is always the same: the interview ends in a spec, the spec becomes a plan, and each piece of the plan becomes a card. The plan file stays the
