@@ -19,7 +19,7 @@ starting at and why.
 `lifecycle` below means `python3 <this skill's folder>/scripts/lifecycle.py`, and `reviews` means `scripts/reviews.py`
 beside it. `lifecycle` needs a git repository. **Lost, resumed or compacted? Run `lifecycle next`.**
 
-**The map is this project's memory. Every project gets one, small ones too,** so no session has to work the project out again. One small file per feature
+**The map is this project's memory. Every project you take through the steps gets one, small ones too,** so no session has to work the project out again. One small file per feature
 in `.ai-agent-lifecycle/map/`. Before you change anything, run `lifecycle map <feature or file>`: it prints that feature's code, data and rules, and
 what else could break. No map yet? Write the file for the feature you're about to change, and add the rest as you reach them. Tell the user in one line.
 `lifecycle map --code` does the same for the code itself: what's in a file, and who calls what. Both: `references/map.md`.
@@ -105,9 +105,10 @@ there, and offer a new one once. Nothing here needs one.
 
 Interview, spec, plan, board, in that order. The interview ends in `.ai-agent-lifecycle/spec.md`, which the user says yes to. The plan splits it into user stories
 with points, first as the product manager and then as the engineer: `references/stories.md`.
-`lifecycle board` shows them as cards on GitHub. Offer a board once when there are more than three pieces, or when they ask for one: `references/board.md`.
+`lifecycle board` shows them as cards on GitHub, or as issues in Jira (`references/jira.md`), Linear (`references/linear.md`) or Asana (`references/asana.md`). Offer a board once when there are more than three pieces, or when they ask for one: `references/board.md`.
 Once there is one, it follows the work by itself, with test notes on each card. A bug that's really a feature: `lifecycle board --change`.
 A piece of 8 points or more is split before anyone starts. Bugs are pieces too. They work in sprints, or ask about velocity or capacity? `lifecycle sprint`.
+A yes to a plan of more than three pieces, or "how long will it take?": `lifecycle sprint --roadmap` puts about when on each piece.
 Wants to be kept up to date, or asks what's missing? `lifecycle update`, in the same guide.
 
 ## Running by itself
@@ -115,9 +116,16 @@ Wants to be kept up to date, or asks what's missing? `lifecycle update`, in the 
 Asked to keep going, or to build the whole plan? Read `references/loop.md`. `lifecycle loop` says after each round whether to go on, stop for the user, or
 finish. Asked for several agents at once, or a team? `references/team.md`. Without that ask, do one step and say what's next.
 
+## Several people
+
+More than one person builds this, each with their own copy and agent? `references/sharing.md`: who has which piece, who says yes, and the team's own rules. `lifecycle share`
+turns it on. Working alone, leave it off.
+
 ## One job on its own
 
-No task to open, no steps before or after. Do the job, report and stop.
+No task to open, no steps before or after. Do the job, report and stop. **Leave nothing of ours in the project:** no map, no config, no notes, unless `.ai-agent-lifecycle/` is already there or
+they ask. It may be a whole team's project. No config means `check`, `guard` and `bite` don't work, so use the project's own tests. Inside Salesforce, Power Platform or another product, read
+`references/platforms.md` for this too.
 
 | They ask to | Read |
 |---|---|
@@ -145,7 +153,8 @@ No task to open, no steps before or after. Do the job, report and stop.
 | Agree what good enough means | `references/standards.md` |
 | Look inside a web page: requests, errors, leaks | `references/browser.md` |
 | Branches, commits, versions, a change list | `references/git.md` |
-| Plan a sprint, or see velocity | `references/board.md` |
+| Plan a sprint, see velocity, or say when it will be done | `references/board.md` |
+| Set it up for several people, or for the team's own rules | `references/sharing.md` |
 | Ask another company's model | `references/second-opinion.md` |
 
 ## People who use only part of it

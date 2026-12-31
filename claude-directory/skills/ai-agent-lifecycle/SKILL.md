@@ -4,10 +4,9 @@ description: >
   The whole software development lifecycle (SDLC) for coding agents, from first idea to after launch: validate an
   idea against rivals and their bad reviews, scope, design (mockups, diagrams), architect, code, inspect, release (CI/CD, deployment) and monitor, plus a
   committee for hard choices and a map of the features. Use to build something end to end, take it to production, learn from a launch, find bugs,
-  to track the work on a sprint board, or run a team of agents. Also for one job on its own: interview; reverse engineer a product; get app reviews out of a store; choose a host or database; plan; test;
+  to track the work on a sprint board, or build several pieces at once. Also for one job on its own: interview; reverse engineer a product; get app reviews out of a store; choose a host or database; plan; test;
   review a pull request; debug; simplify; speed, or whether a benchmark is right; security, or whether a package is safe; accessibility; what a page requests; how code works, or why something was decided;
   a page that looks AI-made; Apple's and Google's app rules; Salesforce or Shopify work; docs; standards; SEO; pricing and payments; evals for AI features. Not for quick questions, or small edits.
-license: MIT
 ---
 
 # AI Agent Lifecycle
@@ -19,7 +18,7 @@ starting at and why.
 **This version is guides only.** No program counts, checks or stops anything here, so you keep the notes and prove the work yourself: `references/tracking.md`. Read it before you
 open a task. **Lost, resumed or compacted?** The same guide says how to find your place.
 
-**The map is this project's memory. Every project gets one, small ones too,** so no session has to work the project out again. One small file per feature
+**The map is this project's memory. Every project you take through the steps gets one, small ones too,** so no session has to work the project out again. One small file per feature
 in `.ai-agent-lifecycle/map/`. Before you change anything, read the file of the feature you're changing, and the ones that name it under Needs or Uses:
 they say what else could break. No map yet? Write the file for the feature you're about to change, and add the rest as you reach them. Tell the user in one line. How: `references/map.md`.
 
@@ -41,7 +40,7 @@ they say what else could break. No map yet? Write the file for the feature you'r
 ## The code
 
 5. **Code.** Make the smallest change that fully works: reuse what the project has, then the standard library, then
-   what's installed. Reach every caller it affects. Write a test that would have caught the problem. Read
+   what's already there. Reach every caller it affects. Write a test that would have caught the problem. Read
    `references/code.md` for a bug or code you don't know, `references/shaping.md` before a new part, `references/testing.md` for tests, `references/screens.md` for screens, `references/restyle.md` to change how one feels, `references/apps.md` if they belong to an iPhone, iPad, Mac or Android app, and
    `references/speed.md` for speed, and `references/accessibility.md` for any screen people will use. AI inside the product? `references/evals.md`. Payments? `references/pricing.md`. When output gets long, or you hand over to a new session: `references/context.md`.
 6. **Inspect.** First use it yourself, then the checks, then people.
@@ -51,11 +50,11 @@ they say what else could break. No map yet? Write the file for the feature you'r
    - Read your own change for tests or checks you made weaker. Undo each, or give a reason the user will see.
    - Run your new tests on the old code. If they pass there too, they prove nothing: fix them. How to do this and the line above: "The four proofs" in `references/tracking.md`.
    - It touches sign-in, permissions, money, files, personal data or an AI model that can act? Attack a copy of it on this machine, the way someone breaking in would: `references/attack.md`.
-   - Who reviews it depends on the change: developer, security, ux, operations, support. `references/tracking.md` says which, and when one fresh agent can take every
-     seat. When unsure about security, ask one. Give each the text under "What to give a reviewer" there, and nothing else. It's a fresh agent that hasn't seen this conversation. Start them
-     together, and don't say what you hope to hear. No agents? Do it yourself and say it wasn't independent.
-   - Check each finding against the code before you act on it. Fix what was rejected in one pass, the smallest way that works, then start Inspect again. Only the reviewer
-     who sent it back looks again, unless the fix touches what another one cares about. Before an extra test or another round, name the everyday problem it prevents. Can't? One line in
+   - Who reviews it depends on the change: developer, security, ux, operations, support. `references/tracking.md` says which. When unsure about security, add it. Take
+     each seat yourself, one after the other, reading the change from the start each time, and say in the report that the review wasn't independent. High risk? Suggest that the user opens a new session for it:
+     "An independent review" there has the text.
+   - Check each finding against the code before you act on it. Fix what was rejected in one pass, the smallest way that works, then start Inspect again. Only the seat
+     that sent it back looks again, unless the fix touches what another one cares about. Before an extra test or another round, name the everyday problem it prevents. Can't? One line in
      `.ai-agent-lifecycle/later.md`, and move on. Damaged data and private information getting out always count. Don't add
      a feature to answer a note: new code brings new bugs. Put it in the plan. If a finding is wrong, show the next reviewer the case that proves it.
    - Write the report: what's proven, and what nobody checked. Something missing? Do that first. Ask, then open the pull request with it. The user merges.
@@ -108,11 +107,17 @@ want to be kept up to date, or ask what's missing? The same guide.
 ## Running by itself
 
 Asked to keep going, or to build the whole plan? Read `references/loop.md`. It says when to go on, stop for the user, or
-finish. Asked for several agents at once, or a team? `references/team.md`. Without that ask, do one step and say what's next.
+finish. Asked to build several pieces at once? `references/team.md`. Without that ask, do one step and say what's next.
+
+## Several people
+
+More than one person builds this, each with their own copy and agent? `references/sharing.md`: who has which piece, who says yes, and the team's own rules.
 
 ## One job on its own
 
-No task to open, no steps before or after. Do the job, report and stop.
+No task to open, no steps before or after. Do the job, report and stop. **Leave nothing of ours in the project:** no map, no config, no notes, unless `.ai-agent-lifecycle/` is already there or
+they ask. It may be a whole team's project. Use the project's own tests. Inside Salesforce, Power Platform or another product, read
+`references/platforms.md` for this too.
 
 | They ask to | Read |
 |---|---|
@@ -141,6 +146,7 @@ No task to open, no steps before or after. Do the job, report and stop.
 | Look inside a web page: requests, errors, leaks | `references/browser.md` |
 | Branches, commits, versions, a change list | `references/git.md` |
 | Plan a sprint, or see velocity | `references/board.md` |
+| Set it up for several people, or for the team's own rules | `references/sharing.md` |
 
 ## People who use only part of it
 

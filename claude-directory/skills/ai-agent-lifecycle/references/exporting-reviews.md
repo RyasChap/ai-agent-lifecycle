@@ -8,12 +8,12 @@ a step doesn't match what they see, read the service's current help page with th
 ## Rivals, on the App Store or Google Play
 
 **Appfigures**
-1. Sign up at appfigures.com. Open **Manage**, then **Tracked Apps**, then **Add Competitors**. Search for the rival, pick it, repeat, and press **Track apps**.
+1. Sign up on Appfigures' site. Open **Manage**, then **Tracked Apps**, then **Add Competitors**. Search for the rival, pick it, repeat, and press **Track apps**.
 2. Open its reviews. Choose 1 to 3 stars and the last year or two.
-3. Download as **CSV**.
+3. Save as **CSV**.
 
 **AppFollow**
-1. Sign up at appfollow.io and add the rival's app.
+1. Sign up on AppFollow's site and add the rival's app.
 2. Open the **Reviews Feed** and filter to 1 to 3 stars.
 3. Press **Export** and choose **CSV**, not XLS. Its free plan can't export.
 
@@ -24,13 +24,13 @@ ones beat none. Say the sample is small and hand-picked.
 
 ## Their own app, on Google Play
 
-1. In [Play Console](https://play.google.com/console), open **Manage account**, then **Play apps reports**, then **Reviews**.
-2. Pick the app, then the year and month. There's one CSV for each month, so download the last six to twelve.
+1. In Play Console, open **Manage account**, then **Play apps reports**, then **Reviews**.
+2. Pick the app, then the year and month. There's one CSV for each month, so save the last six to twelve.
 3. They give you each file as it is. The text is in an odd format (UTF-16), so read it as that if it looks broken.
 
 ## Their own app, on the App Store
 
-App Store Connect shows reviews under the app's **Ratings and Reviews**, but Apple's help lists no download button. Two ways round it:
+App Store Connect shows reviews under the app's **Ratings and Reviews**, but Apple's help lists no export button. Two ways round it:
 - **A review tool** connected to their account, such as the two above, then its CSV.
 - **Paste them** into the three-column file.
 

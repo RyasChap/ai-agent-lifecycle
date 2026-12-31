@@ -20,14 +20,7 @@ always follows from those four answers. If the data is wrong, clean code around 
 | The same list of cases in five files | A sixth case that four of them miss | One table, or a match the compiler checks for completeness |
 | A start and an end that can cross | An end before the start | A start and a length |
 
-```text
-// Each case carries only what it needs. A new case won't build until every place handles it.
-type Upload =
-  | { state: 'waiting' }
-  | { state: 'sending'; percent: number }
-  | { state: 'failed'; reason: string; canRetry: boolean }
-  | { state: 'done'; url: string }
-```
+For an upload, each case carries only what it needs: *waiting* has nothing, *sending* has the percent, *failed* has the reason and whether they can try again, *done* has the file's address. A new case won't build until every place handles it.
 
 In Swift, Rust or Kotlin that's an enum with values or a sealed class, in Python a small dataclass for each case and `match`. No types in the language? One function that makes the thing,
 checks it, and is the only way to get one.
@@ -61,8 +54,8 @@ look at them. Then ask of each:
 - What breaks at ten times the data?
 - How do you get out of it?
 
-Pick one, take the best part of the other if it still fits, and log it in `decisions.md`. With agents to spare, let two fresh ones sketch without seeing each other. If both come
-back with the same shape, that's a good sign. If they have nothing in common, the question was unclear.
+Pick one, take the best part of the other if it still fits, and log it in `decisions.md`. If the two
+have nothing in common, the question was unclear.
 
 ## Is it good?
 

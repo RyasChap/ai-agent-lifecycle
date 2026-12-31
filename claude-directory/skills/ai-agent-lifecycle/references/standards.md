@@ -19,11 +19,11 @@ Read your own change for these before a review: "The four proofs" in `references
 |---|---|---|
 | Tests on lines you changed | 80% | The test tool's coverage and the diff |
 | Tests on the whole project | Today's number, never lower | The same |
-| Known holes in packages | None that are high or critical | The package manager's own check |
+| Known holes in packages | None that are high or critical | The audit that comes with the project's tools |
 | Secrets | None | A secret scanner, set so it never prints one |
 | Accessibility | Nothing critical or serious | axe or Lighthouse, on the running page |
 | First page | The main thing within 2.5 seconds, layout shift under 0.1 | Lighthouse |
-| Size of the first download | Today's, plus 5% | The build |
+| Size of the first load | Today's, plus 5% | The build |
 
 **Write each line with four things:** the rule, the number and why, the exact command, and when it runs. A number with no command is a wish, so leave it out. Fast checks run
 on every edit, the tests on every piece, the slow ones on the pull request. At least one should come from outside, such as axe or a list of known holes: an agent can write its
@@ -37,7 +37,7 @@ then, run each command yourself and show the number it printed.
 - Commands here run on this machine, so read the file before you run one from a pull request you don't know.
 - **See each one fail once.** Break the rule on purpose, watch it go red, undo it. Some tools find a problem and still say everything went fine.
 - An exception has a reason, an owner and a date when it ends. Ninety days is plenty.
-- With their yes, link to the file from the project's README: "Read STANDARDS.md. Never change it to make a check pass."
+- With their yes, link to the file from the project's front page: "Read STANDARDS.md. Never change it to make a check pass."
 
 ## The same mistake twice
 

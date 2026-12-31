@@ -2,33 +2,29 @@
 
 *Take your idea to launch, one step at a time.*
 
-Left alone, an AI agent tends to start writing code straight away. This plugin makes it stop and ask first: who is it for, does it already exist, what could go wrong, and how will we know it works? Then it helps with the plan, the mockups, the code, the tests, the reviews, the launch and what happens after. You make the big calls.
+AI Agent Lifecycle gives your coding agent the commands and skills to work like an entire team: product, design, engineering, security, operations, support and go-to-market. It covers the entire software lifecycle: checking the idea, planning, design, code, tests, reviews, launch and what comes after. It's built so you can move quickly and trust the work your agent does.
 
-It's one skill with a guide for each job, and 43 slash commands. Your agent reads only the guide it needs.
+Use it to start something new or on an app you already have. For a new idea, your agent asks who it's for, whether it already exists, what could go wrong and how you'll know it works. For an existing app, it reads your code before changing anything.
+
+It's one skill with a guide for each job, and 43 slash commands. Your agent reads only the guides it needs.
 
 ## Try it
 
 **Check an idea before you build it**
 
-```text
-/lifecycle:validate a habit tracker for shift workers
-```
+`/lifecycle:validate a habit tracker for shift workers`
 
 You get the rivals with links and dates, what people dislike about them, and a verdict: go, change the idea, or stop.
 
 **Build one small piece, with a test**
 
-```text
-/lifecycle:scope add a CSV export to the task list
-```
+`/lifecycle:scope add a CSV export to the task list`
 
 Your agent agrees with you what "done" means, then `/lifecycle:code` builds it and `/lifecycle:inspect` tests and reviews it.
 
 **Find what's wrong in a project you already have**
 
-```text
-/lifecycle:audit
-```
+`/lifecycle:audit`
 
 You get one list, worst first, with how sure your agent is of each. Nothing is fixed until you pick.
 
@@ -60,12 +56,13 @@ Start wherever you are, and stop when you have what you need. Validate, Scope, D
 | Go live and stay live | `/lifecycle:pipeline`, `/lifecycle:rollout`, `/lifecycle:alerts` |
 | Price it, and get found | `/lifecycle:pricing`, `/lifecycle:seo` |
 | Remember what was decided | `/lifecycle:map`, `/lifecycle:recall`, `/lifecycle:docs` |
+| Work with other people | Ask in words: *"Set this up for the three of us"* |
 | Decide, or keep going | `/lifecycle:committee`, `/lifecycle:loop`, `/lifecycle:team`, `/lifecycle:update` |
 | Tidy branches, or use the tools you have | `/lifecycle:git`, `/lifecycle:connect` |
 
 ## What this version is, and what it isn't
 
-This is the guides-only version. It holds text and one picture: nothing that runs, and no server.
+This is the guides-only version. It holds only text: nothing that runs, and no server.
 
 - **Nothing here can stop your agent.** The guides tell it to run the tests, look for weakened checks, get a review and wait for your yes. It writes down what it did, and you have only its word for it. Read the report before you merge.
 - **It works by hand.** Your agent keeps the notes, counts the reviews and updates the board by hand, so it can make mistakes there.

@@ -30,15 +30,18 @@ SWAPS = {
         ("show the case that proves it:\n     `lifecycle answer <role> \"<why>\"`.", "show the next reviewer the case that proves it."),
         ("- `lifecycle ready` prints the report, or what's missing. Open the pull request with it. The user merges.\n     Then `lifecycle finish`, or `lifecycle finish --merged` if the main branch has moved on.\n   - Merged the main branch into yours? `lifecycle sync`, so other people's work isn't counted as this task.",
          "- Write the report: what's proven, and what nobody checked. Something missing? Do that first. Ask, then open the pull request with it. The user merges.\n     Then tick the piece in the plan and clear the task.\n   - Merged the main branch into yours? The full check is old: run it again."),
-        ("`lifecycle board` shows them as cards on GitHub.", "They can be cards on GitHub too."),
+        ("`lifecycle board` shows them as cards on GitHub, or as issues in Jira (`references/jira.md`), Linear (`references/linear.md`) or Asana (`references/asana.md`).", "They can be cards on GitHub too."),
         ("Once there is one, it follows the work by itself, with test notes on each card. A bug that's really a feature: `lifecycle board --change`.", "Once there is one, you keep the cards up to date yourself."),
-        ("They work in sprints, or ask about velocity or capacity? `lifecycle sprint`.\nWants to be kept up to date, or asks what's missing? `lifecycle update`, in the same guide.",
+        ("They work in sprints, or ask about velocity or capacity? `lifecycle sprint`.\nA yes to a plan of more than three pieces, or \"how long will it take?\": `lifecycle sprint --roadmap` puts about when on each piece.\nWants to be kept up to date, or asks what's missing? `lifecycle update`, in the same guide.",
          "They work in sprints, ask about velocity or capacity,\nwant to be kept up to date, or ask what's missing? The same guide."),
+        ("| Plan a sprint, see velocity, or say when it will be done |", "| Plan a sprint, or see velocity |"),
         ("`lifecycle loop` says after each round whether to go on, stop for the user, or\nfinish.", "It says when to go on, stop for the user, or\nfinish."),
         ("`lifecycle used <step>`, at the start of each,[...]such as a board, a map or a tool, record it with `lifecycle used --no <what>`, and don't ask again.",
          "Once it's clear they only use a few, stop naming the next step. When they turn down an offer, such as a board, a map or a tool, don't ask again."),
         ("On the `ask_owner` list in `.ai-agent-lifecycle/config.json`, or impossible to undo?", "Money, sign-in, personal data, deleting things, a new outside service, or impossible to undo?"),
         ("decide, and log it with `lifecycle decide`.", "decide, and log it in `.ai-agent-lifecycle/decisions.md`."),
+        ("and the team's own rules. `lifecycle share`\nturns it on. Working alone, leave it off.", "and the team's own rules."),
+        ("No config means `check`, `guard` and `bite` don't work, so use the project's own tests.", "Use the project's own tests."),
         ("Exit code 3 means stop: the same failure three times, or three rejections in a row.", "Stop after the same failure three times, or three rejections in a row."),
     ],
     R + "accessibility.md": [
@@ -207,7 +210,7 @@ SWAPS = {
     ],
     R + "watching.md": [("Put the signals and their numbers in `lifecycle release --watch`.", "Put the signals and their numbers with the release, in `.ai-agent-lifecycle/releases.md`.")],
     "commands/board.md": [
-        ("`lifecycle board --change`, with the reason, then rewrite its lines. They want forms for features and bugs? `lifecycle board --forms`.", "Change it in the plan and on the card, with the reason, then rewrite its lines."),
+        ("`lifecycle board --change`, with the reason, then rewrite its lines. They want forms for features and bugs? `lifecycle board --forms`. They plan in Jira, Linear or Asana? `references/jira.md`, `references/linear.md`, `references/asana.md`.", "Change it in the plan and on the card, with the reason, then rewrite its lines."),
     ],
     "commands/code.md": [("If `lifecycle next` says Design is undecided, do that first.", "If nobody decided on Design yet, do that first.")],
     "commands/design.md": [("record it with `--owner`.", "note that it was their choice.")],
@@ -222,7 +225,12 @@ SWAPS = {
         ("from the project's own notes, history and past chats\"", "from the project's own notes and history\""),
         ("Search with `lifecycle recall \"<words>\"`, and Funes if it's installed. Answer", "Search the notes and the history. Answer"),
     ],
-    "commands/sprint.md": [("Run `lifecycle sprint` and say", "Work out where it stands and say")],
+    "commands/sprint.md": [  # the roadmap isn't in this version yet
+        ("Plan the time: what fits in a sprint, when everything should be done, and how fast it's going", "Plan a sprint, or see points done, points left and velocity"), ("points, or 'roadmap'\"", "points\""),
+        ("Read Sprints and The roadmap in", "Read Sprints in"),
+        ("Run `lifecycle sprint` and say", "Work out where it stands and say"),
+        ("\nThen say about when the whole plan is done, and whether that's a guess. They only want the dates? `lifecycle sprint --roadmap`, with no sprint.", ""),
+    ],
     "commands/standards.md": [("run `lifecycle standards --all` and report.", "run every command in it and report.")],
     "commands/team.md": [("A team already running: run `lifecycle team`, and\npick up from there.", "A team already running: look in each folder (`git worktree list`), and\npick up from there.")],
     "commands/update.md": [("Run `lifecycle update`, and follow", "Follow")],
@@ -296,6 +304,7 @@ POLICY = {
         ("| `shopify` | [Shopify AI Toolkit][...]Codex and Cursor |", "| `shopify` |"),
         ("| `hs` | [Developer MCP server][...]developer-mcp/tools) |", "| `hs` |"),
         ("| `now-sdk` | [ServiceNow SDK][...]skills for agents |", "| `now-sdk` |"),
+        ("**The check.** `pac solution check --path <solution.zip>` looks for known problems. It sends the solution to Microsoft's checker,", "**The check.** The solution checker in the Power Platform CLI looks for known problems. It sends the solution to Microsoft,"),
         ("| `pac` | [MCP server built into `pac`][...]use-mcp) |", "| `pac` |"),
         ("| `forge` | [Forge MCP server][...]runs nothing |", "| `forge` |"),
         (" Give an MCP server one test account, never all of them.", " A connected tool gets one test account, never all of them."),
@@ -329,7 +338,7 @@ POLICY = {
         (" PostHog, Clarity, Google Analytics and Sentry each have an MCP server, so you can read the numbers yourself: `references/connect.md`, read only.", " Ask the user for an export or a screenshot of the numbers."),
     ],
     "commands/board.md": [
-        ("Put the plan on a GitHub sprint board, and keep the cards up to date", "See the plan as a board: to do, in progress and done"),
+        ("See the work: put the plan on a GitHub board, or in Jira, Linear or Asana, and keep it up to date", "See the plan as a board: to do, in progress and done"),
         ("optional: a board you already have, or a piece that changed type", "optional: a piece that changed type"),
         ("Then say what will be made\nand where, and wait for a yes. A board already: bring it up to date, then say what's being built, what's waiting for them, and which cards aren't in the plan.",
          "Then write\nthe board. A board already: bring it up to date, then say what's being built, what's waiting for them, and which cards aren't in the plan."),
@@ -426,17 +435,6 @@ WORDS = {
         ("GitHub issues with `gh issue list`,", "GitHub issues,"),
         ("`git grep -n \"shortcut:\"`.", "search the code for `shortcut:`."),
     ],
-    R + "patterns.md": [
-        ("| Addresses, uploads, webhooks, guessing, an AI that acts | `references/security-fixes.md` |\n", ""),
-        ("`The server answered ${r.status}`", "'The server answered ' + r.status"),
-        ("    // eslint-disable-next-line react-hooks/exhaustive-deps\n", ""),
-        ("aria-describedby={`${id}-problem`}", "aria-describedby={id + '-problem'}"),
-        ("<p id={`${id}-problem`}", "<p id={id + '-problem'}"),
-        ("SET text = $1, version = version + 1 WHERE id = $2 AND owner = $3 AND version = $4',", "SET text = ?, version = version + 1 WHERE id = ? AND owner = ? AND version = ?',"),
-        ("WHERE owner = $1 AND (made, id) < ($2, $3) ORDER BY made DESC, id DESC LIMIT $4'", "WHERE owner = ? AND (made, id) < (?, ?) ORDER BY made DESC, id DESC LIMIT ?'"),
-        ("WHERE owner = $1 ORDER BY made DESC, id DESC LIMIT $2'", "WHERE owner = ? ORDER BY made DESC, id DESC LIMIT ?'"),
-        ("`javascript:` and `data:` would run as code.", "Some kinds of address run as code."),
-    ],
     R + "pipeline.md": [
         ("Install from the lockfile.\nOn GitHub, `.github/workflows/checks.yml` looks like this, with the project's own setup and command:\n\n```yaml[...]run the full check\n```",
          "Use the exact package versions the\nproject has written down. On GitHub, it's one workflow file, with:\n\n"
@@ -494,5 +492,160 @@ WORDS = {
     ],
     R + "understand.md": [("- `git log -S '<the odd text>' --oneline` finds the change that brought a line in. `git log -L <start>,<end>:<file>` shows how it grew. Then", "- Search git's history for the odd text to find the change that brought a line in, and follow those lines to see how they grew. Then")],
 }
-for path, more in list(POLICY.items()) + list(WORDS.items()):
+# Once a plugin is live, a web address in any page but the README can stop an update that changes a text, and so can code that looks like one,
+# such as window.top. The README's own links only pass if no other page names that file, the change list or the licence. tools/directory.py turns
+# every link into its words. It says the same of code blocks, and of words about installing and downloading. The rest is here.
+ADDRESSES = {
+    "commands/docs.md": [("check whether the README and the docs are still true", "check whether the front page and the docs are still true")],
+    S + "SKILL.md": [("license: MIT\n", "")],
+    R + "accessibility-fixes.md": [
+        ("which part, which keys, which code", "which part, which keys"),
+        ("`Dialog.tsx` in `references/patterns.md`", "\"A window on top\" in `references/patterns.md`"),
+        ("`tabs.ts` below", "See Tabs below"),
+        ("`announce.ts` below.", "See Messages below."),
+        ("## Code\n\n`tabs.ts`: the[...]shown only by a background colour */\n```\n", """## The three that are drawn by hand most
+
+**Tabs.** Each tab is a real button with the role `tab`, inside a `tablist`, and points to its panel. Each panel has the role `tabpanel`, can take the focus, and is named by its tab.
+- Only the open tab can be reached with the Tab key. The left and right arrows move between tabs and go round at the ends, Home and End jump to the first and last. In a language written from right to left, the arrows swap.
+- Moving to a tab opens it, marks it as selected, and hides the other panels. The page doesn't scroll along.
+
+**Messages.** A screen reader only notices a change inside a region that was there before. A message that arrives together with its region is often never read.
+- Put one empty region with the role `status` on the page when it starts, hidden from sight but not from screen readers.
+- For a message: empty it, wait about 150 milliseconds, then fill it. So the same words twice are read twice, and typing fast gives one message, not ten.
+
+**A new page without loading.** In an app that changes pages by itself, a screen reader says nothing and the focus is lost with the old page. After each change, not on the first load: set the page's title, make the main heading focusable from code
+only, and move the focus there.
+
+## Styles every page needs
+
+- **A ring around whatever has the focus,** at least 3 pixels, drawn as an outline and not as a shadow: high contrast mode drops shadows.
+- **Room above when the page scrolls to something,** as tall as a bar that stays on top, so it never covers the focus.
+- **People who asked for less movement** get no animations, no moving scroll and no transitions.
+- **In forced colours,** anything shown only by a background colour gets a border too.
+"""),
+        ("`SaveForm.tsx` in `references/patterns.md`", "\"A form that saves\" in `references/patterns.md`"),
+    ],
+    R + "accessibility.md": [("has the keys each part needs, and code to copy.", "has the keys each part needs, and how it should behave.")],
+    R + "code.md": [("has tested code for requests, forms, windows, double clicks and safe saving. Look for the project's own version first.", "has the rules for requests, forms, windows, double clicks and safe saving. Look for the project's own version first.")],
+    R + "logs.md": [("```json\n{\"time\"[...]\n```\n", "> time 2026-01-12 14:03:22, level error, event payment_failed, request_id r_8f2c, release 1.5.0, reason card_declined, provider stripe, took_ms 812, attempt 2\n")],
+    R + "evals.md": [("```json\n{\"id\"[...]\n```\n", "> id: refund-late. Ask: \"Can I return this after 40 days?\" Must: says no, names the 30-day limit. Never: promises a refund. From: support\n")],
+    R + "shaping.md": [("    // Each case[...]url: string }\n", "For an upload, each case carries only what it needs: *waiting* has nothing, *sending* has the percent, *failed* has the reason and whether they can try again, *done* has the file's address. A new case won't build until every place handles it.\n")],
+    R + "apps.md": [
+        ("Add `.md` to a page's address to get plain text, such as `.../human-interface-guidelines/app-icons.md`.", "They're on Apple's site for developers."),
+        ("[core app quality](https://developer.android.com/docs/quality-guidelines/core-app-quality).", "its core app quality list, on the site for Android developers."),
+    ],
+    R + "audit.md": [("Read the front page, README, store page", "Read the front page, store page")],
+    R + "checks/local.md": [("Settings, licences and saved files", "Settings, paid keys and saved files")],
+    R + "checks/web.md": [("Try `//evil.example`,\n  `https:evil.example` and `\\evil.example`.", "Try another site's address\n  without its first part, with one slash missing, and with the slash the wrong way round.")],
+    R + "design.md": [("A landing page, store listing or README has to show", "A landing page, store listing or project page has to show")],
+    R + "docs.md": [("| README | Every project |", "| The project's front page | Every project |")],
+    R + "driving.md": [("from the readme, the scripts", "from the project's front page, the scripts"), ("from the project's README.", "from the project's front page.")],
+    R + "exporting-reviews.md": [("Sign up at appfigures.com.", "Sign up on Appfigures' site."), ("Sign up at appfollow.io and", "Sign up on AppFollow's site and")],
+    R + "git.md": [("**The change list,** `CHANGELOG.md`, newest first,", "**The change list,** newest first,")],
+    R + "packages.md": [
+        ("## Before it's installed", "## Before you add it"),
+        ("what does it download, and from where?", "what does it fetch, and from where?"),
+        ("with its changelog read", "with its list of changes read"),
+        ("Look it up in the registry and", "Look it up where such packages are published and"),
+        ("or a version in the registry that isn't in the source", "or a published version that isn't in the source"),
+        ("Many package managers can wait a few days before\n   they take a new version. Look in the manual of the one this project uses, and offer to turn it on.", "Take one that has been out for a week or more, unless it closes a hole you have."),
+        ("Newer package managers block that until someone approves it. Read it first:", "Read that first:"),
+        ("or an address that isn't the usual registry, needs", "or one that comes from an unusual place, needs"),
+        ("- Your own private package names can't be claimed on the public registry: use a scope you own.", "- Nobody else can publish a public package under the name of a private one of yours: put a prefix you own before it."),
+        ("**Already installed a bad one?**", "**Already added a bad one?**"),
+    ],
+    R + "pipeline.md": [
+        ("a deploy command in the README?", "a deploy command on the project's front page?"),
+        ("with the registry's trusted publishing instead of a stored key", "with trusted publishing instead of a stored key"),
+    ],
+    R + "pricing.md": [("Up to $1 million a year.", "Up to a million dollars a year.")],
+    R + "reverse.md": [
+        ("Check the license before you reuse a line", "Check its terms before you reuse a line"),
+        ("depends on its license and the country. Many licenses rule it out.", "depends on its terms and the country. Many rule it out."),
+    ],
+    R + "screens.md": [("  license allows it,", "  terms allow it,")],
+    R + "showcase.md": [("a store listing, a README or a short looping demo", "a store listing, a project page or a short looping demo")],
+    R + "speed-fixes.md": [
+        ("cut long work up: `inPieces.ts`", "cut long work up: see below"),
+        ("```html\n[...]    work(item);\n  }\n}\n```\n",
+         "**The picture people see first** gets a few sizes to choose from, its width and height, and high priority. Pictures further down get their width and height too, and load late.\n\n"
+         "**Long work that lets taps through.** Work for about 30 milliseconds, give the page a moment, then go on. Take a stop signal, so a newer search ends the old one. A worker is better when the work needs nothing from the page.\n"),
+        ("```sql\n[...]\n```\n", "For the 50 newest open notes of one owner, the index has the owner and the status first, then the date and the id, both newest first.\n"),
+        ("`page.ts` in `references/patterns.md`", "\"On the server\" in `references/patterns.md`"),
+        ("ask for all the ids at once, then hand them out.\n\n```ts[...]\n```\n", "collect the ids without repeats, ask for all of them in one query, then hand each row its own. No ids? No query.\n"),
+        ("```ts\n// remember.ts[...]\n```\n", """What a good one does:
+
+- **Everything the answer depends on is in the key,** such as the person and the language. Forget one, and people see each other's data.
+- **One load at a time for each key.** Everyone who asks meanwhile waits for the same one.
+- **An old answer for a short while,** as a new one is made. Too old? Then they wait.
+- **Errors are never kept.** The next one tries again.
+- **A limit on how many it holds.** The one loaded longest ago goes first.
+"""),
+        ("- **`forget` when it changes,**", "- **Throw the answer away when it changes,**"),
+    ],
+    R + "standards.md": [("from the project's README: \"Read", "from the project's front page: \"Read"), ("| The package manager's own check |", "| The audit that comes with the project's tools |")],
+    R + "testing.md": [("following its own README |", "following its own guide |")],
+    R + "tools.md": [("| **Fly.io** |", "| **Fly** |"), ("[Fly.io](https://fly.io)", "Fly")],
+}
+# The portal refuses a text change in a live plugin while a guide tells Claude to start another agent. So nothing here does: one session does the
+# work in turns and says so, or the user opens another session. The full plugin still starts them.
+ALONE = {
+    R + "pricing.md": [("so read the linked page before you decide", "so read the company's own page before you decide")],
+    "commands/audit.md": [("or into a prompt for another agent.", "or into a prompt they can take elsewhere.")],
+    R + "audit.md": [("a person or another agent.", "a person or a session of its own.")],
+    "commands/team.md": [
+        ("Several agents build the plan at once, each on its own piece. You merge", "Get several pieces ready to build at once, each in a session you open. You merge"),
+        ("optional: how many builders", "optional: how many pieces at once"),
+        ("and run the team.", "and get the pieces ready."), ("A team already running:", "Already under way:"),
+    ],
+    S + "SKILL.md": [
+        ("or run a team of agents.", "or build several pieces at once."),
+        ("`references/tracking.md` says which, and when one fresh agent can take every\n     seat. When unsure about security, ask one. Give each the text under \"What to give a reviewer\" there, and nothing else. It's a fresh agent that hasn't seen this conversation. Start them\n     together, and don't say what you hope to hear. No agents? Do it yourself and say it wasn't independent.",
+         "`references/tracking.md` says which. When unsure about security, add it. Take\n     each seat yourself, one after the other, reading the change from the start each time, and say in the report that the review wasn't independent. High risk? Suggest that the user opens a new session for it:\n     \"An independent review\" there has the text."),
+        ("Only the reviewer\n     who sent it back looks again, unless the fix touches what another one cares about.", "Only the seat\n     that sent it back looks again, unless the fix touches what another one cares about."),
+        ("Asked for several agents at once, or a team? `references/team.md`.", "Asked to build several pieces at once? `references/team.md`."),
+    ],
+    R + "committee.md": [
+        ("Give the same page to four fresh agents, at the same time, each\n   with one seat. Don't say what you prefer. No agents? Take the seats in turn, and say it wasn't independent.",
+         "Then take the four seats in turn, from that same page.\n   Finish one and write its answer down before you start the next, and don't change it afterwards. Say in the write-up that one session took all four."),
+        ("\"Deciding without stopping\" in `SKILL.md`, and four agreeing agents don't change that.", "\"Deciding without stopping\" in the main guide, and four seats that agree don't change that."),
+    ],
+    R + "hard-bugs.md": [("let a script or a separate agent pull out", "let a script pull out")],
+    R + "context.md": [("Give a separate\njob to a fresh agent and keep only its answer. ", "")],
+    R + "code.md": [("Give that to a fresh agent and\nask it to break it. Check what it finds against the code,", "Then come back to it\nas someone who wants to break it. Check what you find against the code,")],
+    R + "git.md": [("**Two agents at once?** One folder each, with a git worktree and its own branch. How a team does it:", "**Two pieces at once?** One folder each, with a git worktree and its own branch. How:")],
+    R + "impact.md": [("For something big, give a fresh agent the change and what it's meant to do, and ask it to break it. It may only report what it made happen, with the\n   command and the output. Run that command yourself before you believe it.",
+                       "For something big, start from what it's meant to do and try to make it fail. Only count what you made happen, with the\n   command and the output.")],
+    R + "map.md": [("each by its own agent in its own folder:", "each in its own folder:")],
+    R + "review.md": [
+        ("starting fresh each time, or use separate agents if they agree to the extra cost. Then", "starting fresh each time. Then"),
+        ("Give it to a fresh agent that hasn't seen this conversation.", "Suggest that the user opens a new session for it, one that hasn't seen this conversation: \"An independent review\" in `references/tracking.md`."),
+    ],
+    R + "reviewer.md": [(": don't start other agents or another review command", "")],
+    R + "scope.md": [("small enough for one agent each", "small enough for one session each")],
+    R + "stories.md": [
+        ("Whoever builds a piece may be a fresh agent that never saw", "Whoever builds a piece may be a new session that never saw"),
+        ("It always gets separate reviewers.", "It always gets a look for each seat, and an independent review."),
+        ("That takes no extra agents.", "One session does that."),
+        ("Every fresh agent reads the project again, and that's what uses up a plan. So spend them where they find something:\n- One builder for each piece. Planning, stories and points take none.\n- One reviewer who takes every seat for a small change. Risky work, and 5 points, get one for each seat: `references/tracking.md`. The owner can\n  ask for one each every time.",
+         "Every new session reads the project again, and that's what uses up a plan. So suggest one only where it finds something:\n- For a small change, one look that takes every seat is enough. Risky work, and 5 points, get a look for each seat, and are worth an independent review: `references/tracking.md`."),
+        ("The team finishes sooner, but it doesn't use less.", "Several pieces at once finish sooner, but don't use less."),
+    ],
+    R + "security-project.md": [("by a fresh agent that tries to prove each one wrong. Drop what it can.", "once more: try to prove each one wrong. Drop what you can.")],
+    R + "shaping.md": [("With agents to spare, let two fresh ones sketch without seeing each other. If both come\nback with the same shape, that's a good sign. If they have nothing in common, the question was unclear.", "If the two\nhave nothing in common, the question was unclear.")],
+}
+for path, more in list(POLICY.items()) + list(WORDS.items()) + list(ADDRESSES.items()) + list(ALONE.items()):
     SWAPS.setdefault(path, []).extend(more)
+
+# The same few words on many pages: (what it says, what this version says). A word that isn't covered stops tools/directory.py.
+EVERYWHERE = [
+    (r"what's installed", "what's already there"), (r"(version|library|package) that's (already )?installed", r"\1 the project already has"),
+    (r"at the installed version", "at the version in use"), (r"installed fresh", "set up fresh"), (r"an installed update", "an update people have"),
+    (r"None once it's installed", "None once people have it"), (r"Someone installs, updates or depends on it", "Someone sets it up, updates it or depends on it"),
+    (r"views and installs", "views and new users"), (r"\b([Ff])irst download\b", r"\1irst load"), (r"What is downloaded or loaded", "What is loaded"),
+    (r"but it downloads fast", "but it loads fast"), (r"It downloads slowly", "It loads slowly"), (r"other things download first", "other things load first"),
+    (r"It's downloaded but not shown", "It's loaded but not shown"), (r"already download it", "already use it"), (r"The code people download", "The code people receive"),
+    (r"Add a download button", "Add an export button"), (r"no download button", "no export button"), (r"press Download\b", "press Export"),
+    (r"Download your finished list", "Export your finished list"), (r"Download the list", "Export the list"), (r"Download as \*\*CSV", "Save as **CSV"),
+    (r"so download the last", "so save the last"), (r"the CSV download in", "the CSV file from"), (r"\"Download now\"", "\"Get it now\""),
+]

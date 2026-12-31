@@ -6,7 +6,7 @@
 - Then search for every caller of what you'll change. Shared code, or a small change you don't trust? `references/impact.md`.
 - Odd code often has a reason. Look at the line's history in git before removing it.
 
-**Using a library, a framework or an outside service?** Don't trust your memory. Find the version that's installed, read its official docs for the part you
+**Using a library, a framework or an outside service?** Don't trust your memory. Find the version the project already has, read its official docs for the part you
 need, and follow those. If the docs and the project disagree, tell the user. For a service: `references/connect.md`.
 
 Can't find it in the docs? Say it's unchecked.
@@ -16,13 +16,13 @@ Can't find it in the docs? Say it's unchecked.
 **Save as you go.** One finished step, tests green, one commit that says why. Then a wrong turn costs you minutes. The main branch always works: keep branches to a day or two, and hide unfinished
 work behind a switch that is off. Names, messages, pull requests and versions, with an example: `references/git.md`.
 
-**Not sure about a big choice halfway?** Something hard to undo, or that no test can settle: write down only what it has to do and what you made, not why you think it's right. Give that to a fresh agent and
-ask it to break it. Check what it finds against the code, and fix what's real. After three rounds, ask the user.
+**Not sure about a big choice halfway?** Something hard to undo, or that no test can settle: write down only what it has to do and what you made, not why you think it's right. Then come back to it
+as someone who wants to break it. Check what you find against the code, and fix what's real. After three rounds, ask the user.
 
 **A new part, or the third `if` for a special case?** Get the data right before the logic: `references/shaping.md`.
 
 **Write less.** Before new code, stop at the first of these that fully does the job: leave it out, because nobody asked for it; use
-something the project already has; the standard library or the platform; a package that's already installed; a few lines. Then:
+something the project already has; the standard library or the platform; a package the project already has; a few lines. Then:
 - Less code, never a smaller job. Finish every caller, test and setting the change touches.
 - Never trim checks on outside data, error handling that protects data, security, or accessibility. Code you move keeps its checks.
 - Took a shortcut on purpose? Say so beside it: `shortcut: <where it stops working>, <when to fix it>`.
@@ -37,4 +37,4 @@ something the project already has; the standard library or the platform; a packa
 **While you're there.** Clean up only what this change needs, and keep it separate from a change in behaviour. List the rest as "saw it, left it". Making things simpler is a job of its own:
 `references/simplify.md`. Moving or replacing code across many files: `references/refactor.md`.
 
-**JavaScript, TypeScript or React?** `references/patterns.md` has tested code for requests, forms, windows, double clicks and safe saving. Look for the project's own version first.
+**JavaScript, TypeScript or React?** `references/patterns.md` has the rules for requests, forms, windows, double clicks and safe saving. Look for the project's own version first.

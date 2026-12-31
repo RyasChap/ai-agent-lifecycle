@@ -19,20 +19,18 @@ Then open the code: the map says where to look, never how it works.
 
 `.ai-agent-lifecycle/map/checkout.md`. Separate files, so two branches rarely edit the same one.
 
-```text
-# Checkout
-Turns a cart into a paid order.
-
-- Status: live
-- Code: src/checkout/, api/orders.py
-- Tests: tests/checkout/
-- Needs: cart, payments
-- Owns: Order, Receipt
-- Uses: Customer
-- Also called: purchase, buy flow
-- Rule: an order is never charged twice, even if the button is pressed twice
-- Help: a declined card says why, and the order stays in the cart. Refunds: help page, "Get a refund"
-```
+> # Checkout
+> Turns a cart into a paid order.
+>
+> - Status: live
+> - Code: src/checkout/, api/orders.py
+> - Tests: tests/checkout/
+> - Needs: cart, payments
+> - Owns: Order, Receipt
+> - Uses: Customer
+> - Also called: purchase, buy flow
+> - Rule: an order is never charged twice, even if the button is pressed twice
+> - Help: a declined card says why, and the order stays in the cart. Refunds: help page, "Get a refund"
 
 - **A feature is something a person would name**, not a folder or a layer. "Checkout", not "controllers". A small app has 5 to 10, a big one
   perhaps 30, a single page just one. If a name needs "and", it's two.
@@ -71,7 +69,7 @@ undo the checks you've run. If a change breaks a rule on purpose, that's the use
 ## More, smaller pull requests
 
 - End each piece in `plan.md` with its features: `- [ ] Refund part of an order [checkout, payments]`. Pieces that share no feature,
-  no data and no Needs can be built at the same time, each by its own agent in its own folder: `references/team.md`.
+  no data and no Needs can be built at the same time, each in its own folder: `references/team.md`.
 - "Don't touch each other" is only as true as the map. Merge one at a time, then bring the main branch into the others and check again.
 - If a change touches features that have nothing to do with each other, split it. Small pull requests get reviewed sooner, and waiting for
   review is usually what holds work up. Don't open more than the user can review.

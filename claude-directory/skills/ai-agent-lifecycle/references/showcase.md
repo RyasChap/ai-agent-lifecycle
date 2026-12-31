@@ -1,6 +1,6 @@
 # Pictures and demos of a product
 
-For the top of a landing page, a feature card, a store listing, a README or a short looping demo. The real product comes first: if it
+For the top of a landing page, a feature card, a store listing, a project page or a short looping demo. The real product comes first: if it
 runs, take real screenshots or record it. Draw it when it doesn't exist yet, or a real screen is too busy to understand at a glance.
 
 **A drawing never pretends.** Show only what the product does, or will do in the version you're announcing. Made-up names and numbers are

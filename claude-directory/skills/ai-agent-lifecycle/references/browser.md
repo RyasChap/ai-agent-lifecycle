@@ -35,7 +35,7 @@ A page can look perfect and get full marks while it gives away a key. After the 
 2. **Messages:** what the code prints.
 3. **What's stored:** list the names of everything in local storage, session storage and the cookies a script can read. A sign-in token there can be taken
    by any script on the page.
-4. **The code people download:** open the script files in the request list and search them. A key meant to be public, such as Supabase's publishable one, is fine if the database has its own rules.
+4. **The code people receive:** open the script files in the request list and search them. A key meant to be public, such as Supabase's publishable one, is fine if the database has its own rules.
 
 Report that you found one, where, and its first four characters. Never repeat the whole thing. A real key that got out has to be replaced, not only removed: `references/security.md`.
 

@@ -11,7 +11,7 @@ the break that a search doesn't show.
    | How sure | What you have |
    |---|---|
    | 1 | You believe it |
-   | 2 | You can point at the line, in this code or the package's own source, at the installed version |
+   | 2 | You can point at the line, in this code or the package's own source, at the version in use |
    | 3 | You walked through the bad case step by step, and it can't get there |
    | 4 | You ran a small script or test against the real code, and it would have failed if you were wrong |
    | 5 | You saw it in the running product |
@@ -25,8 +25,8 @@ the break that a search doesn't show.
    - order and timing: start-up, shutdown, two at once, a retry
    - switches that are off here and on for somebody
    - whoever uses your output without telling you: a report, a script, a webhook
-5. **Try to break it once more.** For something big, give a fresh agent the change and what it's meant to do, and ask it to break it. It may only report what it made happen, with the
-   command and the output. Run that command yourself before you believe it.
+5. **Try to break it once more.** For something big, start from what it's meant to do and try to make it fail. Only count what you made happen, with the
+   command and the output.
 
 **Answer with:** what it does, the fact it rests on and how sure (1 to 5), the real risks with `file:line` and how likely, what you checked and cleared, and the cheapest test that would catch
 the worst one. Couldn't prove it? Write "not proven" in the first line.

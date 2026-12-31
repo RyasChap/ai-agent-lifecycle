@@ -1,7 +1,7 @@
 # Writing the work down
 
-A plan is a hand-over. Whoever builds a piece may be a fresh agent that never saw this conversation, so everything it needs is in the story, and nothing else is.
-Write all of them yourself, in one sitting, wearing one hat and then the other. That takes no extra agents.
+A plan is a hand-over. Whoever builds a piece may be a new session that never saw this conversation, so everything it needs is in the story, and nothing else is.
+Write all of them yourself, in one sitting, wearing one hat and then the other. One session does that.
 
 **First as the product manager,** from the spec. What someone wants and why, never how:
 - **Story:** "As a <who, in the moment they need it>, I want <what>, so that <why it matters to them>." Work nobody sees, such as moving data, gets a plain sentence
@@ -36,37 +36,31 @@ Never split it into "the database", "the server" and "the screen": none of those
 
 **It truly can't be split?** Rare, such as a change of data that has to happen all at once. Add a line under it that says why, and the user sees it when they say yes to the plan:
 
-```text
-  Whole: every old record has to move in one go, or the totals are wrong
-```
+>   Whole: every old record has to move in one go, or the totals are wrong
 
-Without that line, don't start an 8. It always gets separate reviewers.
+Without that line, don't start an 8. It always gets a look for each seat, and an independent review.
 
 In `.ai-agent-lifecycle/plan.md`, indented under its line:
 
-```text
-- [ ] Download the list as a file (S4) (2 points) [export]
-  Story: As someone with a finished list, I want it as a file, so that I can use it in a spreadsheet.
-  Done: the file opens in a spreadsheet with every task and its date
-  Done: if the app has stopped, the page says so and what to do
-  Build: a new route in src/export.js that uses store.all(). The link goes under the list in public/index.html.
-  Risk: a task that starts with = runs as a formula in the spreadsheet
-```
+> - [ ] Export the list as a file (S4) (2 points) [export]
+>   Story: As someone with a finished list, I want it as a file, so that I can use it in a spreadsheet.
+>   Done: the file opens in a spreadsheet with every task and its date
+>   Done: if the app has stopped, the page says so and what to do
+>   Build: a new route in src/export.js that uses store.all(). The link goes under the list in public/index.html.
+>   Risk: a task that starts with = runs as a formula in the spreadsheet
 
 **A bug** is a piece too, and so is work nobody sees. Say which with `(bug)` or `(chore)`. No word means a feature. A bug starts with what was seen:
 
-```text
-- [ ] Pressing Pay twice charges twice (bug) (2 points) [checkout]
-  Happens: two payments and two emails for one order
-  Steps: put one thing in the basket and go to Pay
-  Steps: double-click Pay on a slow connection
-  Expected: one payment
-  Where: 1.4.2, every browser
-  Sure: made it happen, 5 times out of 5
-  Done: a double click sends one payment
-  Done: if the payment fails, the button works again
-  Build: src/pay.js. Send the same key with both clicks, and keep it unique on the server.
-```
+> - [ ] Pressing Pay twice charges twice (bug) (2 points) [checkout]
+>   Happens: two payments and two emails for one order
+>   Steps: put one thing in the basket and go to Pay
+>   Steps: double-click Pay on a slow connection
+>   Expected: one payment
+>   Where: 1.4.2, every browser
+>   Sure: made it happen, 5 times out of 5
+>   Done: a double click sends one payment
+>   Done: if the payment fails, the button works again
+>   Build: src/pay.js. Send the same key with both clicks, and keep it unique on the server.
 
 Can't make it happen? Write "read it in the code" or "someone reported it" after Sure, and let the first Done be a test that shows it.
 
@@ -77,9 +71,7 @@ the user the list with its points, and get one yes for the whole plan. Give the 
 
 ## Staying lean
 
-Every fresh agent reads the project again, and that's what uses up a plan. So spend them where they find something:
-- One builder for each piece. Planning, stories and points take none.
-- One reviewer who takes every seat for a small change. Risky work, and 5 points, get one for each seat: `references/tracking.md`. The owner can
-  ask for one each every time.
+Every new session reads the project again, and that's what uses up a plan. So suggest one only where it finds something:
+- For a small change, one look that takes every seat is enough. Risky work, and 5 points, get a look for each seat, and are worth an independent review: `references/tracking.md`.
 - A small fix needs no story, board or team. One "done" line is the whole plan.
-- The team finishes sooner, but it doesn't use less. Not in a hurry? `references/loop.md`, one piece at a time.
+- Several pieces at once finish sooner, but don't use less. Not in a hurry? `references/loop.md`, one piece at a time.

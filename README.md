@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/images/logo.svg" alt="AI Agent Lifecycle logo, a white face between two curly braces" width="112">
+<img src="docs/images/icon.png" alt="AI Agent Lifecycle logo, a white face between two curly braces, on black with an orange and blue glow" width="112">
 
 # AI Agent Lifecycle
 
@@ -20,13 +20,15 @@
 
 <img src="docs/images/one.png" alt="One plugin for the entire job. Before you build: rival research, what reviews say, mockups, architecture plan. While it builds: code, tests, bug checks, security. Launch and after: deployments, user feedback, alerts, what's next." width="100%">
 
-Left alone, an agent tends to start writing code straight away. This makes it stop and ask first: who is it for, does it already exist, what could go wrong, and how will we know it works? You make the big calls.
+AI Agent Lifecycle gives your coding agent the commands and skills to work like an entire team: product, design, engineering, security, operations, support and go-to-market. It covers the entire software lifecycle: checking the idea, planning, design, code, tests, reviews, launch and what comes after. It's built so you can move quickly and trust the work your agent does.
+
+Use it to start something new or on an app you already have. For a new idea, your agent asks who it's for, whether it already exists, what could go wrong and how you'll know it works. For an existing app, it reads your code before changing anything.
 
 It only loads the guide for the step you're on, so having everything in one place doesn't fill up your agent's memory.
 
 ## Start here
 
-You need git and Python 3.9 or later. It's free, there's no account, and its scripts only go online for the GitHub board, or to open a page you ask them to check.
+You need git and Python 3.9 or later. It's free, there's no account, and its scripts only go online for the GitHub board, to open a page you ask them to check, or to see what your teammates pushed.
 
 1. Install it. This works for more than 70 agents, needs [Node](https://nodejs.org), and asks which of yours to add it to:
 
@@ -80,7 +82,7 @@ Every command does one job and works by itself. Pick one, pick a few, or go thro
 | Write the docs, and keep them true | `/lifecycle:docs` |
 | Set the bar for "good enough" | `/lifecycle:standards` |
 | Keep branches, commits and versions tidy | `/lifecycle:git` |
-| Plan a sprint, and see your velocity | `/lifecycle:sprint` |
+| Plan a sprint, see your velocity, and about when you'll be done | `/lifecycle:sprint` |
 | Decide what to charge, and take payments | `/lifecycle:pricing` |
 | Get found in search and the app stores | `/lifecycle:seo` |
 | Go live, with a way back | `/lifecycle:release` |
@@ -216,6 +218,17 @@ You say yes to the plan. Then the agents build at the same time, each on its own
 
 A team finishes sooner, but it uses your plan or credits faster too, because every builder and reviewer is an agent of its own. It tells you roughly how many runs to expect before you say yes. Not in a hurry? The loop does the same work one story at a time.
 
+### Work on it with other people
+
+Each person has their own copy of the project and their own agent. One can use Claude Code and another Codex or Cursor. Ask for it once, *"set this up for the three of us"*, and:
+
+- **You see who has what.** Start a piece and the plan says it's yours. A teammate's agent sees that as soon as you push, and offers them something else.
+- **You share the thinking.** The spec, the plan, the decisions and the map are files in your project, so nobody's agent starts from zero.
+- **You choose who says yes** to risky plans and releases. Their name goes with it.
+- **Your own rules win.** Write down how your team works, and every agent follows the same page.
+
+One person's checks never count for someone else: a teammate still looks before you merge. It works through git, so there's no server and no account, and nobody sees a piece until it's pushed. [How it works](skills/ai-agent-lifecycle/references/sharing.md).
+
 ### You can follow it on a board
 
 <img src="docs/images/board.png" alt="Follow the work on a sprint board. An example with four columns. Todo: Search. Building: Discount codes. Waiting for you: Pay by card. Done: Sign in, Cart." width="100%">
@@ -235,6 +248,12 @@ It turns the plan into cards on a GitHub board, one for each story, with its poi
 
 It asks before it makes anything, because each card is a GitHub issue, and in a public project anyone can read those. Already have a board? It can use that one. You need GitHub's [`gh`](https://cli.github.com) tool.
 
+**Plan in Jira instead?** Say so. Your agent turns the plan into Jira issues with story points and due dates, then moves them as the work moves. It goes through [Atlassian's own connection](https://github.com/atlassian/atlassian-mcp-server), so you sign in with Atlassian and this plugin never sees your login. Points need estimates turned on in your Jira project's settings. It's new, and has been tried on one real Jira project so far.
+
+**Or in Linear?** The same, through [Linear's own connection](https://linear.app/docs/mcp). A label says whether an issue is a feature, a bug or a chore, because Linear has no types. Points need estimates turned on in your team's settings. It has been tried on one real Linear team so far.
+
+**Or in Asana?** The same, through [Asana's own connection](https://developers.asana.com/docs/using-asanas-mcp-server). Each piece is a task that moves from section to section, and Asana's free plan is enough. Its points and type are in the text of the task. It has been tried on one real Asana project so far.
+
 **Every card has what a builder needs:**
 
 | | What's on it |
@@ -247,6 +266,9 @@ It can also add matching forms to your GitHub project, so the bugs and ideas oth
 
 **Work in sprints?** `/lifecycle:sprint` fills one with what fits, then shows what's done, what's left and your velocity: the points finished each day. Only merged work counts, with dates from git. After a few sprints, it
 plans the next one from what you really finished.
+
+**How long will it take?** The same command makes a roadmap: a start and due date for each piece, worked out from its points and your pace, and about when the whole project is done. On a GitHub board it gets its own
+Roadmap view. Until three sprints have finished it says it's a guess, and it always gives a later date too. Drag a date yourself and it stays yours.
 
 ### It keeps you posted, and catches what's missing
 
@@ -314,7 +336,7 @@ None come built in, you don't need all of them, and whatever you already use win
 
 It suggests at most two, says what each could see or change, and connects nothing until you say yes. It also plans the services your idea itself needs, such as payments or sign-in.
 
-**Building inside Salesforce, Shopify or a product like them?** Your agent uses that product's own command line, MCP server or connector. It works in a test copy, runs the tests there, and touches the live one only after your yes. [How that works](skills/ai-agent-lifecycle/references/platforms.md).
+**Building inside Salesforce, Power Platform, Shopify or a product like them?** Your agent uses that product's own command line, MCP server or connector. It works in a test copy, runs the tests there, and touches the live one only after your yes. [How that works](skills/ai-agent-lifecycle/references/platforms.md).
 
 ### It tries your idea, not just its tests
 

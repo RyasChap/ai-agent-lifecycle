@@ -4,9 +4,7 @@ Good logs let you find out what happened to one person at 14:03 without adding a
 
 **Write one event for each thing that finished,** with a fixed name and separate fields. A sentence with values baked in can't be counted.
 
-```json
-{"time":"2026-01-12T14:03:22.481Z","level":"error","event":"payment_failed","request_id":"r_8f2c","release":"1.5.0","reason":"card_declined","provider":"stripe","took_ms":812,"attempt":2}
-```
+> time 2026-01-12 14:03:22, level error, event payment_failed, request_id r_8f2c, release 1.5.0, reason card_declined, provider stripe, took_ms 812, attempt 2
 
 | Field | Why |
 |---|---|

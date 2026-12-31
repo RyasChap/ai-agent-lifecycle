@@ -1,7 +1,7 @@
 # The team
 
 Several builders at once, each on its own piece of the plan, in its own folder. You are the lead: you hand out work, get it reviewed and line it up.
-You don't write the pieces yourself. The user says yes to the plan at the start, and merges at the end.
+You don't write the pieces yourself. The user says yes to the plan at the start, and merges at the end. Several people, not several agents? `references/sharing.md`.
 
 **Use it when** the plan has at least two pieces that don't touch each other. One piece, or pieces that build on each other? `references/loop.md` is
 cheaper and just as fast.

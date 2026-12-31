@@ -19,7 +19,7 @@ software development lifecycle (SDLC), before and after the code.
 | Any time | `/lifecycle:security` | A security review of the whole project, worst first |
 | Any time | `/lifecycle:audit` | Bugs, leaks, untested risky code and code to delete, in one list, worst first, with how sure it is of each. Then tasks for the ones you pick |
 | Any time | `/lifecycle:pipeline` | Automatic checks on pull requests, and a deployment with a way back |
-| Any time | `/lifecycle:board` | The plan as cards on a GitHub board, moved as the work moves |
+| Any time | `/lifecycle:board` | The plan as cards on a GitHub board, or in Jira, Linear or Asana, moved as the work moves |
 | Any time | `/lifecycle:update` | What's new, what needs you, and what was promised but isn't there |
 | Any time | `/lifecycle:connect` | Which connected tools would help, and how to use them safely |
 | Any time | `/lifecycle:map` | What the project does, feature by feature, and what a change could break |
@@ -145,6 +145,18 @@ One agent builds one piece at a time. A team is several at once, with one of the
 Three is the default, and you can ask for as many as your computer and plan can take. [Addy Osmani suggests 3 to 5](https://addyosmani.com/blog/code-agent-orchestra/), because checking the work is the slow part, not writing it.
 It runs on your computer, in the agent you already use. It isn't a server that works while your computer is off.
 
+## Share it with other people
+
+`lifecycle share` is for several people, each with their own copy. It's off until someone asks, so working alone stays as it was. When git shows more than one author, your agent offers it once.
+
+- **Taking a piece** writes `(taken by Ana)` in the plan, on Ana's branch. `lifecycle next` and `start` fetch, read the plan on every branch that isn't merged, and refuse a piece that's taken. Two people who take the same one in the
+  same minute can still both get it, until one of them pushes.
+- **The decision list** is where two people clash most, because everyone adds at the top. `lifecycle sync` keeps both sides, and gives a new number to a decision whose number someone else used first.
+- **`approvers`** in the config limits whose yes counts for risky plans and releases. The agent writes the name, so it's a record, not a lock. Branch protection is the lock.
+- **Checks and reviews stay in one person's copy.** `lifecycle audit` works out a branch's risk without them.
+
+The commands for a job on its own need none of this. They leave nothing in the project's files.
+
 ## Follow it on a board
 
 The order is always the same: the interview ends in a spec, the spec becomes a plan, and each piece of the plan becomes a card. The plan file stays the
@@ -165,9 +177,15 @@ source, so the board can't drift from what the agent is really doing.
 - Features, bugs and chores each have their own card and label. `lifecycle board --forms` adds matching forms to your project, and never replaces yours.
 - `lifecycle sprint --start --days 7 --capacity 20` fills a sprint from the top of the plan. `lifecycle sprint` shows points merged, points left and velocity over the last three sprints. The dates come from
   the commits on your main branch.
+- `lifecycle sprint --roadmap` puts a start and due date on every piece that has points, and on the whole plan. The pace is what the last three sprints merged. Before any has finished it's the number you gave, and it says that's
+  a guess. The later date is the pace of the slowest of the three, or half your pace while it's a guess. On the board that fills Start date and Target date and adds a Roadmap view. Dates you set there yourself are kept.
 - A piece of 8 points or more isn't started, handed out or put in a sprint until it's split, or has a `Whole:` line that says why it can't be.
 
-It needs `gh`, and permission to use boards: `gh auth refresh -s project`. Only GitHub works so far.
+It needs `gh`, and permission to use boards: `gh auth refresh -s project`.
+
+**In Jira, Linear and Asana** the script can't reach the board itself. It prints each change as a call for that company's own connection, your agent makes it, and says which it made. So the script never sees your sign-in, and a run that breaks off
+can't make an issue twice: it reads what's there before it makes any. Only issues that say `ai-agent-lifecycle` are looked at. The guides: [jira.md](../skills/ai-agent-lifecycle/references/jira.md),
+[linear.md](../skills/ai-agent-lifecycle/references/linear.md) and [asana.md](../skills/ai-agent-lifecycle/references/asana.md).
 
 ## Get updates that catch what's missing
 
