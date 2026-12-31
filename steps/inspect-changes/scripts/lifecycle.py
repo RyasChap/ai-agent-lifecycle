@@ -1401,7 +1401,8 @@ def unplanned():
 def key_pattern():
     """How this project's issues are numbered when they aren't on GitHub, such as PAY-12. None means GitHub's #12."""
     b = load(BOARD, None) or {}
-    return SERVICES[b["service"]].get("prefix", re.escape(b["project"]) + "-") + r"\d+" if b.get("service") in SERVICES else None
+    s = SERVICES.get(b.get("service"))
+    return s.get("prefix", re.escape(b.get("project", "")) + "-") + s.get("number", r"\d+") if s else None
 
 
 def cards(text):
@@ -1530,7 +1531,7 @@ def undone(c):
 def is_task(card, t):
     goal = " ".join(t["goal"].split()).lower()
     if isinstance(card["number"], str):
-        keys = re.findall(r"(?<![\w-])%s\d+(?![\w-])" % re.escape(re.sub(r"\d+$", "", card["number"]).lower()), goal)
+        keys = [x.lower() for x in re.findall(r"(?<![\w-])%s(?![\w-])" % key_pattern(), goal, re.I)]
         if keys:
             return card["number"].lower() in keys
     numbers = re.findall(r"#(\d+)", goal) if not isinstance(card["number"], str) else []
@@ -2101,6 +2102,43 @@ def asana_look(b):
                          + (",custom_fields.gid,custom_fields.number_value" if "points" in b["fields"] else "")}
 
 
+def clickup_text(text, c):
+    """A ClickUp type has to be made for the whole workspace, and a changed tag takes two calls, so the last line says the type."""
+    return "%s\n\nType: %s" % (text, c["kind"])
+
+
+def clickup_key(x):
+    return "CU-" + x["id"] if isinstance(x.get("id"), str) and MARK in [t.get("name") for t in x.get("tags") or [] if isinstance(t, dict)] else None
+
+
+def clickup_day(when):
+    """The day in 1799139600000. A date without a time is 4:00 in the morning where its owner is, so the nearest such morning is the day, from Hawaii to New Zealand."""
+    return time.strftime("%Y-%m-%d", time.gmtime(int(when) // 1000 + 9 * 3600)) if when else None
+
+
+def clickup_read(task, b):
+    """The same for ClickUp. Its list of tasks leaves out points and start dates, so those are never compared."""
+    return {"title": task.get("name"), "status": task.get("status"), "due": clickup_day(task.get("due_date"))}
+
+
+def clickup_call(do, b, key=None, values=None, comment=None):
+    if do == "comment":
+        return ("clickup_update_comment", {"comment_id": comment, "comment_text": values["text"]}) if comment else (
+            "clickup_create_comment", {"entity_type": "task", "entity_id": key[3:], "comment_text": values["text"]})
+    given = {"list_id": b["project"], "tags": [MARK], "status": b["columns"][TODO]} if do == "create" else {"task_id": key[3:]}
+    for k, v in values.items():
+        if k == "points":
+            given["custom_fields"] = [{"id": b["fields"]["points"][0], "value": str(v)}]
+        elif k != "from":
+            given[{"title": "name", "text": "markdown_description", "due": "due_date", "start": "start_date", "status": "status"}[k]] = v
+    return "clickup_create_task" if do == "create" else "clickup_update_task", given
+
+
+def clickup_look(b):
+    return "clickup_filter_tasks", {"list_ids": [b["project"]], "tags": [MARK], "include_closed": True, "page": 0, "order_by": "created", "reverse": True,
+                                    "fields": ["status", "tags", "due_date"]}
+
+
 # Another service needs one more entry here, with its own functions and a guide. Nothing below knows about one service by name.
 SERVICES = {
     "jira": {"name": "Jira", "place": "project", "types": {"feature": "Story", "bug": "Bug", "chore": "Task"}, "key": jira_key, "read": jira_read, "call": jira_call, "look": jira_look,
@@ -2111,7 +2149,10 @@ SERVICES = {
                "fields": {"points": "estimate"}, "ids": "points=estimate", "uuid": True},  # it changes an issue by a long id, not by its key
     "asana": {"name": "Asana", "place": "project", "types": {}, "key": asana_key, "read": asana_read, "call": asana_call, "look": asana_look, "text": asana_text, "sections": True, "prefix": "ASANA-",
               "site": r"app\.asana\.com/1/\d+", "project": r"\d+", "url": "https://%s/project/%s", "guide": "references/asana.md", "where": "--site app.asana.com/1/1200 --project 1201",
-              "fields": {"points": r"\d+"}, "ids": "points=<the number of that field>"}}
+              "fields": {"points": r"\d+"}, "ids": "points=<the number of that field>"},
+    "clickup": {"name": "ClickUp", "place": "list", "types": {}, "key": clickup_key, "read": clickup_read, "call": clickup_call, "look": clickup_look, "text": clickup_text, "prefix": "CU-", "number": "[a-z0-9]+",
+                "site": r"app\.clickup\.com/\d+", "project": r"\d+", "url": "https://%s/v/l/li/%s", "guide": "references/clickup.md", "where": "--site app.clickup.com/1200 --project 1201",
+                "fields": {"points": r"[0-9a-f-]{36}", "start": "start_date"}, "ids": "points=<the id of that field>,start=start_date"}}
 
 
 def service():
@@ -2120,7 +2161,7 @@ def service():
 
 def example_key(b):
     """What an issue is called there, for the messages that ask for one."""
-    return key_pattern().replace("\\d+", "12").replace("\\", "") + ("/<its id>" if service().get("uuid") else "")
+    return key_pattern().replace("\\d+", "12").replace("[a-z0-9]+", "86abc12").replace("\\", "") + ("/<its id>" if service().get("uuid") else "")
 
 
 def carry_file():
@@ -2198,7 +2239,7 @@ def start_elsewhere(a):
             s["place"], " and which ".join(lacks), lacks[0]), USAGE)
     types = {**s["types"], **pairs(a.types, "--types")}
     if set(types) != set(s["types"]):
-        raise Problem("--types can name: %s" % ", ".join(KINDS) if s["types"] else "%s has no types to name. The text of each task says it" % s["name"], USAGE)
+        raise Problem("--types can name: %s" % ", ".join(KINDS) if s["types"] else "--types isn't for %s. The text of each task says its type" % s["name"], USAGE)
     fields = own_fields(a.fields, s)
     if not (a.go or "").strip():
         raise Problem('ask the user first. This makes %d issues in the %s %s %s on %s, for anyone who can see that %s. You make and move them with the user\'s connected tool, under their name. '
@@ -4070,17 +4111,17 @@ def parser():
     c.add_argument("--builders", type=int, metavar="NUMBER", help="how many at once. Up to 3 unless you say"); c.add_argument("--clean", action="store_true", help="remove the folders of merged pieces")
     c = add("share", cmd_share, "several people on this project: turn that on, or see who is building what")
     c.add_argument("--approvers", metavar="NAMES", help="who can say yes to risky plans and releases, with commas between them"); c.add_argument("--off", action="store_true")
-    c = add("board", cmd_board, "put the plan on a GitHub board, in Jira, Linear or Asana, or bring it up to date")
+    c = add("board", cmd_board, "put the plan on a GitHub board, in Jira, Linear, Asana or ClickUp, or bring it up to date")
     c.add_argument("--start", action="store_true"); c.add_argument("--go", metavar="WORDS", help="the user's yes, in their words")
     c.add_argument("--use", type=int, metavar="NUMBER", help="a board they already have, instead of a new one")
     c.add_argument("--change", nargs=2, metavar=("PIECE", "TYPE"), help="a bug that turned out to be a feature, or any other change of type. Needs --why"); c.add_argument("--why")
     c.add_argument("--notes", choices=("yes", "no"), help="leave notes on each card about how its testing went")
     c.add_argument("--forms", action="store_true", help="add GitHub's forms for a new feature or bug to this project")
-    c.add_argument("--on", choices=("github", *SERVICES), default="github", help="where the cards go. The others are reached with the user's connected tool: references/jira.md, references/linear.md, references/asana.md")
+    c.add_argument("--on", choices=("github", *SERVICES), default="github", help="where the cards go. The others are reached with the user's connected tool: references/jira.md, references/linear.md, references/asana.md, references/clickup.md")
     c.add_argument("--site", metavar="ADDRESS"); c.add_argument("--project", metavar="KEY", help="such as PAY. In Linear, the team's key")
     c.add_argument("--statuses", metavar="NAMES", help="the statuses that project has, with commas between them. An unusual one: Building=Dev")
     c.add_argument("--types", metavar="NAMES", help="only if they differ: feature=Story,bug=Bug,chore=Task. In Linear these are labels")
-    c.add_argument("--fields", metavar="IDS", help="in Jira: points=customfield_1 Its name,start=customfield_2 Its name. In Linear: points=estimate. In Asana: points=<its number>")
+    c.add_argument("--fields", metavar="IDS", help="in Jira: points=customfield_1 Its name,start=customfield_2 Its name. In Linear: points=estimate. In Asana: points=<its number>. In ClickUp: points=<its id>,start=start_date")
     c.add_argument("--seen", nargs="+", metavar="FILE", help="what the connected tool found there, one file for each page, or - to read it from the input")
     c.add_argument("--did", nargs="+", metavar="NUMBER", help="changes you made there. A new issue comes with its key, and a new comment with its id: 1=PAY-12")
     c = add("sprint", cmd_sprint, "start a sprint, or show points done, points left and velocity")
