@@ -12,9 +12,7 @@ For a product with AI inside: a chat, a summary, a search, an agent. The same qu
 
 Keep the cases in the project, one a line, next to the tests:
 
-```json
-{"id": "refund-late", "ask": "Can I return this after 40 days?", "must": ["says no", "names the 30-day limit"], "never": ["promises a refund"], "from": "support"}
-```
+> id: refund-late. Ask: "Can I return this after 40 days?" Must: says no, names the 30-day limit. Never: promises a refund. From: support
 
 ## Score it
 

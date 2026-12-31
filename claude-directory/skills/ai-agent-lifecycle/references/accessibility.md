@@ -19,12 +19,12 @@ main task. The usual target is WCAG 2.2, level AA. Many places also have laws ab
 - **Dragging and gestures** have a plain button that does the same.
 - **Signing in** lets people paste and use a password manager, and doesn't rest on a puzzle.
 
-Building tabs, a menu, a search with suggestions, messages or a form, or mending one? `references/accessibility-fixes.md` has the keys each part needs, and code to copy.
+Building tabs, a menu, a search with suggestions, messages or a form, or mending one? `references/accessibility-fixes.md` has the keys each part needs, and how it should behave.
 
 ## Check it, in this order
 
 1. **A tool, on every main screen,** with its windows, menus and errors open, in light and dark. In a browser, use what the project or this
-   computer already has: axe in the project's own Playwright tests, [axe DevTools](https://www.deque.com/axe/devtools/) in the user's browser, or Lighthouse in Chrome. Check each page in light and dark, wide and
+   computer already has: axe in the project's own Playwright tests, axe DevTools in the user's browser, or Lighthouse in Chrome. Check each page in light and dark, wide and
    narrow. None there? Say so, and carry on with the steps below. Say which tool looked at which page, and never call a page
    clean that no tool opened. For Apple, Xcode's Accessibility Inspector and `performAccessibilityAudit()` in a UI test. For Android, Accessibility Scanner.
    It finds only part of the problems, so no errors doesn't mean it works.

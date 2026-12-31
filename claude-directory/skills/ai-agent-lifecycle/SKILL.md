@@ -4,10 +4,9 @@ description: >
   The whole software development lifecycle (SDLC) for coding agents, from first idea to after launch: validate an
   idea against rivals and their bad reviews, scope, design (mockups, diagrams), architect, code, inspect, release (CI/CD, deployment) and monitor, plus a
   committee for hard choices and a map of the features. Use to build something end to end, take it to production, learn from a launch, find bugs,
-  to track the work on a GitHub sprint board, or run a team of agents. Also for one job on its own: interview; reverse engineer a product; get app reviews out of a store; choose a host or database; plan; test;
+  to track the work on a sprint board, or run a team of agents. Also for one job on its own: interview; reverse engineer a product; get app reviews out of a store; choose a host or database; plan; test;
   review a pull request; debug; simplify; speed, or whether a benchmark is right; security, or whether a package is safe; accessibility; what a page requests; how code works, or why something was decided;
   a page that looks AI-made; Apple's and Google's app rules; Salesforce or Shopify work; docs; standards; SEO; pricing and payments; evals for AI features. Not for quick questions, or small edits.
-license: MIT
 ---
 
 # AI Agent Lifecycle
@@ -41,7 +40,7 @@ they say what else could break. No map yet? Write the file for the feature you'r
 ## The code
 
 5. **Code.** Make the smallest change that fully works: reuse what the project has, then the standard library, then
-   what's installed. Reach every caller it affects. Write a test that would have caught the problem. Read
+   what's already there. Reach every caller it affects. Write a test that would have caught the problem. Read
    `references/code.md` for a bug or code you don't know, `references/shaping.md` before a new part, `references/testing.md` for tests, `references/screens.md` for screens, `references/restyle.md` to change how one feels, `references/apps.md` if they belong to an iPhone, iPad, Mac or Android app, and
    `references/speed.md` for speed, and `references/accessibility.md` for any screen people will use. AI inside the product? `references/evals.md`. Payments? `references/pricing.md`. When output gets long, or you hand over to a new session: `references/context.md`.
 6. **Inspect.** First use it yourself, then the checks, then people.
@@ -100,7 +99,7 @@ already there. Nothing here needs one.
 
 Interview, spec, plan, board, in that order. The interview ends in `.ai-agent-lifecycle/spec.md`, which the user says yes to. The plan splits it into user stories
 with points, first as the product manager and then as the engineer: `references/stories.md`.
-They want to see it as a board? It's a page in the project, or cards on GitHub: `references/board.md`.
+They want to see it as a board? It's a page in the project: `references/board.md`.
 Once there is one, you keep the cards up to date yourself.
 A piece of 8 points or more is split before anyone starts. Bugs are pieces too. They work in sprints, ask about velocity or capacity,
 want to be kept up to date, or ask what's missing? The same guide.

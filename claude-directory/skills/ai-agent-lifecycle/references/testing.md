@@ -46,7 +46,7 @@ This cuts repeats, never tests. Don't remove, skip or loosen one to go faster, a
 | Android app | An emulator | Compose or Espresso tests |
 | Command-line tool | Run the real command in an empty temporary folder. Check what it prints, its exit code and the files it leaves | The same, as a script |
 | API or service | Start it with a test database and send real requests, including bad ones | The same, in the project's test tool |
-| Library | Use it in an empty project, following its own README | Tests of what it promises |
+| Library | Use it in an empty project, following its own guide | Tests of what it promises |
 
 Don't bring a browser to something that has no web page.
 

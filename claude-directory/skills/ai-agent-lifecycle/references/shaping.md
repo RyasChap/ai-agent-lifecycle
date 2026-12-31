@@ -20,14 +20,7 @@ always follows from those four answers. If the data is wrong, clean code around 
 | The same list of cases in five files | A sixth case that four of them miss | One table, or a match the compiler checks for completeness |
 | A start and an end that can cross | An end before the start | A start and a length |
 
-```text
-// Each case carries only what it needs. A new case won't build until every place handles it.
-type Upload =
-  | { state: 'waiting' }
-  | { state: 'sending'; percent: number }
-  | { state: 'failed'; reason: string; canRetry: boolean }
-  | { state: 'done'; url: string }
-```
+For an upload, each case carries only what it needs: *waiting* has nothing, *sending* has the percent, *failed* has the reason and whether they can try again, *done* has the file's address. A new case won't build until every place handles it.
 
 In Swift, Rust or Kotlin that's an enum with values or a sealed class, in Python a small dataclass for each case and `match`. No types in the language? One function that makes the thing,
 checks it, and is the only way to get one.

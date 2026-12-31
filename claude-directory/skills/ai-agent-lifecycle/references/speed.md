@@ -15,13 +15,13 @@ Know what's slow already? `references/speed-fixes.md` goes from the number to th
 6. **Keep it only if it's clearly better:** the gain is bigger than the spread, and worth the extra code. "No difference" means revert it.
 7. **Write down what didn't help,** with its numbers, in the pull request, so nobody tries it again.
 8. **Before you report a number or act on one,** go through `references/numbers.md`. It also has a way to work towards a target, one try at a time.
-9. **Stop it coming back.** Put a limit in the project's checks, such as the size of the first download, with room for normal noise.
+9. **Stop it coming back.** Put a limit in the project's checks, such as the size of the first load, with room for normal noise.
 
 ## Where to look first
 
 | What people feel | Look at |
 |---|---|
-| The first page or screen is slow | What is downloaded or loaded before it shows, and what waits for what |
+| The first page or screen is slow | What is loaded before it shows, and what waits for what |
 | A click or a key lags | Work on the main thread longer than 50 ms, and what is redrawn |
 | Scrolling or moving stutters | Work done on every frame, and long lists drawn in full |
 | It's slow with a lot of data | Queries, loops inside loops, and loading everything at once |
@@ -37,8 +37,8 @@ Good is: the main thing shows within 2.5 seconds, a tap gets a response within 2
 real visits, so a fast laptop proves nothing. Slow the processor down 4 times and use a phone's network speed. Chrome's Lighthouse and the
 project's own Playwright can do both. Open the old and the new page in turns, at least five times each, and call it a difference only if every run of one beats every run of the other. None of this sees real visitors.
 
-- **First download.** List the biggest parts of the bundle. Load what the first screen doesn't need, such as an editor, charts or a rarely used window, when it's
-  opened. Check that it left the first download, and that opening it still feels quick.
+- **First load.** List the biggest parts of the bundle. Load what the first screen doesn't need, such as an editor, charts or a rarely used window, when it's
+  opened. Check that it left the first load, and that opening it still feels quick.
 - **Pictures.** The size they're shown at, in a modern format, with width and height set. Load the main one first, and the ones further down only when needed.
 - **Fonts.** Few files, only the letters used. Text shows before the font arrives.
 - **Waiting in line.** Requests that don't need each other start together. A script that isn't needed for the first screen doesn't block it.

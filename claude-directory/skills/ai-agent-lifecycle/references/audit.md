@@ -10,11 +10,11 @@ For "find the bugs", "what's wrong with this", or code the user just took over. 
    - **Bugs.** Two people at once, an empty or huge input, an error nobody sees. For a failure partway, go through `references/halfway.md`.
    - **What's missing.** Nothing in the code points to it, so walk it as a person: forgot the password, change the email, get the data out, delete the
      account, come back on a new device, reload in the middle.
-   - **Promises.** Read the front page, README, store page and privacy policy next to what the code does. A promise it breaks is a bug.
+   - **Promises.** Read the front page, store page and privacy policy next to what the code does. A promise it breaks is a bug.
    - **Leaks and holes.** The checklists in `references/checks/` that fit: `references/tracking.md` says which. For a full one, `references/security-project.md`.
    - **People shut out, or left waiting.** For anything with a screen, `references/accessibility.md` and the first page in `references/speed.md`.
    - **Risky code with no test.**
-   - **Code to delete.** Never called, written twice, or already in a library that's installed. Check for callers in settings, scripts and other
+   - **Code to delete.** Never called, written twice, or already in a library the project already has. Check for callers in settings, scripts and other
      projects before you say so.
    - **Shortcuts that ran out:** search the code for comments that start with `shortcut:`.
 4. **Found one? Look for its twins.** Put the mistake in one line, such as "any error leads to a direct write", and search the whole project for that shape, not just
@@ -39,11 +39,9 @@ Fix only those, and leave the rest on the list. Each one becomes a piece of work
   passes after [saving]`. Then take them one at a time through the normal steps, or with `references/loop.md` if they ask you to keep going.
 - **Someone else does,** a person or another agent. Write one prompt they can paste, that makes sense without this conversation:
 
-  ```text
-  Fix these bugs, found in <commit> by <running it / reading the code>. For each, first write a test that fails because of it.
-  If you can't make it fail, stop, tell me and skip it.
-  1. <What happens to a person.> <Every file and line.> Fix: <the fix>. Don't change: <what must stay the same>.
-  Keep them in separate changes, and run <the project's check> after each.
-  ```
+  > Fix these bugs, found in <commit> by <running it / reading the code>. For each, first write a test that fails because of it.
+  > If you can't make it fail, stop, tell me and skip it.
+  > 1. <What happens to a person.> <Every file and line.> Fix: <the fix>. Don't change: <what must stay the same>.
+  > Keep them in separate changes, and run <the project's check> after each.
 
 A bug that can't be made to happen is closed as "couldn't make it happen", with what was tried. Don't fix it on a guess.

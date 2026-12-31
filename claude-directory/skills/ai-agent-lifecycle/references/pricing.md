@@ -26,11 +26,11 @@ Checked December 2026. Fees and rules change, so read the linked page before you
 
 | Way | You pay about | Good to know |
 |---|---|---|
-| [Stripe](https://stripe.com/pricing) | 2.9% + 30¢ for a US card | You're the seller, so sales tax is your job |
-| A merchant of record, such as [Paddle](https://www.paddle.com/pricing) or [Polar](https://polar.sh) | 5% + 50¢ | They're the seller: they handle sales tax, refunds and disputes |
-| [Stripe Managed Payments](https://docs.stripe.com/payments/managed-payments) | 3.5% on top of Stripe's fee | The same idea inside Stripe, for digital products. Check your country |
-| App Store | 30%, or 15% in the [Small Business Program](https://developer.apple.com/app-store/small-business-program/) | Up to $1 million a year. You have to enroll |
-| Google Play | [Depends on the country](https://support.google.com/googleplay/android-developer/answer/112622) and what you sell | New, lower fees are arriving country by country |
+| Stripe | 2.9% + 30¢ for a US card | You're the seller, so sales tax is your job |
+| A merchant of record, such as Paddle or Polar | 5% + 50¢ | They're the seller: they handle sales tax, refunds and disputes |
+| Stripe Managed Payments | 3.5% on top of Stripe's fee | The same idea inside Stripe, for digital products. Check your country |
+| App Store | 30%, or 15% in the Small Business Program | Up to a million dollars a year. You have to enroll |
+| Google Play | Depends on the country and what you sell | New, lower fees are arriving country by country |
 
 - **Selling to several countries, alone?** A merchant of record usually costs less than your time.
 - **Digital things inside a phone app** usually have to use the store's own payments. The exceptions depend on the country and are still in court, so look up today's rule and give the date.
