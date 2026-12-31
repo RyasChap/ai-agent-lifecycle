@@ -10,6 +10,7 @@ import tempfile
 import time
 import unittest
 import uuid
+from xml.etree import ElementTree
 
 SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "skills", "ai-agent-lifecycle", "scripts", "lifecycle.py")
 REVIEWS = os.path.join(os.path.dirname(SCRIPT), "reviews.py")
@@ -2265,6 +2266,121 @@ class InLinear(Repo):
         self.assertIn("Labels it doesn't have yet are made there first", out)
         self.assertIn("--fields looks like: points=estimate", self.pt("board", "--start", *self.WHERE, "--fields", "points=customfield_1", "--go", "yes", code=2))
         self.assertIn("--site linear.app/acme", self.pt("board", "--start", *self.WHERE, "--site", "evil.example/linear.app/acme", "--go", "yes", code=2))
+
+
+class InAsana(Repo):
+    """A board in Asana. This stands in for its own tools, and answers the way they did on a real project."""
+    PLAN = Hub.PLAN
+    plan = Hub.plan
+    WHERE = ("--on", "asana", "--site", "https://app.asana.com/1/11/project/22", "--project", "22", "--statuses", "31 To do, Building=32 Dev, 33 In review, 34 Done")
+    SECTIONS = {"31": "To do", "32": "Dev", "33": "In review", "34": "Done"}
+    make, settle = Elsewhere.make, Elsewhere.settle
+
+    def setUp(self):
+        super().setUp()
+        self.tasks, self.comments = {}, []
+        self.write(self.PLAN, "# Plan\n\n- [ ] Add discounts Done: a <b> is 180 (3 points) [cart]\n- [ ] Search (bug) (2 points)\n")
+        self.commit("plan")
+
+    def begin(self, *more):
+        return self.pt("board", "--start", *self.WHERE, *more, "--go", "yes")
+
+    def do(self, tool, x):
+        text = lambda words: "".join(ElementTree.fromstring(words).itertext())  # it refuses anything that isn't well formed
+        if tool == "add_comment":
+            self.assertNotIn("<table", x["html_text"])
+            self.assertIn(x["task_id"], self.tasks)
+            self.comments.append(text(x["html_text"]))
+            return "9%d" % len(self.comments)
+        for t in x["tasks"]:
+            if tool == "create_tasks":
+                self.assertEqual("22", x["default_project"])
+                gid = str(500 + len(self.tasks))
+                self.tasks[gid] = {"gid": gid, "completed": False, "due_on": None, "section": t["section_id"], "fields": json.loads(t.get("custom_fields", "{}"))}
+            else:
+                self.assertEqual("update_tasks", tool)
+                gid = t["task"]
+                self.tasks[gid]["fields"].update(t.get("custom_fields", {}))
+            for place in t.get("add_projects", []):
+                self.assertEqual("22", place["project_id"])
+                self.tasks[gid]["section"] = place["section_id"]
+            self.tasks[gid].update({k: t[k] for k in ("name", "due_on", "completed") if k in t})
+            if "html_notes" in t:
+                self.tasks[gid]["notes"] = text(t["html_notes"])
+        return "ASANA-" + gid if tool == "create_tasks" else None
+
+    def look(self, code=0, more=None):
+        found = [{**{k: v for k, v in t.items() if k not in ("section", "fields")}, "custom_fields": [{"gid": k, "number_value": v} for k, v in t["fields"].items()],
+                  "memberships": [{"project": {"gid": "77"}, "section": {"gid": "78", "name": "Elsewhere"}}, {"project": {"gid": "22"}, "section": {"gid": t["section"], "name": self.SECTIONS[t["section"]]}}]}
+                 for t in self.tasks.values()]
+        return self.pt("board", "--seen", "-", stdin=json.dumps({"data": found, "next_page": more}), code=code)
+
+    def test_the_plan_becomes_tasks_once(self):
+        self.begin()
+        self.assertIn("more pages", self.look(more={"offset": "x"}, code=2))
+        self.assertIn("no list of issues", self.pt("board", "--seen", "-", stdin='{"error": "try again"}', code=2))
+        self.tasks["400"] = {"gid": "400", "name": "Search", "notes": "a colleague's own", "completed": False, "due_on": None, "section": "31", "fields": {}}
+        for n, tool, given in re.findall(r"^(\d+)\. (\w+) (\{.*\})$", self.look(), re.M):
+            self.do(tool, json.loads(given))  # and then nobody said so
+        self.assertNotIn("create_tasks", self.settle())
+        self.assertIn("(3 points) (ASANA-501) [cart]\n- [ ] Search (bug) (2 points) (ASANA-502)", self.plan())
+        self.assertIn("a <b> is 180", self.tasks["501"]["notes"])
+        self.assertIn("Type: bug. Label: ai-agent-lifecycle", self.tasks["502"]["notes"])
+        out = self.look()
+        self.assertIn("Nothing to change", out)
+        self.assertNotIn("ASANA-400", out)
+
+    def test_a_task_follows_the_work(self):
+        self.begin()
+        self.settle()
+        self.commit("board")
+        self.pt("start", "ASANA-500", "--done", "10% off 200 is 180")
+        self.pt("design", "rest", "--skip", "no screen, one function")
+        self.make(self.pt("board"))
+        self.assertEqual("32", self.tasks["500"]["section"])
+        self.SECTIONS = {**self.SECTIONS, "32": "Renamed"}
+        self.assertIn("Nothing to change", self.look())
+        self.good_change()
+        self.pt("check")
+        self.pt("bite")
+        self.approve()
+        self.write(self.PLAN, self.plan().replace("- [ ] Add", "- [x] Add"))
+        self.commit("discounts")
+        self.pt("finish")
+        self.make(self.pt("board"))
+        self.assertEqual(["33", False], [self.tasks["500"][x] for x in ("section", "completed")])
+        self.assertRegex(self.comments[0], r"Full check: Passed \(")
+        self.git("checkout", "-q", "-f", "main")
+        self.git("merge", "-q", "work")
+        self.settle()
+        self.assertEqual(["34", True], [self.tasks["500"][x] for x in ("section", "completed")])
+        self.assertIn("Nothing to change", self.look())
+
+    def test_what_changes_on_either_side(self):
+        self.begin("--fields", "points=44")
+        self.settle()
+        self.assertEqual([{"44": 3}, {"44": 2}], [t["fields"] for t in self.tasks.values()])
+        self.tasks["500"]["fields"]["44"] = 5.0
+        self.tasks["501"]["completed"] = True
+        out = self.look()
+        self.assertIn("the points changed there, so the plan now says 5", out)
+        self.assertIn("ASANA-501 is in Done there, but it isn't merged", out)
+        self.tasks["501"]["completed"] = False
+        self.make(self.pt("board", "--change", "ASANA-501", "chore", "--why", "Nobody sees it."))
+        self.settle()
+        self.assertEqual(["Changed from bug to chore. Nobody sees it."], self.comments)
+        self.assertIn("Type: chore.", self.tasks["501"]["notes"])
+
+    def test_due_dates(self):
+        self.begin()
+        self.pt("sprint", "--roadmap", "--days", "7", "--capacity", "7")
+        self.settle()
+        self.assertEqual(time.strftime("%Y-%m-%d", time.localtime(time.time() + 3 * 86400)), self.tasks["500"]["due_on"])
+
+    def test_the_right_words(self):
+        self.assertIn("needs the number of each section", self.pt("board", "--start", *self.WHERE, "--statuses", "To do, Dev, Done", "--go", "yes", code=2))
+        self.assertIn("has no types to name", self.pt("board", "--start", *self.WHERE, "--types", "bug=Bug", "--go", "yes", code=2))
+        self.assertIn("--site app.asana.com/1/", self.pt("board", "--start", *self.WHERE, "--site", "evil.example/app.asana.com/1/11", "--go", "yes", code=2))
 
 
 class InAzure(Repo):

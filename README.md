@@ -250,6 +250,8 @@ It asks before it makes anything, because each card is a GitHub issue, and in a 
 
 **Or in Linear?** The same, through [Linear's own connection](https://linear.app/docs/mcp). A label says whether an issue is a feature, a bug or a chore, because Linear has no types. Points need estimates turned on in your team's settings. It has been tried on one real Linear team so far.
 
+**Or in Asana?** The same, through [Asana's own connection](https://developers.asana.com/docs/using-asanas-mcp-server). Each piece is a task that moves from section to section, and Asana's free plan is enough. Its points and type are in the text of the task. It has been tried on one real Asana project so far.
+
 **Every card has what a builder needs:**
 
 | | What's on it |

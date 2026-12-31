@@ -28,9 +28,10 @@ from swaps import EVERYWHERE, SWAPS  # noqa: E402
 # Full pages of our own. The first group replaces a page of the full plugin, so a change there has to be looked at.
 REPLACED = {SKILL + "references/board.md", SKILL + "references/team.md", SKILL + "references/loop.md", SKILL + "references/sharing.md", SKILL + "references/patterns.md"}
 # Pages the directory's checks would refuse: one sends code to another company, the other is mostly code for secrets, private addresses and deleting files.
-# The guides for Jira, Linear and Azure DevOps are all about the script, which isn't in that version.
+# The guides for Jira, Linear, Asana and Azure DevOps are all about the script, which isn't in that version.
 LEFT_OUT = {SKILL + "references/second-opinion.md", SKILL + "references/security-fixes.md",
-            SKILL + "references/jira.md", SKILL + "references/linear.md", SKILL + "references/azure-devops.md"}
+            SKILL + "references/jira.md", SKILL + "references/linear.md", SKILL + "references/asana.md",
+            SKILL + "references/azure-devops.md"}
 ADDED = {SKILL + "references/tracking.md": "references/tracking.md", "README.md": "README.md"}
 
 # People who installed it only get an update when this number goes up, and a new number on the main branch is sent to them. So it's this
