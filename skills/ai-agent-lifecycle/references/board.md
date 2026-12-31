@@ -86,8 +86,25 @@ Only if they want them. A sprint is a set number of days and what fits in it. Wi
 - **Only merged counts.** The dates come from git, so nobody can round up.
 - At the end, say in three lines what was finished, what wasn't and why, and one thing to change. Then ask what goes in the next one.
 
-Velocity is for planning this project. It doesn't compare people, agents or projects, and it isn't a target: points grow when someone is judged by them. Before three finished sprints it's a guess, so say so. Don't turn it
-into a date without "about".
+Velocity is for planning this project. It doesn't compare people, agents or projects, and it isn't a target: points grow when someone is judged by them. Before three finished sprints it's a guess, so say so.
+
+## The roadmap
+
+About when each piece is done, and the whole project. It works with or without sprints, and with or without a board.
+
+    lifecycle sprint --roadmap --days 7 --capacity 20
+
+- **When:** the user says yes to a plan with more than three pieces that have points, or asks how long it will take. Nobody asked, and nothing has finished? Suggest a pace, say it's yours, and ask for theirs once.
+  They don't want one: `lifecycle used --no roadmap`.
+- **Where the dates come from:** the points, in the order of the plan, at one pace. Until a sprint has finished, that's what they said fits. After that it's what the last three really merged. Starting a sprint makes the
+  roadmap too, and `lifecycle board` brings it up to date.
+- **Lead with the end, as the script gives it:** "about March 4, and March 29 at half that pace". Say whether it's a guess. Before three finished sprints it always is. Never give one date alone, and never call it a promise.
+- **Say what isn't counted:** pieces with no points, an 8 that still has to be split, and time spent waiting for an answer.
+- **It moved?** Say from what to what, and why: more points, or a slower pace. Don't lower the points to win a date back. Ask what to leave out.
+- **On the board,** each card gets a Start date and a Target date, and there's a Roadmap view. Until three sprints have finished, its name says the dates are a guess. Work that's merged shows the day it was merged.
+  A date the user drags to another day stays theirs, and the script points out the difference. If they clear it, it follows the plan again. Dates move only when you run one of these, not while someone builds.
+- **A board they had before** gets dates only after a yes: add `--go "<their words>"`.
+- **What GitHub keeps to itself:** grouping, zoom, and which dates the bars use can only be set on the page. No bars? In that view: Date fields, then Start date and Target date.
 
 ## Updates
 

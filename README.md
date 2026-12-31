@@ -80,7 +80,7 @@ Every command does one job and works by itself. Pick one, pick a few, or go thro
 | Write the docs, and keep them true | `/lifecycle:docs` |
 | Set the bar for "good enough" | `/lifecycle:standards` |
 | Keep branches, commits and versions tidy | `/lifecycle:git` |
-| Plan a sprint, and see your velocity | `/lifecycle:sprint` |
+| Plan a sprint, see your velocity, and about when you'll be done | `/lifecycle:sprint` |
 | Decide what to charge, and take payments | `/lifecycle:pricing` |
 | Get found in search and the app stores | `/lifecycle:seo` |
 | Go live, with a way back | `/lifecycle:release` |
@@ -258,6 +258,9 @@ It can also add matching forms to your GitHub project, so the bugs and ideas oth
 
 **Work in sprints?** `/lifecycle:sprint` fills one with what fits, then shows what's done, what's left and your velocity: the points finished each day. Only merged work counts, with dates from git. After a few sprints, it
 plans the next one from what you really finished.
+
+**How long will it take?** The same command makes a roadmap: a start and due date for each piece, worked out from its points and your pace, and about when the whole project is done. On a GitHub board it gets its own
+Roadmap view. Until three sprints have finished it says it's a guess, and it always gives a later date too. Drag a date yourself and it stays yours.
 
 ### It keeps you posted, and catches what's missing
 

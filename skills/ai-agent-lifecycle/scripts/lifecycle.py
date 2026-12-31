@@ -28,13 +28,14 @@ THREATS = ".ai-agent-lifecycle/threats.md"
 SPEC = ".ai-agent-lifecycle/spec.md"
 BOARD = ".ai-agent-lifecycle/board.json"
 SPRINTS = ".ai-agent-lifecycle/sprints.json"
+ROADMAP = ".ai-agent-lifecycle/roadmap.json"
 STANDARDS = ".ai-agent-lifecycle/standards.json"
 KINDS = ("feature", "bug", "chore")  # what a piece of the plan is. No word for it means feature
 TOO_BIG = 8  # points. From here a piece is split, or says why it can't be
 MAP = ".ai-agent-lifecycle/map"  # one file per feature, so two branches rarely edit the same one
 NO_NOTES = " -- . ':!.ai-agent-lifecycle/*.md' ':!%s'" % RESEARCH  # for a diff that people read
 LATER = ".ai-agent-lifecycle/later.md"
-NOTES = (LATER, DECISIONS, PLAN, RELEASES, RESEARCH, THREATS, SPEC, MAP, BOARD, SPRINTS)  # writing these never makes a proof stale
+NOTES = (LATER, DECISIONS, PLAN, RELEASES, RESEARCH, THREATS, SPEC, MAP, BOARD, SPRINTS, ROADMAP)  # writing these never makes a proof stale
 TIERS = ("low", "medium", "high")
 DESIGN = ("docs", "diagram", "mockup")
 SCREENS = [
@@ -1865,15 +1866,16 @@ def cmd_board(a):
         repo = json.loads(gh("repo", "view", "--json", "nameWithOwner,visibility"))
         name = repo["nameWithOwner"]
         if not (a.go or "").strip():
-            raise Problem('ask the user first. This makes %s and %d issues in %s, which is %s. The cards move by themselves, and each gets notes on how its testing went. Then add --go "<their words>"' % (
+            raise Problem('ask the user first. This makes %s and %d issues in %s, which is %s. The cards move by themselves, and each gets notes on how its testing went.%s Then add --go "<their words>"' % (
                 "cards on board %d" % a.use if a.use else "a board", len(plan_pieces()), name,
-                "PUBLIC, so anyone can read them" if repo["visibility"] == "PUBLIC" else repo["visibility"].lower()), USAGE)
+                "PUBLIC, so anyone can read them" if repo["visibility"] == "PUBLIC" else repo["visibility"].lower(),
+                "" if a.use else " It also gets a roadmap with due dates, once they've said how much fits in a week."), USAGE)
         owner = name.split("/")[0]
         if a.use:
             made = json.loads(gh("project", "view", str(a.use), "--owner", owner, "--format", "json"))
         else:
             made = json.loads(gh("project", "create", "--owner", owner, "--title=%s plan" % name.split("/")[1], "--format", "json"))
-        save(BOARD, {"owner": owner, "number": made["number"], "repo": name, "url": made["url"], "agreed": " ".join(a.go.split()), "notes": a.notes != "no"})
+        save(BOARD, {"owner": owner, "number": made["number"], "repo": name, "url": made["url"], "agreed": " ".join(a.go.split()), "notes": a.notes != "no", **({} if a.use else {"roadmap": {}})})
         if not a.use:
             gh("project", "link", str(made["number"]), "--owner", owner, "--repo", name)
             fields = json.loads(gh("project", "field-list", str(made["number"]), "--owner", owner, "--format", "json"))["fields"]
@@ -1884,6 +1886,7 @@ def cmd_board(a):
         raise Problem('no board yet. Start one with: lifecycle board --start --go "<the user\'s yes>"', USAGE)
     with one_at_a_time():
         print("\n".join(sync_board(cfg, create=True, why=why)))
+        follow_roadmap(forecast())
 
 
 def merge_dates():
@@ -1915,12 +1918,194 @@ def velocity(rows):
     return (sum(r["points"] for r in last) / (sum(r["end"] - r["start"] for r in last) / 86400), len(last)) if last else (0, 0)
 
 
+def day(at, words=False):
+    """2027-01-05 for GitHub, or Jan 5 for people, with the year when it's far off."""
+    t = time.localtime(at)
+    if not words:
+        return time.strftime("%Y-%m-%d", t)
+    return "%s %d%s" % (time.strftime("%b", t), t.tm_mday, "" if abs(at - time.time()) < 270 * 86400 else ", %d" % t.tm_year)
+
+
+def forecast(days=None, capacity=None):
+    """When each piece would be done, from its points and the pace. None if there's no pace to go by.
+
+    The pace is what the last sprints merged. Before one has finished, it's what the user said would fit, and "rough" stays true until three have."""
+    pieces, sprints, when, now = plan_cards(), load(SPRINTS, []), merge_dates(), time.time()
+    rows = sprint_rows(sprints, pieces, when, now)
+    pace, known = velocity(rows)
+    agreed = load(ROADMAP, {})
+    if capacity:
+        room = (capacity, days)
+    elif sprints and sprints[-1]["start"] >= agreed.get("at", 0):
+        room = (sprints[-1]["capacity"], sprints[-1]["days"])
+    else:
+        room = (agreed.get("capacity"), agreed.get("days"))
+    measured = pace > 0 and not capacity
+    if not measured and not room[0]:
+        return None
+    if measured:
+        why = "From what the last %s finished: %.1f points a day" % ("sprint" if known == 1 else "%d sprints" % known, pace)
+        why += "" if known >= 3 else ". That's little to go by, so it's still a guess"
+    else:
+        pace = room[0] / room[1]
+        why = "A guess: %d points every %s. %s" % (room[0], "day" if room[1] == 1 else "%d days" % room[1], "Only a what-if" if capacity and known else
+                                                 "The finished sprints merged nothing to go by" if known else "No sprint has finished yet, so nobody has measured that")
+    rough = not measured or known < 3
+    slowest = 0 if rough else min(r["points"] / ((r["end"] - r["start"]) / 86400) for r in rows[-4:] if r["over"])
+    going = rows[-1] if rows and not rows[-1]["over"] else None
+    first, length = (going["number"], going["days"]) if going else (len(rows) + 1, sprints[-1]["days"] if sprints else room[1])
+    since = going["start"] if going else now
+    todo = [c for c in pieces if c["title"] not in when]
+    out, spent = [], 0
+    t = task(required=False)
+    begun = lambda c: bool(c["ticked"] or c["who"] or t and is_task(c, t))
+    for c in sorted((c for c in todo if c["points"]), key=lambda c: (not begun(c), not c["sprint"])):  # in the order a sprint takes them
+        start, spent = now + spent / pace * 86400, spent + c["points"]
+        due = now + spent / pace * 86400
+        out.append({**c, "begun": begun(c), "start": start, "due": due, "in": first + max(0, int((due - since) / 86400 / length - 1e-6))})
+    return {"pieces": out, "merged": [{**c, "due": when[c["title"]]} for c in pieces if c["title"] in when], "unsized": [c for c in todo if not c["points"]],
+            "points": spent, "finish": now + spent / pace * 86400, "late": now + spent / (slowest or pace / 2) * 86400, "slow": "At the pace of the slowest" if slowest else "At half that pace",
+            "why": why, "rough": rough, "room": room, "whatif": bool(capacity and known and velocity(rows)[0]), "now": now}
+
+
+def finish_line(f):
+    return "%d point%s left, done about %s. %s it's %s" % (f["points"], "" if f["points"] == 1 else "s", day(f["finish"], True), f["slow"], day(f["late"], True))
+
+
+VIEW = {True: "Roadmap (a guess so far)", False: "Roadmap"}  # on the tab, because a bar on GitHub looks just as sure either way
+
+
+def sync_roadmap(f, go=""):
+    """Give each card its dates, and the board a roadmap view. Returns lines to print."""
+    b = load(BOARD, None)
+    if "roadmap" not in b:
+        if not go:
+            return [] if "roadmap" in habits()["no"] else ["The board doesn't show these dates. Ask the user if it should get a Start date, a Target date and a roadmap view, then add: --go \"<their words>\""]
+        b["roadmap"] = {"agreed": go}
+        save(BOARD, b)
+    owner, number, said, ours = b["owner"], str(b["number"]), [], b["roadmap"]
+    listed = lambda: {x["name"]: x["id"] for x in json.loads(gh("project", "field-list", number, "--owner", owner, "--format", "json", "-L", "100"))["fields"]}
+    fields = listed()
+    lacking = [n for n in ("Start date", "Target date") if n not in fields]
+    for name in lacking:
+        gh("project", "field-create", number, "--owner", owner, "--name", name, "--data-type", "DATE")
+    fields = listed() if lacking else fields
+    project = json.loads(gh("project", "view", number, "--owner", owner, "--format", "json"))["id"]
+    items = json.loads(gh("project", "item-list", number, "--owner", owner, "--format", "json", "-L", "1000"))["items"]
+    here = {i["content"]["number"]: i for i in items
+            if i["content"].get("type") == "Issue" and ("/" + i["content"].get("repository", "")).lower().endswith("/" + b["repo"].lower())}
+    todo, absent = [], 0
+    for c in f["merged"] + f["pieces"]:
+        item = here.get(c["number"])
+        if not item:
+            absent += not c["ticked"]
+            continue
+        last = b.setdefault("cards", {}).setdefault(str(c["number"]), {})
+        due = day(c["due"])
+        start = day(c["start"]) if "start" in c else due
+        want = {"start": min(item.get("start date") or start, start) if c.get("begun", True) else start, "target": due}  # work that began keeps its first day
+        for key, value in want.items():
+            there = item.get(key + " date")  # gh names a field's value after the field, with a small first letter
+            if there and there != last.get(key):  # somebody chose that one
+                if there != value:
+                    said.append("  #%d keeps the %s date someone set on the board, %s. The plan says about %s: %s" % (c["number"], key, there, value, c["title"]))
+            elif there != value:
+                todo.append((item["id"], fields[key.capitalize() + " date"], value, last, key))
+            else:
+                last[key] = value
+    for i in range(0, len(todo), 20):
+        gh("api", "graphql", "-f", "query=mutation{%s}" % " ".join(
+            "d%d:updateProjectV2ItemFieldValue(input:{projectId:%s,itemId:%s,fieldId:%s,value:{date:%s}}){clientMutationId}" % ((k,) + tuple(json.dumps(x) for x in (project,) + t[:3]))
+            for k, t in enumerate(todo[i:i + 20])))
+        for t in todo[i:i + 20]:
+            t[3][t[4]] = t[2]
+        save(BOARD, b)
+    said.append("  %d date%s changed on the board" % (len(todo), "" if len(todo) == 1 else "s") if todo else "  The dates on the board are right")
+    if absent:
+        said.append("  %d with no card on the board yet. Add them with: lifecycle board" % absent)
+    name = VIEW[f["rough"]]
+    if ours.get("name") != name:
+        try:
+            if not ours.get("view"):
+                made = json.loads(gh("api", "graphql", "-f", "query=mutation($p:ID!,$n:String!){createProjectV2View(input:{projectId:$p,name:$n,layout:ROADMAP_LAYOUT}){projectV2View{id}}}",
+                                     "-f", "p=" + project, "-f", "n=" + name))
+                ours["view"] = made["data"]["createProjectV2View"]["projectV2View"]["id"]
+                said.append("  The board has a new view, %s. No bars in it? Choose Date fields there, then Start date and Target date" % name)
+            else:
+                gh("api", "graphql", "-f", "query=mutation($v:ID!,$n:String!){updateProjectV2View(input:{viewId:$v,name:$n}){projectV2View{id}}}", "-f", "v=" + ours["view"], "-f", "n=" + name)
+            ours["name"] = name
+        except (Problem, KeyError, ValueError, TypeError) as e:  # the dates are there either way
+            said.append("  The dates are on the board, but its roadmap view couldn't be %s (%s). On the board: New view, then Roadmap" % ("renamed" if ours.get("view") else "made", e))
+    save(BOARD, b)
+    return ["Roadmap: %s" % b["url"]] + said
+
+
+def follow_roadmap(f, go=""):
+    """Bring the roadmap up to date. Only when the plan is looked at again, so due dates don't move while someone builds."""
+    if f and not f["whatif"]:
+        note = load(ROADMAP, {})
+        if "first" not in note and f["points"]:
+            note["first"] = {"made": day(f["now"]), "finish": day(f["finish"]), "points": f["points"]}
+            save(ROADMAP, note)
+    if not os.path.exists(BOARD) or team_here() or f and f["whatif"]:
+        return
+    if not f:
+        if "roadmap" in load(BOARD, {}) and "roadmap" not in habits()["no"] and any(c["points"] and not c["ticked"] for c in plan_cards()):
+            print("No due dates yet. Ask the user how many points fit in a week, then: lifecycle sprint --roadmap --days 7 --capacity <points>")
+        return
+    if not go and "roadmap" not in load(BOARD, {}) and not f["pieces"]:
+        return
+    try:
+        said = sync_roadmap(f, go)
+        if said:
+            print("\n".join(said))
+    except (Problem, KeyError, ValueError, IndexError, TypeError) as e:
+        print("The roadmap on the board wasn't updated: %s" % e)
+
+
+def show_roadmap(a):
+    """Every piece with about when it's done, and when that makes the whole plan done."""
+    if a.capacity is not None and a.capacity < 1:
+        raise Problem("--capacity is how many points fit in that many days, so 1 or more", USAGE)
+    f = forecast(a.days, a.capacity)
+    if not f:
+        raise Problem("no finished sprint to go by yet, so ask the user how many points fit in a week, then: lifecycle sprint --roadmap --days 7 --capacity <points>", USAGE)
+    if not f["pieces"]:
+        raise Problem("nothing left to put a date on. %s" % ("Give the pieces points first: references/stories.md" if f["unsized"] else "Every piece is merged"), USAGE)
+    if a.capacity and not f["whatif"]:
+        save(ROADMAP, {**load(ROADMAP, {}), "days": a.days, "capacity": a.capacity, "at": int(f["now"])})
+    print("**Roadmap: %s**" % finish_line(f))
+    print(f["why"])
+    first = load(ROADMAP, {}).get("first")
+    if first and first["finish"] != day(f["finish"]) and not f["whatif"]:
+        print("On %s it was %s, for %d points" % (first["made"], first["finish"], first["points"]))
+    print("\n| Sprint | About | Points | Piece |\n|---|---|---|---|")
+    for c in f["pieces"]:
+        print("| %d | %s to %s | %d | %s |" % (c["in"], day(c["start"], True), day(c["due"], True), c["points"], c["title"].replace("|", "\\|")))
+    print()
+    if f["unsized"]:
+        print("Not counted, because they have no points yet. The real date is later: " + ", ".join(c["title"] for c in f["unsized"]))
+    for c in f["pieces"]:
+        if too_big(c):
+            print("Too big to start. Splitting it will move the dates: %s" % c["title"])
+        if c["waiting"]:
+            print("Waiting for the user. Until they answer, the dates slip: %s" % c["title"])
+    if f["whatif"]:
+        return print("Nothing was saved. The dates go by what the sprints really merged")
+    with one_at_a_time():
+        follow_roadmap(f, " ".join((a.go or "").split()))
+
+
 def cmd_sprint(a):
     """Start a sprint, or show how this one is going and what the last ones finished."""
     cfg = config()
     pieces, now = plan_cards(), time.time()
     if not pieces:
         raise Problem("there's no plan to take a sprint from. Write the pieces in %s first" % PLAN, USAGE)
+    if a.roadmap:
+        if a.start:
+            raise Problem("--start makes the roadmap too, so leave out --roadmap", USAGE)
+        return show_roadmap(a)
     sprints, when = load(SPRINTS, []), merge_dates()
     rows = sprint_rows(sprints, pieces, when, now)
     pace, known = velocity(rows)
@@ -1962,7 +2147,12 @@ def cmd_sprint(a):
             print("Left out, no points yet: %s" % c["title"])
         for c in bad:
             print("Left out, too big. Split it first: %s" % c["title"])
-        return follow_board(cfg)
+        follow_board(cfg)
+        f = forecast()
+        print("The whole plan: %s. %s" % (finish_line(f), f["why"]))
+        with one_at_a_time():
+            follow_roadmap(f)
+        return print("When each piece is due: lifecycle sprint --roadmap")
     if not sprints:
         raise Problem("no sprint yet. Start one with: lifecycle sprint --start --days 7 --capacity <points>", USAGE)
     sp = rows[-1]
@@ -1989,7 +2179,7 @@ def cmd_sprint(a):
     todo = total([c for c in pieces if c["title"] not in when])
     if known:
         print("\nVelocity: %.1f points a day, over the last %s" % (pace, "sprint" if known == 1 else "%d sprints" % known))
-        print("Still in the plan: %s%s" % (many(todo), ", about %.1f days at that pace" % (todo / pace) if pace and todo else ""))
+        print("Still in the plan: %s%s" % (many(todo), ", about %.1f days at that pace. When each piece is due: lifecycle sprint --roadmap" % (todo / pace) if pace and todo else ""))
         if known < 3:
             print("That's too little history to plan by. It gets useful after three finished sprints")
     else:
@@ -3303,6 +3493,8 @@ def parser():
     c = add("sprint", cmd_sprint, "start a sprint, or show points done, points left and velocity")
     c.add_argument("--start", action="store_true"); c.add_argument("--days", type=int, default=7); c.add_argument("--capacity", type=int, metavar="POINTS", help="how much to take on. Without it, what the last sprints finished")
     c.add_argument("--close", action="store_true", help="end the one that's going")
+    c.add_argument("--roadmap", action="store_true", help="when each piece and the whole plan would be done, here and on the board's roadmap")
+    c.add_argument("--go", metavar="WORDS", help="the user's yes to dates on a board they already had, in their words")
     c = add("standards", cmd_standards, "run the project's own rules, and catch a bar that was lowered")
     c.add_argument("--all", action="store_true", help="the slow ones too, meant for the pull request"); c.add_argument("--agreed", metavar="WORDS", help="the user's yes to lowering a rule, in their words")
     c = add("update", cmd_update, "what changed since the last update, what needs the user, and what was promised but isn't there")

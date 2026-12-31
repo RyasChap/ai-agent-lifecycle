@@ -31,9 +31,9 @@ REPLACED = {SKILL + "references/board.md", SKILL + "references/team.md", SKILL +
 LEFT_OUT = {SKILL + "references/second-opinion.md", SKILL + "references/security-fixes.md"}
 ADDED = {SKILL + "references/tracking.md": "references/tracking.md", "README.md": "README.md"}
 
-# People who installed it only get an update when this number goes up. Raise it for a change to this version alone. It gives way once the
-# full plugin's number is higher.
-OWN_VERSION = "0.42.2"
+# People who installed it only get an update when this number goes up, and a new number on the main branch is sent to them. So it's this
+# version's own: raise it when claude-directory/ changes, not when the full plugin does.
+OWN_VERSION = "0.43.0"
 
 # Nothing may lean on a program that isn't here, install one, or look like code the directory refuses.
 # A word check reads every file, so these go even where they're harmless. Commands need two variables of Claude Code's own.
@@ -164,9 +164,7 @@ def files():
         out[path] = read(os.path.join(OWN, source)) if path == "README.md" else plain(read(os.path.join(OWN, source)))
     out["LICENSE"] = read(os.path.join(ROOT, "LICENSE"))
     full = json.loads(read(os.path.join(ROOT, ".claude-plugin", "plugin.json")))
-    manifest = {"name": full["name"], "displayName": "AI Agent Lifecycle"}
-    manifest.update({k: full[k] for k in ("version", "description")})
-    manifest["version"] = max(full["version"], OWN_VERSION, key=lambda v: [int(n) for n in v.split(".")])
+    manifest = {"name": full["name"], "displayName": "AI Agent Lifecycle", "version": OWN_VERSION, "description": full["description"]}
     manifest["author"] = dict(full["author"], name="Ryas Chapman")  # the listing shows the legal name, as the website does
     manifest.update({"homepage": "https://aiagentlifecycle.com", "repository": full["repository"], "license": full["license"], "keywords": full["keywords"],
                      "supportUrl": full["repository"] + "/issues", "privacyPolicyUrl": "https://aiagentlifecycle.com/privacy"})
