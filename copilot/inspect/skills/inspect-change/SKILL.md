@@ -15,16 +15,19 @@ Don't fix, push, merge or post anything unless the user asks. `inspect` below me
 2. **Look at the diff:** `inspect change`, with `--base <branch>` if it didn't start from the main branch. It counts uncommitted work too, and prints the risk, who should look and every check
    that got weaker: a test removed, renamed or skipped, an assertion changed, a warning silenced, a failure ignored, a changed test script.
 3. **Judge each weakened check.** Read the lines. Is there a reason in the request, such as behaviour that was meant to change? Then say the reason. None? It must be put back. A test that was only renamed is fine.
+   For a changed expected value, work out the right one yourself, from the rule and not from the code. Do the parts still add up to the whole?
    The script can't see a test that asserts nothing, an answer written into the code to match the test, or an error caught and hidden, so look for those three yourself.
 4. **Do the new tests prove anything?** `inspect bite --test "<the project's test command>"` runs them on the new code, then on a copy of the old code, where they should fail. It
    runs the project's own code, twice or three times. If they pass on both, they don't cover this change: name the test that's missing. If the change only
    tidies code, nothing should fail, so skip this and say so. All of the code new? Failing proves little: in a scratch copy, break the main line and see a test catch it.
-5. **Use it.** Do the main thing the way a person would, then once with something wrong. Write down what you did and saw.
+5. **Use it.** Do the main thing the way a person would, then once with something wrong, then twice in a row. Write down what you did and saw.
+   Then go through the rules this code has to keep, written or plain from its tests, and try each one on the new code. Can it now take or return a kind of value it couldn't before? Follow
+   that value into every function that receives it, also the ones the change didn't touch.
 6. **Review it** as each person `inspect change` named, one at a time, with that person's guide: `references/reviewer.md` always, and `references/security.md`, `references/ux.md` or
    `references/operations.md` when named. For a high risk, give each one to a fresh agent if you can. Give it the goal, the diff command and the guide, and not what you
    hope to hear. No agents? Do it yourself, and say it wasn't independent.
 7. **Attack it** when it touches sign-in, permissions, money, files, personal data or an AI model that can act: `references/attack.md`. Only a copy on this machine, with made-up data.
-8. **Try to prove each finding wrong** before you report it. Keep it only with a file, a line and a real case.
+8. **Don't stop at the first thing that blocks it.** Go through every changed file, and report them all. Then try to prove each finding wrong before you report it. Keep it only with a file, a line and a real case.
 
 **Low risk,** such as words in the documentation? Steps 1 to 3 are enough. Match the effort to what could go wrong.
 
