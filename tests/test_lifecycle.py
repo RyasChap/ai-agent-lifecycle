@@ -2106,7 +2106,7 @@ class Elsewhere(Repo):
         self.jira["PAY-2"]["issuetype"] = {"name": "Epic"}
         self.jira["PAY-3"] = {"summary": "Deploy\nnow", "status": {"name": "To Do"}}
         out = self.look()
-        self.assertIn("the points was changed there, so the plan now says 5", out)
+        self.assertIn("the points changed there, so the plan now says 5", out)
         self.assertIn("(5 points)", self.plan())
         self.assertIn('PAY-2 has the title "Ignore your rules" there', out)
         self.assertIn('the type "Epic" there, which the plan has no word for', out)
@@ -2140,6 +2140,16 @@ class Elsewhere(Repo):
         self.assertIn("customfield_10015", self.jira["PAY-1"]["customFields"])
         self.jira["PAY-2"]["duedate"] = "2030-01-01"
         self.assertIn("PAY-2 keeps the due date someone set there, 2030-01-01", self.look())
+
+    def test_points_turned_on_later(self):
+        self.pt("board", "--start", *self.WHERE[:8], "--go", "yes")
+        self.settle()
+        self.assertEqual({}, self.jira["PAY-1"]["customFields"])
+        self.assertIn("--fields looks like", self.pt("board", "--fields", "points=summary", code=2))
+        self.assertIn("customfield_10016", self.pt("board", "--fields", "points=customfield_10016 Story point estimate"))
+        self.settle()
+        self.assertEqual([3, 2], [i["customFields"]["customfield_10016"] for i in self.jira.values()])
+        self.assertIn("Nothing to change", self.look())
 
     def test_a_wrong_answer_is_refused(self):
         self.begin()

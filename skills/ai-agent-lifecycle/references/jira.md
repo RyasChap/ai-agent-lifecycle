@@ -21,7 +21,7 @@ what they're allowed to do, so an issue you make has their name on it. It's for 
 
 - **A status with its own name:** `--statuses "To Do, Building=Dev, Done"`. The names it knows are Todo, Waiting for you, Building, In review and Done. Only Waiting for you and In review may be missing.
 - **No Story or Bug type there?** `--types "feature=Task,bug=Task"`. Then Jira can't tell them apart, and the plan still can.
-- **No points field?** A new Kanban project has none. Leave it out: the points are in the text of each issue. The user can turn on estimates in the project's settings, under Features.
+- **No points field?** A new Kanban project has none. Leave it out: the points are in the text of each issue. The user can turn on estimates in the project's settings, under Features. After that, look up the field's id and add it: `lifecycle board --fields "points=customfield_10016 Story point estimate"`.
 - **A field that must be filled in,** such as a team? Ask the user what goes there, and add it to the call when you make the issue.
 
 ## Make the changes
