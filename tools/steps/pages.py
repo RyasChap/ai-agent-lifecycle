@@ -19,35 +19,35 @@ STEPS = {
         about="Decide what to draw or write down before building, then make it: a mockup to open in the browser, a diagram, docs, or none. Also restyles a screen, removes the AI-made look and makes "
               "product pictures. Use for \"mock this up\", \"design this screen\", \"make it bolder\", \"it looks AI-generated\", UI and UX design, or a landing page.",
         start="",
-        guides="screens showcase motion restyle docs tools apps accessibility", scripts="looks.mjs accessibility.mjs"),
+        guides="screens showcase motion restyle docs tools apps accessibility-fixes accessibility", scripts="looks.mjs accessibility.mjs"),
     "architect-system": dict(
         guide="architect",
         about="Plan how something gets built before writing it: the parts, where the data lives, what can fail, what an attacker would try, and small pieces in the right order, riskiest first. "
               "Use for system design, choosing a stack or a database, designing an API, a migration plan, threat modeling, or splitting a big feature into small pull requests.",
         start="Don't write product code yet. If it touches money, sign-in, people's data, deletion or outside code, show the user the plan and wait for their yes. A close choice that's hard to undo? Ask the committee: `references/committee.md`.",
         guides="interview api moving shaping stories support tools watching logs map connect rollout committee tracking halfway reviewer security ux operations "
-               "checks/ai checks/data checks/local checks/secrets checks/web"),
+               "security-fixes packages checks/personal checks/ai checks/data checks/local checks/secrets checks/web"),
     "code-feature": dict(
         guide="code",
         about="Build one small working piece with a test that would have caught the problem: understand the code first, reach every caller, and write less. Use to add a feature, fix a bug, change code you don't know, "
               "refactor safely, simplify, make it faster, or write tests that prove something.",
-        start="One piece at a time. No plan? Say in a line what \"done\" looks like, something a person can watch happen, and build that. A screen: `references/screens.md`. An API others will call: `references/api.md`. AI inside the product: `references/evals.md`.",
-        guides="testing fix hard-bugs git halfway impact patterns refactor shaping simplify understand browser screens accessibility speed numbers api moving evals connect",
-        scripts="looks.mjs accessibility.mjs"),
+        start="One piece at a time. No plan? Say in a line what \"done\" looks like, something a person can watch happen, and build that. A screen: `references/screens.md`. An API others will call: `references/api.md`. AI inside the product: `references/evals.md`. A new package: `references/packages.md`.",
+        guides="testing fix hard-bugs git halfway impact patterns refactor shaping simplify understand browser screens security-fixes speed-fixes accessibility-fixes packages accessibility speed numbers api moving evals connect",
+        scripts="looks.mjs accessibility.mjs speed.mjs"),
     "inspect-changes": dict(
         guide=None,  # its text is step 6 of the full skill
         about="Prove a change works before it's merged. Runs the full check once, finds tests that were weakened or skipped to get a pass, runs the new tests on the old code to see if they prove anything, tries it by hand, "
               "then has fresh agents review it for correctness, security, UX and operations. Use for \"review this PR\", code review, security review, \"is this ready to merge?\", or checking an AI agent's work.",
         start="",
         guides="review reviewer security ux operations support testing browser driving halfway impact attack security-project accessibility fix hard-bugs map design stories standards "
-               "checks/ai checks/data checks/local checks/secrets checks/web",
+               "security-fixes accessibility-fixes packages checks/personal checks/ai checks/data checks/local checks/secrets checks/web",
         scripts="lifecycle.py looks.mjs accessibility.mjs"),
     "release-safely": dict(
         guide="release",
         about="Get something live with a way back: checks before release, CI/CD, a rollout to a few people first, what to watch, the number that means stop, and an undo you've tried. Use for \"deploy this\", \"ship it\", "
               "\"set up CI/CD\", an App Store or Google Play launch, a version number and changelog, a staged rollout, or a launch checklist.",
         start="",
-        guides="alerts apps git pipeline rollout security-project security attack operations halfway reviewer ux support watching logs outage seo moving tracking checks/ai checks/data checks/local checks/secrets checks/web"),
+        guides="alerts apps git pipeline rollout security-project security attack operations halfway reviewer ux support watching logs outage seo moving tracking security-fixes packages checks/personal checks/ai checks/data checks/local checks/secrets checks/web"),
     "monitor-launch": dict(
         guide="monitor",
         about="Find out how a launch really went and what to do next: what broke, what people say in reviews and support messages, and what they really do. Use after a release, for \"did it work?\", "

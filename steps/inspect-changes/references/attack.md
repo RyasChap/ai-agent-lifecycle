@@ -50,7 +50,7 @@ name. Needing an admin account makes it smaller, not gone.
 
 ## 5. Fix it, then attack again
 
-Say the broken rule in one sentence, and enforce it in the one place every path goes through. Look for the same mistake next door:
+Say the broken rule in one sentence, and enforce it in the one place every path goes through. Code for the common holes: `references/security-fixes.md`. Look for the same mistake next door:
 the other routes, the export, the job. Then:
 
 1. Repeat the same attack. It has to fail for the right reason.

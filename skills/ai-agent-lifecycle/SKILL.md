@@ -2,10 +2,11 @@
 name: ai-agent-lifecycle
 description: >
   The whole software development lifecycle (SDLC) for coding agents, from first idea to after launch: validate an
-  idea against competitors and their bad reviews, scope, design (mockups, diagrams), architect, code, inspect, release (CI/CD, deployment) and monitor, plus a
-  committee of senior roles for hard choices, and a feature map so agents know what they're working on. Use when asked whether an idea is worth building, what users dislike
-  about rivals, to plan or build something end to end, to take it to production, to learn from a launch, to map a
-  project's features, to set up CI/CD, to track the work on a GitHub sprint board, to run several agents at once as a team of agents, to find bugs, or to "ask the committee". Also for one job on its own: reverse engineer a product, interview, plan, test, review a pull request, debug, simplify, speed, accessibility, docs, standards, SEO, pricing and payments, or evals for AI features. Not for quick questions, or small edits the user wants without ceremony.
+  idea against rivals and their bad reviews, scope, design (mockups, diagrams), architect, code, inspect, release (CI/CD, deployment) and monitor, plus a
+  committee for hard choices and a map of the features. Use to build something end to end, take it to production, learn from a launch, find bugs,
+  to track the work on a GitHub sprint board, or run a team of agents. Also for one job on its own: interview; reverse engineer a product; get app reviews out of a store; choose a host or database; plan; test;
+  review a pull request; debug; simplify; speed, or whether a benchmark is right; security, or whether a package is safe; accessibility; what a page requests; how code works, or why something was decided;
+  a page that looks AI-made; Apple's and Google's app rules; Salesforce or Shopify work; docs; standards; SEO; pricing and payments; evals for AI features. Not for quick questions, or small edits.
 license: MIT
 ---
 
@@ -130,10 +131,12 @@ No task to open, no steps before or after. Do the job, report and stop.
 | Write or improve tests | `references/testing.md` |
 | Review a pull request or a change | `references/review.md` |
 | Make code simpler, or give it a new shape | `references/simplify.md`, `references/refactor.md` |
-| Make it faster | `references/speed.md`, `references/numbers.md` |
-| Set up error tracking, logs and alerts | `references/watching.md` |
+| Make it faster | `references/speed.md`, `references/speed-fixes.md`, `references/numbers.md` |
+| Look for security holes, or close one | `references/security-project.md`, `references/security-fixes.md` |
+| Add a package safely, or sort out an audit | `references/packages.md` |
+| Set up error tracking, logs and alerts | `references/watching.md`, `references/alerts.md` |
 | Release in steps | `references/rollout.md` |
-| Check that everyone can use it | `references/accessibility.md` |
+| Check that everyone can use it, or fix a part that some can't | `references/accessibility.md`, `references/accessibility-fixes.md` |
 | Check that its AI gives good answers | `references/evals.md` |
 | Get found in search, AI answers or a store | `references/seo.md` |
 | Check an app against Apple's or Google's design rules, or prepare a store listing | `references/apps.md`, `references/seo.md` |

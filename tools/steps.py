@@ -25,6 +25,7 @@ ROLES = ("security.md", "ux.md", "operations.md", "support.md")  # lifecycle.py 
 NAMES = {
     "lifecycle.py": r"(?m)(^\s*|`)lifecycle (?!of\b)[a-z]+|\.ai-agent-lifecycle/config\.json|lifecycle\.py|`--owner`",
     "reviews.py": r"(?m)(^\s*|`)reviews (?!of\b)[a-z]+|reviews\.py",
+    "speed.mjs": r"speed\.mjs",
     "looks.mjs": r"looks\.mjs",
     "accessibility.mjs": r"accessibility\.mjs",
 }

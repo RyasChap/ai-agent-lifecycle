@@ -377,8 +377,9 @@ There are more for speed, accessibility, APIs, moving off old systems, and apps 
 
 Some come ready to use:
 - **An accessibility report.** One script opens your pages in light and dark, wide and narrow, and finds places the keyboard reaches that nobody can see. If it can't check a page, it says so.
+- **A speed test.** One script opens a page as a mid-range phone would and names what people waited for. Give it the old and the new version, and it says whether the difference is real.
 - **Your own rules, enforced.** Write down the numbers that matter to you. A script checks them, and catches an agent that lowers one to get past it.
-- **Code to copy.** [Tested blocks](skills/ai-agent-lifecycle/references/patterns.md) for JavaScript, TypeScript and React: requests that don't hang, forms that don't pay twice, and saves that don't erase someone else's work.
+- **Code to copy.** [Tested blocks](skills/ai-agent-lifecycle/references/patterns.md) for JavaScript, TypeScript and React: requests that don't hang, forms that don't pay twice, and saves that don't erase someone else's work. There's more for [security](skills/ai-agent-lifecycle/references/security-fixes.md), [speed](skills/ai-agent-lifecycle/references/speed-fixes.md) and [accessibility](skills/ai-agent-lifecycle/references/accessibility-fixes.md), and the security code is tested by attacking it.
 
 ### It aims for less code
 

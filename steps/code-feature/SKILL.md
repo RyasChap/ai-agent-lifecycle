@@ -7,7 +7,7 @@ license: MIT
 
 # Writing the code
 
-One piece at a time. No plan? Say in a line what "done" looks like, something a person can watch happen, and build that. A screen: `references/screens.md`. An API others will call: `references/api.md`. AI inside the product: `references/evals.md`.
+One piece at a time. No plan? Say in a line what "done" looks like, something a person can watch happen, and build that. A screen: `references/screens.md`. An API others will call: `references/api.md`. AI inside the product: `references/evals.md`. A new package: `references/packages.md`.
 
 **In code you don't know**
 - Run it and its tests before changing anything. If they already fail, tell the user now.
