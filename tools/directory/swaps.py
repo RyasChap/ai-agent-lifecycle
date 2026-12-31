@@ -226,6 +226,15 @@ SWAPS = {
     "commands/standards.md": [("run `lifecycle standards --all` and report.", "run every command in it and report.")],
     "commands/team.md": [("A team already running: run `lifecycle team`, and\npick up from there.", "A team already running: look in each folder (`git worktree list`), and\npick up from there.")],
     "commands/update.md": [("Run `lifecycle update`, and follow", "Follow")],
+    R + "speed.md": [
+        ("The script beside\nthis skill does both,[...]It fetches an outside package, so say so first. It can't see real visitors.",
+         "Chrome's Lighthouse and the\nproject's own Playwright can do both. Open the old and the new page in turns, at least five times each, and call it a difference only if every run of one beats every run of the other. None of this sees real visitors."),
+    ],
+    R + "speed-fixes.md": [
+        ("`scripts/speed.mjs` gives these numbers. Each is", "Lighthouse and the Performance panel in Chrome give these numbers. Each is"),
+        ("```\nnode <this skill>/scripts/speed.mjs[...]when the middle result is over. Set", "Have the project's own checks measure the main pages, and fail when the middle of a few runs is over a limit. Set"),
+        ("Put it in the project's rules,", "Put them in the project's rules,"),
+    ],
 }
 
 # The directory's policy check refused 0.41.0 for "something that needs a person's approval": sending data elsewhere, instructions from a
@@ -238,13 +247,14 @@ POLICY = {
         ("They can be cards on GitHub too. Offer a board once when there are more than three pieces, or when they ask for one: `references/board.md`.",
          "They want to see it as a board? It's a page in the project: `references/board.md`."),
         ("| Ask another company's model | `references/second-opinion.md` |\n", ""),
+        ("| Look for security holes, or close one | `references/security-project.md`, `references/security-fixes.md` |", "| Look for security holes, or close one | `references/security-project.md`, `references/security.md` |"),
     ],
     R + "accessibility.md": [
         (" None there? Offer [axe for Playwright](https://playwright.dev/docs/accessibility-testing) once, because it's a new package, and carry on with the steps below.", " None there? Say so, and carry on with the steps below."),
         ("(`browser_snapshot` in Playwright MCP)", "(with a browser tool, if there is one)"),
     ],
     R + "architect.md": [("To let the user follow it on GitHub, offer a board: `references/board.md`.", "They want to see it as a board? `references/board.md`.")],
-    R + "attack.md": [("\n## A tool for the whole job\n\n[...]Install nothing without a yes.\n", "")],
+    R + "attack.md": [("\n## A tool for the whole job\n\n[...]Install nothing without a yes.\n", ""), (" Code for the common holes: `references/security-fixes.md`.", "")],
     R + "browser.md": [
         ("Needs Chrome and Node 22.12 or later. Look for tools named `take_snapshot`, `list_network_requests` and `performance_start_trace`. **Not there?**[...]tools show up. Never connect",
          "This guide is for people who already have Chrome's tools connected. Look for tools named `take_snapshot`, `list_network_requests` and `performance_start_trace`. **Not there?** Don't add them. Use the project's own\n"
@@ -338,6 +348,14 @@ POLICY = {
 # The next check matches words: shell commands, package managers, variables, and names of settings, credentials or agent files. It asks for
 # them to go, even where they're harmless. So these say the same thing in words. They run last.
 WORDS = {
+    R + "packages.md": [
+        ("a changed lockfile, or", "a change in the exact versions, or"),
+        ("Let the package manager wait for you:\n\n[...]the version the project uses.\n\n5. **Read the script** before you approve it: what does it download, and from where?",
+         "Many package managers can wait a few days before\n   they take a new version. Look in the manual of the one this project uses, and offer to turn it on.\n5. **Does it run something while it's added?** Newer package managers block that until someone approves it. Read it first: what does it download, and from where?"),
+        ("- One lockfile, committed. The build uses the command that fails when it doesn't match (`npm ci`[...]`cargo build --locked`).\n- Read the lockfile's change in a review.",
+         "- One file with the exact versions, saved with the code. The build stops when it doesn't match.\n- Read that file's changes in a review."),
+        ("Never run `npm audit fix --force`, or the like, by itself: it jumps", "Never let a tool force every fix at once: it jumps"),
+    ],
     "commands/connect.md": [("Don't connect or install anything new.", "Don't connect anything new.")],
     "commands/reverse.md": [("Install nothing.", "Add nothing to the computer.")],
     R + "checks/ai.md": [("SQL, a shell, a link", "SQL, a command, a link")],
@@ -409,6 +427,7 @@ WORDS = {
         ("`git grep -n \"shortcut:\"`.", "search the code for `shortcut:`."),
     ],
     R + "patterns.md": [
+        ("| Addresses, uploads, webhooks, guessing, an AI that acts | `references/security-fixes.md` |\n", ""),
         ("`The server answered ${r.status}`", "'The server answered ' + r.status"),
         ("    // eslint-disable-next-line react-hooks/exhaustive-deps\n", ""),
         ("aria-describedby={`${id}-problem`}", "aria-describedby={id + '-problem'}"),
@@ -446,12 +465,13 @@ WORDS = {
     R + "security.md": [
         ("queries, shell commands, HTML,", "queries, commands, HTML,"),
         ("or running a script while it installs? Did\n   the lockfile change in a way the change doesn't explain?", "or running a script while it's added? Did\n   the list of exact versions change in a way the change doesn't explain?"),
+        ("A fix to suggest: `references/security-fixes.md` has tested code for the common ones. Say what the fix doesn't cover.", "Suggest a fix, and say what it doesn't cover."),
         ("For `.mcp.json`, hooks, skills and instruction files:", "For the tools, skills and written rules they use in this project:"),
     ],
     R + "security-project.md": [
         ("Don't install or upload anything\n   without asking.", "Don't add or upload anything."),
         ("- Secrets, including old commits: `gitleaks` or `trufflehog`", "- Secrets, including old commits"),
-        ("- Known holes in packages: `npm audit`, `pip-audit`, `cargo audit`, `osv-scanner`", "- Known holes in packages"),
+        ("- Known holes in packages: `npm audit`, `pip-audit`, `cargo audit`, `osv-scanner`.", "- Known holes in packages."),
         ("- Code patterns: `semgrep`, or CodeQL results if the project has them", "- Risky patterns in the code"),
         ("Agent settings, MCP servers, hooks and\n   installed skills: who", "The tools and skills agents use\n   here: who"),
     ],

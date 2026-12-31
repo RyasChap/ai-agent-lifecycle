@@ -2,6 +2,8 @@
 
 Only when someone feels it, a budget says so, or a measurement got worse. Write down who waits, for what, and how long would be fine.
 
+Know what's slow already? `references/speed-fixes.md` goes from the number to the fix: pages, taps, queries, caches and servers.
+
 ## The rules
 
 1. **Measure before touching anything.** Use the build people actually run, not a debug build, with as much data as a real user has.
@@ -32,8 +34,12 @@ Only when someone feels it, a budget says so, or a measurement got worse. Write 
 ## Websites
 
 Good is: the main thing shows within 2.5 seconds, a tap gets a response within 200 ms, and the layout shifts by less than 0.1. That's for three out of four
-real visits, so a fast laptop proves nothing. Slow the processor down 4 times and use a phone's network speed. Playwright
-can do both through a CDP session.
+real visits, so a fast laptop proves nothing. Slow the processor down 4 times and use a phone's network speed. The script beside
+this skill does both, opens the page seven times and names what people waited for. Give it the old and the new address, and it takes turns and says whether the difference is real:
+
+    npx -y -p playwright@1.66.1 node <this skill>/scripts/speed.mjs http://localhost:3000 http://localhost:3001 --tap "#save"
+
+It fetches an outside package, so say so first. It can't see real visitors.
 
 - **First download.** List the biggest parts of the bundle. Load what the first screen doesn't need, such as an editor, charts or a rarely used window, when it's
   opened. Check that it left the first download, and that opening it still feels quick.
