@@ -59,6 +59,8 @@
     {"ask": "Get GPT or Gemini to check this design too.", "guide": ["second-opinion"]},
     {"ask": "Two ways to do this and I can't decide. Get the committee together.", "guide": ["committee"]},
     {"ask": "Have several agents build these five features at the same time.", "guide": ["team"]},
+    {"ask": "There are three of us developers on this repo. How do we stop picking up the same piece?", "guide": ["sharing"]},
+    {"ask": "Review this Power Automate flow before we deploy it.", "guide": ["review", "platforms"]},
     {"ask": "Keep going on your own until the whole plan is done.", "guide": ["loop"]},
     {"ask": "Find what's wrong with this project and tell me what to fix first.", "guide": ["audit"]},
     {"ask": "Write down which features we have and what depends on what, so you stop rereading everything.", "guide": ["map"]},

@@ -18,7 +18,7 @@ starting at and why.
 **This version is guides only.** No program counts, checks or stops anything here, so you keep the notes and prove the work yourself: `references/tracking.md`. Read it before you
 open a task. **Lost, resumed or compacted?** The same guide says how to find your place.
 
-**The map is this project's memory. Every project gets one, small ones too,** so no session has to work the project out again. One small file per feature
+**The map is this project's memory. Every project you take through the steps gets one, small ones too,** so no session has to work the project out again. One small file per feature
 in `.ai-agent-lifecycle/map/`. Before you change anything, read the file of the feature you're changing, and the ones that name it under Needs or Uses:
 they say what else could break. No map yet? Write the file for the feature you're about to change, and add the rest as you reach them. Tell the user in one line. How: `references/map.md`.
 
@@ -109,9 +109,15 @@ want to be kept up to date, or ask what's missing? The same guide.
 Asked to keep going, or to build the whole plan? Read `references/loop.md`. It says when to go on, stop for the user, or
 finish. Asked for several agents at once, or a team? `references/team.md`. Without that ask, do one step and say what's next.
 
+## Several people
+
+More than one person builds this, each with their own copy and agent? `references/sharing.md`: who has which piece, who says yes, and the team's own rules.
+
 ## One job on its own
 
-No task to open, no steps before or after. Do the job, report and stop.
+No task to open, no steps before or after. Do the job, report and stop. **Leave nothing of ours in the project:** no map, no config, no notes, unless `.ai-agent-lifecycle/` is already there or
+they ask. It may be a whole team's project. Use the project's own tests. Inside Salesforce, Power Platform or another product, read
+`references/platforms.md` for this too.
 
 | They ask to | Read |
 |---|---|
@@ -140,6 +146,7 @@ No task to open, no steps before or after. Do the job, report and stop.
 | Look inside a web page: requests, errors, leaks | `references/browser.md` |
 | Branches, commits, versions, a change list | `references/git.md` |
 | Plan a sprint, or see velocity | `references/board.md` |
+| Set it up for several people, or for the team's own rules | `references/sharing.md` |
 
 ## People who use only part of it
 

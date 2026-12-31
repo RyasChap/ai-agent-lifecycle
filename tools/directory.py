@@ -26,7 +26,7 @@ sys.path.insert(0, OWN)
 from swaps import EVERYWHERE, SWAPS  # noqa: E402
 
 # Full pages of our own. The first group replaces a page of the full plugin, so a change there has to be looked at.
-REPLACED = {SKILL + "references/board.md", SKILL + "references/team.md", SKILL + "references/loop.md", SKILL + "references/patterns.md"}
+REPLACED = {SKILL + "references/board.md", SKILL + "references/team.md", SKILL + "references/loop.md", SKILL + "references/sharing.md", SKILL + "references/patterns.md"}
 # Pages the directory's checks would refuse: one sends code to another company, the other is mostly code for secrets, private addresses and deleting files.
 LEFT_OUT = {SKILL + "references/second-opinion.md", SKILL + "references/security-fixes.md"}
 ADDED = {SKILL + "references/tracking.md": "references/tracking.md", "README.md": "README.md"}
