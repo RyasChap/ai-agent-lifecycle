@@ -49,4 +49,4 @@ A new site or project? Make one issue first, look at it with the user, then the 
 
 **What stays out of Jira:** sprints. The plan and `lifecycle sprint` keep those, because in Jira a sprint belongs to the whole team. Never start, change or close one there, and never delete an issue.
 
-**They use Linear, Asana or Azure DevOps?** `references/linear.md`, `references/asana.md`, `references/azure-devops.md`. **Another tool, such as Trello?** Not yet. Do the same by hand with its connected tool: `references/connect.md`.
+**They use Linear or Asana?** `references/linear.md`, `references/asana.md`. **Another tool, such as Trello?** Not yet. Do the same by hand with its connected tool: `references/connect.md`.

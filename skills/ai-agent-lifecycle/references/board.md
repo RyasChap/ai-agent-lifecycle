@@ -6,7 +6,7 @@ source: the spec says what they want, `.ai-agent-lifecycle/plan.md` splits it in
 **Offer it once,** when the plan has more than three pieces, several agents will work, or the user asks for a sprint board. A no is final, and
 everything works without it.
 
-**They already plan in Jira, Linear, Asana or Azure DevOps?** Read `references/jira.md`, `references/linear.md`, `references/asana.md` or `references/azure-devops.md` for how to start one there. What follows here about cards, sprints and dates is the same.
+**They already plan in Jira, Linear or Asana?** Read `references/jira.md`, `references/linear.md` or `references/asana.md` for how to start one there. What follows here about cards, sprints and dates is the same.
 
 **Before you start one**
 - There's a spec they said yes to, and a plan with small pieces. No spec? `references/interview.md`. No plan? `references/architect.md`.
@@ -129,4 +129,4 @@ It needs numbers to do that: `S1:` in front of each line under In, and `(S1)` in
 With the terminal closed, a Desktop scheduled task can do it on the user's computer. A cloud one starts from a fresh copy, so it only knows what's been pushed. Other
 agents: run it after each piece. An update reads and reports. It never builds, merges or answers for the user.
 
-**They plan in Jira, Linear, Asana or Azure DevOps?** `references/jira.md`, `references/linear.md`, `references/asana.md`, `references/azure-devops.md`. Trello or another one? Do the same by hand with a connected tool: `references/connect.md`.
+**They plan in Jira, Linear or Asana?** `references/jira.md`, `references/linear.md`, `references/asana.md`. Trello or another one? Do the same by hand with a connected tool: `references/connect.md`.
