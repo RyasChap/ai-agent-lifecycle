@@ -1885,6 +1885,12 @@ def cmd_board(a):
     if a.on != "github" and a.start:
         return start_elsewhere(a)
     if "service" in load(BOARD, {}) and not a.start:
+        if a.statuses or a.types:
+            raise Problem("--statuses and --types only go with --start. To change one later, ask the user and edit %s" % BOARD, USAGE)
+        if a.fields:  # points or dates that were turned on there after the board was started
+            b = load(BOARD, {})
+            b["fields"].update(own_fields(a.fields))
+            save(BOARD, b)
         if why:
             keep_note(c["number"], "change %d" % time.time(), public("Changed from %s to %s. %s" % (old, a.change[1], why)), True) if c["number"] else None
         with one_at_a_time():
@@ -2018,6 +2024,17 @@ def pairs(text, what):
     return out
 
 
+def own_fields(text):
+    """{"points": [its id, its name]} from --fields"""
+    fields = {}
+    for key, value in pairs(text, "--fields").items():
+        number, _, label = value.partition(" ")
+        if key not in ("points", "start") or not re.fullmatch(r"customfield_\d+", number):
+            raise Problem("--fields looks like: points=customfield_10016 Story point estimate,start=customfield_10015 Start date", USAGE)
+        fields[key] = [number, label.strip() or number]
+    return fields
+
+
 def start_elsewhere(a):
     """Write down where the cards go. Nothing is made there yet."""
     s = SERVICES[a.on]
@@ -2043,12 +2060,7 @@ def start_elsewhere(a):
     types = {**s["types"], **pairs(a.types, "--types")}
     if set(types) != set(KINDS):
         raise Problem("--types can name: %s" % ", ".join(KINDS), USAGE)
-    fields = {}
-    for key, value in pairs(a.fields, "--fields").items():
-        number, _, label = value.partition(" ")
-        if key not in ("points", "start") or not re.fullmatch(r"customfield_\d+", number):
-            raise Problem("--fields looks like: points=customfield_10016 Story point estimate,start=customfield_10015 Start date", USAGE)
-        fields[key] = [number, label.strip() or number]
+    fields = own_fields(a.fields)
     if not (a.go or "").strip():
         raise Problem('ask the user first. This makes %d issues in the %s project %s on %s, for anyone who can see that project. You make and move them with the user\'s connected tool, under their name. '
                       'They get %sdue dates once there\'s a pace, and notes on how testing went. Then add --go "<their words>"' % (
@@ -2175,7 +2187,7 @@ def carry(cfg, seen=None, why=""):
                     kind = next((k for k, x in b["types"].items() if x == now), None)
                     write_piece(c, "kind" if key == "type" else key, kind or now)
                     last[key] = now
-                    said.append("  %s: the %s was changed there, so the plan now says %s: %s" % (n, key, kind if key == "type" else now, c["title"]))
+                    said.append("  %s: the %s changed there, so the plan now says %s: %s" % (n, key, kind if key == "type" else now, c["title"]))
                     said += [x for x in [misfit(c)] if x and key == "type"]
                 else:
                     said.append("  %s has the %s \"%s\" there, which the plan has no word for: %s" % (n, key, " ".join(str(now).split())[:120], c["title"]))
