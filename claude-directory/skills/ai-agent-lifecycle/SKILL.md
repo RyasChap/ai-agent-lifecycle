@@ -4,7 +4,7 @@ description: >
   The whole software development lifecycle (SDLC) for coding agents, from first idea to after launch: validate an
   idea against rivals and their bad reviews, scope, design (mockups, diagrams), architect, code, inspect, release (CI/CD, deployment) and monitor, plus a
   committee for hard choices and a map of the features. Use to build something end to end, take it to production, learn from a launch, find bugs,
-  to track the work on a GitHub sprint board, or run a team of agents. Also for one job on its own: interview; reverse engineer a product; get app reviews out of a store; choose a host or database; plan; test;
+  to track the work on a sprint board, or run a team of agents. Also for one job on its own: interview; reverse engineer a product; get app reviews out of a store; choose a host or database; plan; test;
   review a pull request; debug; simplify; speed, or whether a benchmark is right; security, or whether a package is safe; accessibility; what a page requests; how code works, or why something was decided;
   a page that looks AI-made; Apple's and Google's app rules; Salesforce or Shopify work; docs; standards; SEO; pricing and payments; evals for AI features. Not for quick questions, or small edits.
 license: MIT
@@ -100,7 +100,7 @@ already there. Nothing here needs one.
 
 Interview, spec, plan, board, in that order. The interview ends in `.ai-agent-lifecycle/spec.md`, which the user says yes to. The plan splits it into user stories
 with points, first as the product manager and then as the engineer: `references/stories.md`.
-They want to see it as a board? It's a page in the project, or cards on GitHub: `references/board.md`.
+They want to see it as a board? It's a page in the project: `references/board.md`.
 Once there is one, you keep the cards up to date yourself.
 A piece of 8 points or more is split before anyone starts. Bugs are pieces too. They work in sprints, ask about velocity or capacity,
 want to be kept up to date, or ask what's missing? The same guide.

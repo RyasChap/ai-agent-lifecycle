@@ -18,7 +18,8 @@ ROOT = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 OUT = os.path.join(ROOT, "claude-directory")
 OWN = os.path.join(ROOT, "tools", "directory")  # whole pages written for this version
 SEEN = os.path.join(OWN, "seen.json")  # what the replaced lines said when their new wording was written
-ICON = ".claude-plugin/icon.png"  # the portal finds it there by itself
+# Text only. The portal can't look inside an image or a font, so while there is one, it refuses every update that changes a text. The icon too.
+KINDS = (".md", ".json", "LICENSE")
 SKILL = "skills/ai-agent-lifecycle/"
 GAP = "[...]"  # in a swap: anything between the two ends
 sys.path.insert(0, OWN)
@@ -144,8 +145,7 @@ def files():
     full = json.loads(read(os.path.join(ROOT, ".claude-plugin", "plugin.json")))
     manifest = {"name": full["name"], "displayName": "AI Agent Lifecycle"}
     manifest.update({k: full[k] for k in ("version", "description")})
-    number = lambda v: [int(n) for n in v.split(".")]
-    manifest["version"] = max(full["version"], OWN_VERSION, key=number)
+    manifest["version"] = max(full["version"], OWN_VERSION, key=lambda v: [int(n) for n in v.split(".")])
     manifest["author"] = dict(full["author"], name="Ryas Chapman")  # the listing shows the legal name, as the website does
     manifest.update({"homepage": "https://aiagentlifecycle.com", "repository": full["repository"], "license": full["license"], "keywords": full["keywords"],
                      "supportUrl": full["repository"] + "/issues", "privacyPolicyUrl": "https://aiagentlifecycle.com/privacy"})
@@ -178,7 +178,10 @@ def main():
         bad.append("These lines changed in the full plugin. Look at their wording in tools/directory/, then run this with --seen: " + ", ".join(changed))
     if bad:
         sys.exit("\n".join(bad))
-    there = {os.path.relpath(os.path.join(d, f), OUT).replace(os.sep, "/") for d, _, names in os.walk(OUT) for f in names} - {ICON}
+    there = {os.path.relpath(os.path.join(d, f), OUT).replace(os.sep, "/") for d, _, names in os.walk(OUT) for f in names}
+    odd = sorted(p for p in there if not p.endswith(KINDS) and not p.endswith(".DS_Store"))
+    if odd:
+        sys.exit("Only text goes in claude-directory. The portal refuses updates to a plugin with images or fonts: " + ", ".join(odd))
     stale = sorted(p for p in set(out) | there if p not in out or p not in there or read(os.path.join(OUT, p)) != out[p])
     if "--check" in sys.argv:
         if stale:
