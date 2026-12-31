@@ -1400,7 +1400,7 @@ elif two == ["api", "graphql"] and "updateProjectV2ItemFieldValue" in a[-1]:
 elif two == ["api", "graphql"] and "ProjectV2View" in " ".join(a):
     if s.get("no views"): json.dump(s, open(path, "w")); sys.exit("Field 'createProjectV2View' doesn't exist")
     s.setdefault("views", []).append(a[-1][2:] + (" roadmap" if "ROADMAP_LAYOUT" in " ".join(a) else " renamed"))
-    out({"data": {"createProjectV2View": {"projectV2View": {"id": "V"}}}})
+    out({"data": {"createProjectV2View": {"projectV2View": {"id": "V", "number": 2}}}})
 elif two == ["api", "graphql"]: s["columns"] = ["Todo", "Waiting for you", "Building", "In review", "Done"]
 elif two == ["project", "field-list"]: out({"fields": [{"id": "F0", "name": "Title"}] + ([{"id": "FP", "name": "Points"}, {"id": "FS", "name": "Sprint"}] if s.get("sized") else []) + ([{"id": "FB", "name": "Start date"}, {"id": "FT", "name": "Target date"}] if s.get("dated") else []) + [{"id": "F", "name": "Status", "options": [{"id": c, "name": c} for c in s["columns"]]}]})
 elif two == ["project", "item-list"]: out({"items": [dict({"id": "I" + n, "content": {"type": "Issue", "number": int(n), "title": i["title"], "body": i["body"], "repository": "me/shop"}}, **{k: i[k] for k in ("status", "points", "sprint", "start date", "target date") if i.get(k)}) for n, i in s["issues"].items() if i["card"]]})
@@ -1880,9 +1880,10 @@ class Sprints(Hub):
         self.assertEqual([self.on(0), self.on(2)], [i["1"][k + " date"] for k in ("start", "target")])
         self.assertEqual([self.on(2), self.on(5)], [i["2"][k + " date"] for k in ("start", "target")])
         self.assertNotIn("target date", i["5"])
-        self.assertEqual(["Roadmap (a guess so far) roadmap"], self.github()["views"])
+        self.assertIn("projects/7/views/2", out)
+        self.assertEqual(["Roadmap (a guess so far) roadmap", "has:target-date renamed"], self.github()["views"])
         self.assertIn("The dates on the board are right", self.pt("board"))
-        self.assertEqual(1, len(self.github()["views"]))
+        self.assertEqual(2, len(self.github()["views"]))
 
     def test_a_date_someone_chose_stays(self):
         self.pt("board", "--start", "--go", "yes")

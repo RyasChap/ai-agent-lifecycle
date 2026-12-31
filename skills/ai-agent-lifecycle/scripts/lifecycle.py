@@ -2027,10 +2027,13 @@ def sync_roadmap(f, go=""):
     if ours.get("name") != name:
         try:
             if not ours.get("view"):
-                made = json.loads(gh("api", "graphql", "-f", "query=mutation($p:ID!,$n:String!){createProjectV2View(input:{projectId:$p,name:$n,layout:ROADMAP_LAYOUT}){projectV2View{id}}}",
+                made = json.loads(gh("api", "graphql", "-f", "query=mutation($p:ID!,$n:String!){createProjectV2View(input:{projectId:$p,name:$n,layout:ROADMAP_LAYOUT}){projectV2View{id number}}}",
                                      "-f", "p=" + project, "-f", "n=" + name))
-                ours["view"] = made["data"]["createProjectV2View"]["projectV2View"]["id"]
-                said.append("  The board has a new view, %s. No bars in it? Choose Date fields there, then Start date and Target date" % name)
+                made = made["data"]["createProjectV2View"]["projectV2View"]
+                ours["view"] = made["id"]
+                said.append("  The board has a new view, %s: %s/views/%d. No bars in it? Choose Date fields there, then Start date and Target date" % (name, b["url"], made["number"]))
+                # Old cards with no dates come first on a board, and then the roadmap looks empty
+                gh("api", "graphql", "-f", "query=mutation($v:ID!,$f:String!){updateProjectV2View(input:{viewId:$v,filter:$f}){projectV2View{id}}}", "-f", "v=" + ours["view"], "-f", "f=has:target-date")
             else:
                 gh("api", "graphql", "-f", "query=mutation($v:ID!,$n:String!){updateProjectV2View(input:{viewId:$v,name:$n}){projectV2View{id}}}", "-f", "v=" + ours["view"], "-f", "n=" + name)
             ours["name"] = name

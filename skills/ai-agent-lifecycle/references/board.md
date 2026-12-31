@@ -101,7 +101,7 @@ About when each piece is done, and the whole project. It works with or without s
 - **Lead with the end, as the script gives it:** "about March 4, and March 29 at half that pace". Say whether it's a guess. Before three finished sprints it always is. Never give one date alone, and never call it a promise.
 - **Say what isn't counted:** pieces with no points, an 8 that still has to be split, and time spent waiting for an answer.
 - **It moved?** Say from what to what, and why: more points, or a slower pace. Don't lower the points to win a date back. Ask what to leave out.
-- **On the board,** each card gets a Start date and a Target date, and there's a Roadmap view. Until three sprints have finished, its name says the dates are a guess. Work that's merged shows the day it was merged.
+- **On the board,** each card gets a Start date and a Target date, and there's a Roadmap view with only the cards that have dates. Give the user the link the script prints, because the board opens on another view. Until three sprints have finished, its name says the dates are a guess. Work that's merged shows the day it was merged.
   A date the user drags to another day stays theirs, and the script points out the difference. If they clear it, it follows the plan again. Dates move only when you run one of these, not while someone builds.
 - **A board they had before** gets dates only after a yes: add `--go "<their words>"`.
 - **What GitHub keeps to itself:** grouping, zoom, and which dates the bars use can only be set on the page. No bars? In that view: Date fields, then Start date and Target date.
