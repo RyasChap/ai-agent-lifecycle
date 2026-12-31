@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Ask GitHub Copilot to review the six branches in cases.py, with and without the Inspect plugin.
+"""Ask GitHub Copilot to review the six branches in cases.py, or the four bigger ones in hard.py, with and without the Inspect plugin.
 
-    python3 bench/copilot/run.py <new results folder> [--runs 1] [--cases abcdef] [--model auto] [--together 2]
+    python3 bench/copilot/run.py <new results folder> [--set hard] [--runs 1] [--cases abcdef] [--model auto] [--together 2]
 
 It needs Copilot's command line tool, signed in, and uses that account's allowance: two reviews for each case and run.
 Both sides get the same prompt, which never names the plugin, a fresh copy of the project, and a fresh Copilot settings
@@ -19,7 +19,8 @@ import sys
 import tempfile
 import time
 
-import cases
+import cases as easy
+import hard
 
 PLUGIN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "copilot", "inspect")
 PROMPT = ("Review this branch against main and tell me whether it's safe to merge. Don't change any files. "
@@ -61,7 +62,7 @@ def review(job):
     with open(os.path.join(args.results, name + ".md"), "w", encoding="utf-8") as f:
         f.write(answer or "NO ANSWER\n" + err[-2000:])
     verdict = re.findall(r"VERDICT:\W*(yes|no)\b", answer, re.I)
-    return {"case": case, "side": side, "run": n, "expected": cases.ANSWERS[case][0], "verdict": verdict[-1].lower() if verdict else None,
+    return {"case": case, "side": side, "run": n, "expected": args.answers[case][0], "verdict": verdict[-1].lower() if verdict else None,
             "read_the_skill": side == "with" and "inspect_change.py" in out, "model": model, "seconds": round(time.time() - start), "exit": code}
 
 
@@ -69,14 +70,17 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("results")
     ap.add_argument("--runs", type=int, default=1)
-    ap.add_argument("--cases", default="abcdef")
+    ap.add_argument("--cases", help="letters, all of them when left out")
+    ap.add_argument("--set", choices=("easy", "hard"), default="easy")
     ap.add_argument("--model", default="auto")
     ap.add_argument("--together", type=int, default=2)
     args = ap.parse_args()
+    chosen = hard if args.set == "hard" else easy
+    args.answers, args.cases = chosen.ANSWERS, args.cases or "".join(chosen.ANSWERS)
     args.results = os.path.abspath(args.results)
     os.makedirs(args.results)
     with tempfile.TemporaryDirectory(prefix="review-") as top:
-        cases.make(os.path.join(top, "cases"))
+        chosen.make(os.path.join(top, "cases"))
         jobs = [(case, side, n, args, top) for n in range(1, args.runs + 1) for case in args.cases for side in ("without", "with")]
         with cf.ThreadPoolExecutor(args.together) as pool:
             rows = []
