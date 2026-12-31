@@ -1,7 +1,7 @@
 {
   "name": "lifecycle",
   "displayName": "AI Agent Lifecycle",
-  "version": "0.41.1",
+  "version": "0.42.1",
   "description": "The whole software development lifecycle (SDLC) for AI coding agents: validate an idea, scope, design, architect, code, inspect, release (CI/CD and deployment) and monitor, with security at every step and a committee for hard choices.",
   "author": {
     "name": "Ryas Chapman",

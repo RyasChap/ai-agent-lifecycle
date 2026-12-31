@@ -26,13 +26,13 @@ from swaps import SWAPS  # noqa: E402
 
 # Full pages of our own. The first group replaces a page of the full plugin, so a change there has to be looked at.
 REPLACED = {SKILL + "references/board.md", SKILL + "references/team.md", SKILL + "references/loop.md"}
-# Pages that only make sense for something the directory's policy refuses: this one sends code to another company.
-LEFT_OUT = {SKILL + "references/second-opinion.md"}
+# Pages the directory's checks would refuse: one sends code to another company, the other is mostly code for secrets, private addresses and deleting files.
+LEFT_OUT = {SKILL + "references/second-opinion.md", SKILL + "references/security-fixes.md"}
 ADDED = {SKILL + "references/tracking.md": "references/tracking.md", "README.md": "README.md"}
 
 # People who installed it only get an update when this number goes up. Raise it for a change to this version alone. It gives way once the
 # full plugin's number is higher.
-OWN_VERSION = "0.41.1"
+OWN_VERSION = "0.42.1"
 
 # Nothing may lean on a program that isn't here, install one, or look like code the directory refuses.
 # A word check reads every file, so these go even where they're harmless. Commands need two variables of Claude Code's own.

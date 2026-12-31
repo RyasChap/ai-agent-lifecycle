@@ -19,6 +19,8 @@ main task. The usual target is WCAG 2.2, level AA. Many places also have laws ab
 - **Dragging and gestures** have a plain button that does the same.
 - **Signing in** lets people paste and use a password manager, and doesn't rest on a puzzle.
 
+Building tabs, a menu, a search with suggestions, messages or a form, or mending one? `references/accessibility-fixes.md` has the keys each part needs, and code to copy.
+
 ## Check it, in this order
 
 1. **A tool, on every main screen,** with its windows, menus and errors open, in light and dark. In a browser, use what the project or this
@@ -38,6 +40,11 @@ main task. The usual target is WCAG 2.2, level AA. Many places also have laws ab
 6. **A screen reader.** VoiceOver (Command F5 on a Mac), NVDA on Windows, TalkBack on Android. Close your eyes and do the main task. An agent can't listen: read the
    accessibility tree instead (with a browser tool, if there is one), say that's what you did, and ask the user to try the main task once.
 
+7. **The person's own settings.** Windows' high contrast (Chrome's DevTools can show it: Rendering, forced colours), less movement, and larger text in the system. Does everything still show?
+
+**What to listen for in step 6,** in this order: the title and headings alone tell what the page is. Each button and field says its name, what it is and its state ("Notify me, switch, on"). A mistake in the form is read out,
+and what to do about it. A result that appears is announced once. After a window closes, you're back where you were.
+
 ## What agents get wrong
 
 - Adding ARIA to fix the wrong element. Wrong ARIA is worse than none: `role="button"` doesn't make anything work with a keyboard.
@@ -46,4 +53,4 @@ main task. The usual target is WCAG 2.2, level AA. Many places also have laws ab
 - Naming things twice, so it's read as "Close button button".
 - Making the page pass the tool by hiding the element from it.
 
-**Report** what someone can't do, who it stops, and where. Fix now: they can't finish the main task. Turn the tool's check into a test, so it stays fixed.
+**Report** what someone can't do, who it stops, and where. Fix now: they can't finish the main task. How to sort the rest: "Which one first?" in `references/accessibility-fixes.md`. Turn the tool's check into a test, so it stays fixed.

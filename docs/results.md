@@ -308,3 +308,27 @@ It's one run on a small app. That's why big and risky work still gets a reviewer
 - **The accessibility script** found all seven problems planted on one page, including text that's too faint only in dark mode and a button only the keyboard can find. It found none on a page without any, and refused
   to call a page clean that it couldn't open.
 - **The code to copy** passes strict TypeScript and its own tests. The database parts ran on a real Postgres engine, and the window was opened and closed in a real browser.
+
+## 13. Does the agent pick the right guide?
+
+On December 30, 2026, a fresh Claude Sonnet agent got the names and descriptions of this skill and eight made-up neighbours, and a list of everyday messages such as "Our support bot makes things up".
+It said which skill it would load. Another one got the skill and said which guide it would open first. [The list](../evals/picks.json) and [the marking](../evals/picks.py) are here.
+
+| | First try | After the fix |
+|---|---|---|
+| Uses the skill when it should | 45 of 55 | 67 of 68 |
+| Stays out of it when it should | 14 of 14 | 18 of 18 |
+| Opens the right guide | 55 of 55 | 68 of 68 |
+
+The first try found a real fault: the skill's description never mentioned ten jobs it can do, such as checking whether a package is safe, so nobody would have got that help without asking for the skill by name. The description was
+rewritten, and 13 new messages were added for those jobs, along with four to stay out of. The one still missed is "Add a CSV export to the orders page."
+
+**What this doesn't show.** The new messages were written by the one who rewrote the description. It's one run of one model, and the agent knew it was choosing, which is easier than real work. `evals/picks.py --run` asks Claude Code itself,
+one message at a time. That hasn't been done yet.
+
+## 14. The new code for security, speed and accessibility
+
+- **The security code** is tested by attacking it: 20 private or broken addresses, a name with one private answer among good ones, an address written as a number, a link out of the folder, a changed webhook, a webhook sent again
+  too late, and ten sign-in tries at once. One test found a real fault before anyone could copy it: an answer that was too big got through, cut short, as if it were whole.
+- **The accessibility code** was used with only a keyboard in a real browser, right to left as well, and axe found nothing on the page.
+- **The speed test** found the slow tap, the late jump and the big script planted on one page, and no difference between a page and itself.

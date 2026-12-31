@@ -7,13 +7,13 @@ code, or when the user asks. Read only: report first, and fix only what the user
    `.ai-agent-lifecycle/threats.md` if there is one, and update it.
 2. **Run the scanners the project already has,** and any of these already on the machine. Don't add or upload anything. A scanner's silence isn't proof, and its findings need checking.
    - Secrets, including old commits
-   - Known holes in packages
+   - Known holes in packages. What to do with the list: `references/packages.md`
    - Risky patterns in the code
 3. **Read by hand, worst first:** sign-in and permissions, anything that takes outside data, files and archives, payments, and
    deletion. Work through `references/security.md` for each, with the checklists in `references/checks/` that fit: `references/tracking.md` says which.
 4. **Check the machinery.** Build and deploy workflows with `references/operations.md`. The tools and skills agents use
    here: who wrote them, what may they run, and can they change without anyone noticing?
-5. **List the personal data.** What's collected, why, where it goes, who sees it, how long it stays and how it's deleted, copies, search and backups included. Compare that with what the privacy
+5. **List the personal data.** What's collected, why, where it goes, who sees it, how long it stays and how it's deleted, copies, search and backups included: `references/checks/personal.md`. Compare that with what the privacy
    policy or store listing says.
 6. **Attack it.** With the user's yes, run a copy on this machine and follow `references/attack.md`, worst first. Change none of the project's code.
 7. **Have the serious findings checked** by a fresh agent that tries to prove each one wrong. Drop what it can.
