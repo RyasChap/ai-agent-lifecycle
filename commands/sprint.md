@@ -1,5 +1,5 @@
 ---
-description: "Plan a sprint and a roadmap with due dates, or see points done, points left and velocity"
+description: "Plan the time: what fits in a sprint, when everything should be done, and how fast it's going"
 argument-hint: "optional: how many days or points, or 'roadmap'"
 disable-model-invocation: true
 ---
