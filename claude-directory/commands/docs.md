@@ -7,6 +7,6 @@ disable-model-invocation: true
 Read `${CLAUDE_PLUGIN_ROOT}/skills/ai-agent-lifecycle/SKILL.md` if you haven't in this session. Its guides sit beside it,
 in `references/`.
 
-Do it with `references/docs.md`. Without a named one, check whether the README and the docs are still true. Run every example you write down.
+Do it with `references/docs.md`. Without a named one, check whether the front page and the docs are still true. Run every example you write down.
 
 The user said: $ARGUMENTS

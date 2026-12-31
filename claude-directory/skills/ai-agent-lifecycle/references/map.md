@@ -19,20 +19,18 @@ Then open the code: the map says where to look, never how it works.
 
 `.ai-agent-lifecycle/map/checkout.md`. Separate files, so two branches rarely edit the same one.
 
-```text
-# Checkout
-Turns a cart into a paid order.
-
-- Status: live
-- Code: src/checkout/, api/orders.py
-- Tests: tests/checkout/
-- Needs: cart, payments
-- Owns: Order, Receipt
-- Uses: Customer
-- Also called: purchase, buy flow
-- Rule: an order is never charged twice, even if the button is pressed twice
-- Help: a declined card says why, and the order stays in the cart. Refunds: help page, "Get a refund"
-```
+> # Checkout
+> Turns a cart into a paid order.
+>
+> - Status: live
+> - Code: src/checkout/, api/orders.py
+> - Tests: tests/checkout/
+> - Needs: cart, payments
+> - Owns: Order, Receipt
+> - Uses: Customer
+> - Also called: purchase, buy flow
+> - Rule: an order is never charged twice, even if the button is pressed twice
+> - Help: a declined card says why, and the order stays in the cart. Refunds: help page, "Get a refund"
 
 - **A feature is something a person would name**, not a folder or a layer. "Checkout", not "controllers". A small app has 5 to 10, a big one
   perhaps 30, a single page just one. If a name needs "and", it's two.

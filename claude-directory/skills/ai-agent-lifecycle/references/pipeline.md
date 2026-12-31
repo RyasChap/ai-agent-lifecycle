@@ -4,7 +4,7 @@ Two jobs, set up in this order. **Checks** run on every pull request, so a mista
 merged version to people the same way every time, with a way back. Adding either changes the project's machinery, so show the plan first.
 
 1. **Look before you add.** Is there a workflow already, a host that builds from git by itself (Vercel, Netlify, Cloudflare, Xcode Cloud), or
-   a deploy command in the README? Improve what's there. Never run a second one beside it.
+   a deploy command on the project's front page? Improve what's there. Never run a second one beside it.
    Nothing yet? GitHub Actions for the checks, and Vercel for a website or web app, are good first picks: `references/tools.md`.
 2. **Read the current official docs** of the host and the CI service before you write a line. Commands, versions and what each plan
    includes all change.
@@ -39,9 +39,9 @@ A check fails later? Read its log, make it happen on this machine, and fix the c
 |---|---|---|
 | Website or web app | The host's own git connection: a preview for each pull request, live from the main branch | Put the last deployment back |
 | Server or container | Build once, name it by commit, and run that same build in test and then live | Run the last build again |
-| iPhone, iPad or Mac app | Build and sign in CI, then a TestFlight group. The user submits it | None once it's installed, so a fix must be ready |
+| iPhone, iPad or Mac app | Build and sign in CI, then a TestFlight group. The user submits it | None once people have it, so a fix must be ready |
 | Android app | Build and sign in CI, then an internal test track. The user releases it | Stop the rollout and send a fix |
-| Package | Publish from a version tag, with the registry's trusted publishing instead of a stored key | Mark it withdrawn, publish a new number |
+| Package | Publish from a version tag, with trusted publishing instead of a stored key | Mark it withdrawn, publish a new number |
 
 - **A person says go.** Going live waits for the user's yes each time, unless they decide that merging is their yes. Write that choice down with
   the reason in `decisions.md`. GitHub can hold a deployment for approval, but not in private repositories on Free, Pro or Team. There, start it

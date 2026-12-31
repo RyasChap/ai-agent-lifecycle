@@ -21,15 +21,13 @@ These numbers are a place to begin. Read a normal week first, then set each line
 
 Next to the rule, or in `.ai-agent-lifecycle/alerts.md`:
 
-```text
-## Payments are failing
-Fires when: over 2% of payments fail for 5 minutes, at least 20 failures
-Means: people can't buy
-Look first: errors by `reason` in the last 15 minutes, then the payment provider's status page
-Stop it: undo the last release with <exact command>, or turn off `new_checkout`
-Goes to: <who>, by phone. If nobody answers in 15 minutes: <who>
-Last tried: <date it was set off on purpose>
-```
+> ## Payments are failing
+> Fires when: over 2% of payments fail for 5 minutes, at least 20 failures
+> Means: people can't buy
+> Look first: errors by `reason` in the last 15 minutes, then the payment provider's status page
+> Stop it: undo the last release with <exact command>, or turn off `new_checkout`
+> Goes to: <who>, by phone. If nobody answers in 15 minutes: <who>
+> Last tried: <date it was set off on purpose>
 
 ## Keep them honest
 

@@ -13,35 +13,29 @@ The project's own habits win: read its last twenty commits, its open branches an
 
 **The branch:** the kind of work, the card, and what it's about.
 
-```text
-feature/42-export-list
-bug/57-double-payment
-chore/61-update-packages
-```
+> feature/42-export-list
+> bug/57-double-payment
+> chore/61-update-packages
 
 **The commit:** what it does in under 60 characters, then why. The code already shows how.
 
-```text
-Add a download button for the finished list
-
-People were copying tasks into a spreadsheet by hand. Tasks that start
-with = are written as text, so a spreadsheet never runs them.
-
-Refs #42
-```
+> Add an export button for the finished list
+>
+> People were copying tasks into a spreadsheet by hand. Tasks that start
+> with = are written as text, so a spreadsheet never runs them.
+>
+> Refs #42
 
 **The pull request:**
 
-```text
-Add a download button for the finished list
-
-Why: people were copying tasks into a spreadsheet by hand. Closes #42.
-What changed: a new route, a link under the list, four tests.
-How to try it: finish two tasks, press Download, open the file.
-Checked: the full check, the new tests fail on the old code, opened in Numbers.
-Not checked: Excel on Windows.
-Saw it, left it: the date format differs between two screens. Now #63.
-```
+> Add an export button for the finished list
+>
+> Why: people were copying tasks into a spreadsheet by hand. Closes #42.
+> What changed: a new route, a link under the list, four tests.
+> How to try it: finish two tasks, press Export, open the file.
+> Checked: the full check, the new tests fail on the old code, opened in Numbers.
+> Not checked: Excel on Windows.
+> Saw it, left it: the date format differs between two screens. Now #63.
 
 "Saw it, left it" keeps other problems out of this change without losing them. Never say something was checked when it wasn't.
 
@@ -55,17 +49,15 @@ Saw it, left it: the date format differs between two screens. Now #63.
 
 Not sure whether it breaks something? Then it does. Before 1.0.0, a break moves the second number. A website with no version people see can use the date instead.
 
-**The change list,** `CHANGELOG.md`, newest first, in words the people who use it would say:
+**The change list,** newest first, in words the people who use it would say:
 
-```text
-## 1.5.0, 2026-03-14
-
-### New
-- Download your finished list as a spreadsheet file (#42)
-
-### Fixed
-- Pressing Pay twice no longer charges you twice (#57)
-```
+> ## 1.5.0, 2026-03-14
+>
+> ### New
+> - Export your finished list as a spreadsheet file (#42)
+>
+> ### Fixed
+> - Pressing Pay twice no longer charges you twice (#57)
 
 **The release:** the number in one place, the change list, and a tag on the exact commit that passed. The user says go before it's pushed.
 

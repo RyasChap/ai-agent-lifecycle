@@ -12,25 +12,19 @@ It's one skill with a guide for each job, and 43 slash commands. Your agent read
 
 **Check an idea before you build it**
 
-```text
-/lifecycle:validate a habit tracker for shift workers
-```
+`/lifecycle:validate a habit tracker for shift workers`
 
 You get the rivals with links and dates, what people dislike about them, and a verdict: go, change the idea, or stop.
 
 **Build one small piece, with a test**
 
-```text
-/lifecycle:scope add a CSV export to the task list
-```
+`/lifecycle:scope add a CSV export to the task list`
 
 Your agent agrees with you what "done" means, then `/lifecycle:code` builds it and `/lifecycle:inspect` tests and reviews it.
 
 **Find what's wrong in a project you already have**
 
-```text
-/lifecycle:audit
-```
+`/lifecycle:audit`
 
 You get one list, worst first, with how sure your agent is of each. Nothing is fixed until you pick.
 

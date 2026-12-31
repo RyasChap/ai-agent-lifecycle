@@ -47,7 +47,7 @@ What separates a screen people would pay for from a drawing of one:
 - **Fill it like a normal day.** Eight real rows, not three. Prices, times and names that fit together. A chart has uneven, believable
   movement and labelled ends. If a number is a total, the parts add up to it.
 - **Use real pictures.** A photo of food, a room or a product, never a coloured shape standing in for one. Use the owner's own, or ones whose
-  license allows it, and keep the credit. For a place, use real map data such as OpenStreetMap, with its credit. A made-up map looks made up.
+  terms allow it, and keep the credit. For a place, use real map data such as OpenStreetMap, with its credit. A made-up map looks made up.
 - **Controls stay their normal size.** On a phone most text is 13 to 17 points, buttons are 44 to 52 high and icons about 24. When something looks
   empty, it needs better content, not bigger buttons.
 - **Room around every group.** Nothing touches or crowds. If a form looks squeezed, widen its column or take a field away before you make the

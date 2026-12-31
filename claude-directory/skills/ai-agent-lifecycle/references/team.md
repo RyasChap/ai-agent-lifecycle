@@ -19,14 +19,12 @@ cheaper and just as fast.
 
 **Start one fresh agent per folder,** all at the same time. Give each one this:
 
-```text
-You build one piece: <title>. Work only in <folder>. Read SKILL.md in <skill folder>, then references/code.md and references/tracking.md, then .ai-agent-lifecycle/task.md in your folder.
-A new folder has only what's in git, so get the project running first. Let the system pick a free port, and use your own test data.
-Other agents are building <the other titles> right now. If you have to change a file outside your features, keep it to the few lines you need and say so.
-Build it, test it, do the four proofs in tracking.md and commit. Stop when it's ready for review, when you need the user, or when the same thing failed three times. Don't start
-other agents, merge, push, tick the plan, approve anything or answer for the user. Report what you built, what you couldn't check, and any file you
-changed outside your features.
-```
+> You build one piece: <title>. Work only in <folder>. Read SKILL.md in <skill folder>, then references/code.md and references/tracking.md, then .ai-agent-lifecycle/task.md in your folder.
+> A new folder has only what's in git, so get the project running first. Let the system pick a free port, and use your own test data.
+> Other agents are building <the other titles> right now. If you have to change a file outside your features, keep it to the few lines you need and say so.
+> Build it, test it, do the four proofs in tracking.md and commit. Stop when it's ready for review, when you need the user, or when the same thing failed three times. Don't start
+> other agents, merge, push, tick the plan, approve anything or answer for the user. Report what you built, what you couldn't check, and any file you
+> changed outside your features.
 
 **When one reports back,** look for yourself in its folder. Don't trust the report over what git and the check say.
 

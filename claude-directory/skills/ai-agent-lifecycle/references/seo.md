@@ -24,7 +24,7 @@ Work in this order. A page that can't be read gains nothing from better words.
 | It's fast and works on a phone | `references/speed.md` |
 | It looks right when shared | Title, description and picture for link previews. Paste the link somewhere and look |
 
-Then connect [Google Search Console](https://search.google.com/search-console) and Bing Webmaster Tools, both free, and send the sitemap. That needs the user's account, so give them the steps.
+Then connect Google Search Console and Bing Webmaster Tools, both free, and send the sitemap. That needs the user's account, so give them the steps.
 
 Structured data can earn a richer result, such as a price or a rating. Mark up only what people can see on the page. Never invent a rating or a review.
 
@@ -32,7 +32,7 @@ Structured data can earn a richer result, such as a price or a rating. Mark up o
 
 ## Answers from AI
 
-For Google's AI results, [Google says](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) it's still ordinary search work: the page has to be indexed and allowed to show a snippet. It says its search doesn't use `llms.txt`, and that splitting text into chunks or rewriting it for AI isn't needed. Don't sell the user any of those as a fix.
+For Google's AI results, Google says it's still ordinary search work: the page has to be indexed and allowed to show a snippet. It says its search doesn't use `llms.txt`, and that splitting text into chunks or rewriting it for AI isn't needed. Don't sell the user any of those as a fix.
 
 Other assistants have crawlers of their own. Check that `robots.txt` doesn't block the ones the user wants, and leave that choice to them. Then ask a few assistants the question a customer would, and write down what they said and when. It changes from day to day, so one answer proves little.
 
@@ -53,10 +53,10 @@ Checked December 2026.
 - **The first screenshots do the selling.** One benefit on each, in words readable at the size they show in search, over a real screen.
 - Don't repeat a word in the keyword field. Leave out "app" and the category's name.
 - Ratings count. Ask after something went well, with the system's own prompt, and never pay for reviews or ask only happy people.
-- Translate the listing before the app, for countries that already download it.
+- Translate the listing before the app, for countries that already use it.
 
 ## Did it work?
 
-Write down today's numbers first. In Search Console: searches seen, clicks and which words. In a store: views and installs. Change one thing at a time, wait a few weeks, and compare. No numbers yet? Say so, and set a date to look.
+Write down today's numbers first. In Search Console: searches seen, clicks and which words. In a store: views and new users. Change one thing at a time, wait a few weeks, and compare. No numbers yet? Say so, and set a date to look.
 
 Fix what's in the project yourself. Anything that changes a live site or a listing waits for a yes.

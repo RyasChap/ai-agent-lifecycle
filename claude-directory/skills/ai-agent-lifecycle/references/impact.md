@@ -11,7 +11,7 @@ the break that a search doesn't show.
    | How sure | What you have |
    |---|---|
    | 1 | You believe it |
-   | 2 | You can point at the line, in this code or the package's own source, at the installed version |
+   | 2 | You can point at the line, in this code or the package's own source, at the version in use |
    | 3 | You walked through the bad case step by step, and it can't get there |
    | 4 | You ran a small script or test against the real code, and it would have failed if you were wrong |
    | 5 | You saw it in the running product |

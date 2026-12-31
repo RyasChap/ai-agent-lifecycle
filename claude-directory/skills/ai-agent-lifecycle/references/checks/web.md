@@ -3,8 +3,8 @@
 **In the address**
 - **Changed ids and parameters.** Change an id, account, price, role or page number in the URL or body. Does the server check
   that this person may see or change *this* record? Guessing isn't the problem, missing checks are. *(A01, API1, API5)*
-- **Open redirects.** `next`, `return` and `url` parameters only lead to your own pages. Try `//evil.example`,
-  `https:evil.example` and `\evil.example`. *(A01)*
+- **Open redirects.** `next`, `return` and `url` parameters only lead to your own pages. Try another site's address
+  without its first part, with one slash missing, and with the slash the wrong way round. *(A01)*
 - **Addresses the server opens (SSRF).** Can someone make it call `localhost`, a private address or the cloud's metadata
   address, directly, after a redirect, or through DNS? *(A01)*
 - **Path tricks.** `../`, `%2e%2e%2f`, absolute paths and links in anything that becomes a file name. *(A01)*

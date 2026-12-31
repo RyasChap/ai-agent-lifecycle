@@ -6,7 +6,7 @@ more thing to go out of date. For each kind, answer the question. If the answer 
 | Kind | Make it when | Skip it when |
 |---|---|---|
 | Mockup | Someone will see a new screen, or a layout or flow they know will change | There is no screen: a command-line tool, library, service or script. Or a small fix inside a layout that stays the same |
-| Product picture or demo | A landing page, store listing or README has to show what this does | A real screenshot already explains it |
+| Product picture or demo | A landing page, store listing or project page has to show what this does | A real screenshot already explains it |
 | Diagram | Three or more parts talk to each other, data changes state, or the order of events matters and is hard to follow in words | One file or one straight path. A sentence explains it |
 | Docs | Someone outside this change has to do something differently: a new command, setting, API, setup step or data format | Nothing changes for the people who use or run it |
 
@@ -33,10 +33,8 @@ example you ran. Write it after the code works, so it describes what was built.
 
 Keep files where the project keeps such things, or in `docs/design/`. Note each one in the task, made or skipped, with the reason:
 
-```text
-- Mockup: docs/design/settings.html, a new settings screen
-- Diagram: skipped, one screen talking to one file
-- Docs: skipped, nothing changes for people who run it
-```
+> - Mockup: docs/design/settings.html, a new settings screen
+> - Diagram: skipped, one screen talking to one file
+> - Docs: skipped, nothing changes for people who run it
 
 If the change ends up different from the drawing, update the drawing.

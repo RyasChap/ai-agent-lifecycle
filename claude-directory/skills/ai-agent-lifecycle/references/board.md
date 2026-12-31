@@ -7,14 +7,12 @@ source: the spec says what they want, `.ai-agent-lifecycle/plan.md` splits it in
 
 **Before you start one,** there's a spec they said yes to, and a plan with small pieces. No spec? `references/interview.md`. No plan? `references/architect.md`.
 
-```text
-# Board, 30 December
-
-| To do | In progress | Done |
-|---|---|---|
-| Export to CSV (2 points) | Reject empty uploads (1 point), in review | Sign-in page (3 points) |
-| Bug: total is off by a cent (1 point) | Dark mode (2 points), waiting for you: which blue? | |
-```
+> # Board, 30 December
+>
+> | To do | In progress | Done |
+> |---|---|---|
+> | Export to CSV (2 points) | Reject empty uploads (1 point), in review | Sign-in page (3 points) |
+> | Bug: total is off by a cent (1 point) | Dark mode (2 points), waiting for you: which blue? | |
 
 | Kind | In the plan, for each card |
 |---|---|

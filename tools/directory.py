@@ -23,17 +23,17 @@ KINDS = (".md", ".json", "LICENSE")
 SKILL = "skills/ai-agent-lifecycle/"
 GAP = "[...]"  # in a swap: anything between the two ends
 sys.path.insert(0, OWN)
-from swaps import SWAPS  # noqa: E402
+from swaps import EVERYWHERE, SWAPS  # noqa: E402
 
 # Full pages of our own. The first group replaces a page of the full plugin, so a change there has to be looked at.
-REPLACED = {SKILL + "references/board.md", SKILL + "references/team.md", SKILL + "references/loop.md", SKILL + "references/sharing.md"}
+REPLACED = {SKILL + "references/board.md", SKILL + "references/team.md", SKILL + "references/loop.md", SKILL + "references/sharing.md", SKILL + "references/patterns.md"}
 # Pages the directory's checks would refuse: one sends code to another company, the other is mostly code for secrets, private addresses and deleting files.
 LEFT_OUT = {SKILL + "references/second-opinion.md", SKILL + "references/security-fixes.md"}
 ADDED = {SKILL + "references/tracking.md": "references/tracking.md", "README.md": "README.md"}
 
 # People who installed it only get an update when this number goes up. Raise it for a change to this version alone. It gives way once the
 # full plugin's number is higher.
-OWN_VERSION = "0.42.1"
+OWN_VERSION = "0.42.2"
 
 # Nothing may lean on a program that isn't here, install one, or look like code the directory refuses.
 # A word check reads every file, so these go even where they're harmless. Commands need two variables of Claude Code's own.
@@ -58,6 +58,18 @@ REFUSED = [
     ("a shell command", r"`(git|gh|sf|kill|py-spy) [^`]*`|(?m:^\s*git (tag|push|worktree|log)\b)|(?<![\w-])--[a-z][\w-]*"),
     ("a variable", r"\$(?!\{CLAUDE_PLUGIN_ROOT\}|ARGUMENTS\b)[A-Za-z{(]|&#?\w+;"),
     ("an option of Claude Code", r"(?<![\w/])/goal\b|\ballowedTools\b|\bSessionStart\b"),
+]
+# An update to a live plugin can be refused for these, in any page but the README. The second line knows only the endings our code has used.
+REFUSED_IN_GUIDES = [
+    ("a web address", r"https?:/?/?[\w/]|(?<!\w)www\.|(?i:\b[a-z][\w-]*\.(com|org|net|io|dev|app|ai|co|sh|design)\b)"),
+    ("code that looks like a web address", r"\b\w+\??\.(now|id|map|at|target|style|open|top|name|link|data|page|click|date|zone|host|space|link|info|to|is|in)\b"),
+    ("a code block", r"(?m)^ *(```|~~~)"),
+    ("code that's indented like a block", r"(?m)\n\n {4,}(?![-*\d>|])\S"),
+    ("a word about installing or downloading", r"(?i)\w*(install|download)\w*"),
+    ("a package setting", r"(?i)\bregistry\b|\bpackage managers?\b|\blockfiles?\b"),
+    ("a link", r"\]\("),
+    ("an option filled in by Claude Code", r"user_config"),
+    ("the name of a file whose links only pass if no other page names it", r"(?i)\breadme\b|\bchangelog\b|\blicen[sc]es?\b|\bhomepage\b"),
 ]
 
 
@@ -94,6 +106,14 @@ def fence(text):
         out.append(line)
         i += 1
     return "\n".join(out)
+
+
+def plain(text):
+    """A link becomes its words, and an example in a code block becomes a quote. Real code has to be said in words in swaps.py first."""
+    text = re.sub(r"\[([^\]\n]+)\]\(https?://[^)\s]+\)", r"\1", text)
+    for old, new in EVERYWHERE:
+        text = re.sub(old, new, text)
+    return re.sub(r"(?ms)^( *)```text\n(.*?)^ *```$", lambda m: "\n".join((m[1] + "> " + line[len(m[1]):]).rstrip() for line in m[2].rstrip("\n").split("\n")), fence(text))
 
 
 def swap(path, text, seen):
@@ -138,9 +158,10 @@ def files():
             seen[path] = hashlib.sha256(text.encode())
             out[path] = read(os.path.join(OWN, path[len(SKILL):]))
             continue
-        out[path] = fence(swap(path, command(text) if path.startswith("commands/") else text, seen))
+        out[path] = swap(path, command(text) if path.startswith("commands/") else text, seen)
+    out = {path: plain(text) for path, text in out.items()}
     for path, source in ADDED.items():
-        out[path] = read(os.path.join(OWN, source))
+        out[path] = read(os.path.join(OWN, source)) if path == "README.md" else plain(read(os.path.join(OWN, source)))
     out["LICENSE"] = read(os.path.join(ROOT, "LICENSE"))
     full = json.loads(read(os.path.join(ROOT, ".claude-plugin", "plugin.json")))
     manifest = {"name": full["name"], "displayName": "AI Agent Lifecycle"}
@@ -160,6 +181,9 @@ def problems(out):
             for m in re.finditer(pattern, text):
                 line = text.count("\n", 0, m.start()) + 1
                 bad.append("%s:%d has %s: %s" % (path, line, what, text.split("\n")[line - 1].strip()[:140]))
+        for what, pattern in REFUSED_IN_GUIDES if path.endswith(".md") and path != "README.md" else ():
+            for m in re.finditer(pattern, text):
+                bad.append("%s:%d has %s: %s" % (path, text.count("\n", 0, m.start()) + 1, what, m.group()))
         for name in re.findall(r"`(references/[\w/-]+\.md)`", text):
             if SKILL + name not in out:
                 bad.append("%s names %s, which isn't there" % (path, name))
