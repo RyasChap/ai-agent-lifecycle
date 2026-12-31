@@ -68,7 +68,7 @@ Start wherever you are, and stop when you have what you need. Validate, Scope, D
 
 ## What this version is, and what it isn't
 
-This is the guides-only version. It holds text and one picture: nothing that runs, and no server.
+This is the guides-only version. It holds only text: nothing that runs, and no server.
 
 - **Nothing here can stop your agent.** The guides tell it to run the tests, look for weakened checks, get a review and wait for your yes. It writes down what it did, and you have only its word for it. Read the report before you merge.
 - **It works by hand.** Your agent keeps the notes, counts the reviews and updates the board by hand, so it can make mistakes there.

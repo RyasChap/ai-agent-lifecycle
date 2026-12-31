@@ -769,7 +769,7 @@ class Packaging(Repo):
         p = subprocess.run([sys.executable, os.path.join(self.ROOT, "tools/directory.py"), "--check"], capture_output=True, text=True)
         self.assertEqual(p.returncode, 0, p.stderr)
         kinds = {os.path.splitext(f)[1] or f for d, _, names in os.walk(os.path.join(self.ROOT, "claude-directory")) for f in names if f != ".DS_Store"}
-        self.assertEqual(kinds, {".md", ".json", ".png", "LICENSE"})
+        self.assertEqual(kinds, {".md", ".json", "LICENSE"})
 
     def test_the_example_in_the_readme_works(self):
         ex = os.path.join(self.ROOT, "examples")
