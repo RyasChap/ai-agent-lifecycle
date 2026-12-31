@@ -1,4 +1,5 @@
 """Runs the real script against real throwaway git repositories. Standard library only."""
+import calendar
 import concurrent.futures as cf
 import json
 import os
@@ -2413,8 +2414,95 @@ class InAsana(Repo):
 
     def test_the_right_words(self):
         self.assertIn("needs the number of each section", self.pt("board", "--start", *self.WHERE, "--statuses", "To do, Dev, Done", "--go", "yes", code=2))
-        self.assertIn("has no types to name", self.pt("board", "--start", *self.WHERE, "--types", "bug=Bug", "--go", "yes", code=2))
+        self.assertIn("--types isn't for Asana", self.pt("board", "--start", *self.WHERE, "--types", "bug=Bug", "--go", "yes", code=2))
         self.assertIn("--site app.asana.com/1/", self.pt("board", "--start", *self.WHERE, "--site", "evil.example/app.asana.com/1/11", "--go", "yes", code=2))
+
+
+class InClickUp(Repo):
+    """A board in ClickUp. This stands in for its own tools, and answers the way they did on a real list."""
+    PLAN = InAsana.PLAN
+    plan = Hub.plan
+    POINTS = "1c74aeb0-abf2-4948-bab7-2408ca3128b3"
+    WHERE = ("--on", "clickup", "--site", "https://app.clickup.com/11/v/l/li/22", "--project", "22", "--statuses", "to do, in progress, complete", "--fields", "start=start_date,points=" + POINTS)
+    make, settle = Elsewhere.make, Elsewhere.settle
+
+    def setUp(self):
+        super().setUp()
+        self.tasks, self.comments = {}, {}
+        self.write(self.PLAN, "# Plan\n\n- [ ] Add discounts Done: a <b> is 180 (3 points) [cart]\n- [ ] Search (bug) (2 points)\n")
+        self.commit("plan")
+        self.pt("board", "--start", *self.WHERE, "--go", "yes")
+
+    def do(self, tool, x):
+        if tool == "clickup_create_comment":
+            self.assertIn(x["entity_id"], self.tasks)
+            self.comments["9%d" % len(self.comments)] = x["comment_text"]
+            return "9%d" % (len(self.comments) - 1)
+        if tool == "clickup_update_comment":
+            self.assertIn(x["comment_id"], self.comments)
+            self.comments[x["comment_id"]] = x["comment_text"]
+            return None
+        if tool == "clickup_create_task":
+            self.assertEqual("22", x.pop("list_id"))
+            key = "17tj%dn" % len(self.tasks)
+            self.tasks[key] = {}
+        else:
+            self.assertEqual("clickup_update_task", tool)
+            key = x.pop("task_id")
+        self.assertLessEqual(set(x), {"name", "markdown_description", "status", "tags", "due_date", "start_date", "custom_fields"})
+        self.tasks[key].update(x)
+        return "CU-" + key if tool == "clickup_create_task" else None
+
+    def look(self, code=0, more=False, hour="09"):
+        at = lambda d: str(calendar.timegm(time.strptime(d + hour, "%Y-%m-%d%H")) * 1000)
+        found = [{"id": k, "name": t["name"], "status": t["status"], "url": "https://app.clickup.com/t/" + k, "tags": [{"name": x} for x in t["tags"]], **({"due_date": at(t["due_date"])} if "due_date" in t else {})}
+                 for k, t in self.tasks.items()]
+        return self.pt("board", "--seen", "-", stdin=json.dumps({"tasks": found, "count": len(found), "page": 0, "has_more": more, "next_page": 1 if more else None}), code=code)
+
+    def test_the_plan_becomes_tasks_once(self):
+        self.assertIn("more pages", self.look(more=True, code=2))
+        self.tasks["86other"] = {"name": "Search", "status": "to do", "tags": ["theirs"]}
+        for n, tool, given in re.findall(r"^(\d+)\. (\w+) (\{.*\})$", self.look(), re.M):
+            self.do(tool, json.loads(given))  # and then nobody said so
+        self.assertNotIn("create_task", self.settle())
+        self.assertIn("(3 points) (CU-17tj1n) [cart]\n- [ ] Search (bug) (2 points) (CU-17tj2n)", self.plan())
+        self.assertTrue(self.tasks["17tj2n"]["markdown_description"].endswith("Type: bug"))
+        self.assertEqual([{"id": self.POINTS, "value": "3"}], self.tasks["17tj1n"]["custom_fields"])
+        out = self.look()
+        self.assertIn("Nothing to change", out)
+        self.assertNotIn("86other", out)
+
+    def test_a_task_follows_the_work(self):
+        self.settle()
+        self.commit("board")
+        self.pt("start", "CU-17tj0n", "--done", "10% off 200 is 180")
+        self.pt("design", "rest", "--skip", "no screen, one function")
+        self.make(self.pt("board"))
+        self.assertEqual("in progress", self.tasks["17tj0n"]["status"])
+        self.good_change()
+        self.pt("check")
+        self.pt("bite")
+        self.approve()
+        self.write(self.PLAN, self.plan().replace("- [ ] Add", "- [x] Add"))
+        self.commit("discounts")
+        self.pt("finish")
+        self.make(self.pt("board"))
+        self.assertIn("| Full check | Passed |", self.comments["90"])
+        self.git("checkout", "-q", "-f", "main")
+        self.git("merge", "-q", "work")
+        self.settle()
+        self.assertEqual("complete", self.tasks["17tj0n"]["status"])
+        self.assertIn("Nothing to change", self.look())
+
+    def test_dates(self):
+        self.pt("sprint", "--roadmap", "--days", "7", "--capacity", "7")
+        self.settle()
+        task = self.tasks["17tj0n"]
+        self.assertEqual([time.strftime("%Y-%m-%d", time.localtime(time.time() + n * 86400)) for n in (0, 3)], [task["start_date"], task["due_date"]])
+        for hour in ("00", "14"):  # 4 in the morning in Dubai, and in Hawaii
+            self.assertIn("Nothing to change", self.look(hour=hour))
+        task["due_date"] = "2999-01-02"
+        self.assertIn("CU-17tj0n keeps the due date someone set there, 2999-01-02", self.look())
 
 
 class Standards(Repo):
