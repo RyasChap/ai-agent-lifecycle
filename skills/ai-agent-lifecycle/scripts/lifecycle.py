@@ -2086,7 +2086,7 @@ def show_roadmap(a):
     if f["unsized"]:
         print("Not counted, because they have no points yet. The real date is later: " + ", ".join(c["title"] for c in f["unsized"]))
     for c in f["pieces"]:
-        if too_big(c):
+        if too_big(c) and not c["begun"]:
             print("Too big to start. Splitting it will move the dates: %s" % c["title"])
         if c["waiting"]:
             print("Waiting for the user. Until they answer, the dates slip: %s" % c["title"])
