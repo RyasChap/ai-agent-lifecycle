@@ -1,0 +1,6 @@
+{
+  "$schema": "https://agentplugins.io/schemas/1.0.0/plugin.json",
+  "name": "count-complaints-trial",
+  "version": "0.0.1",
+  "description": "A trial, not a release: the review counting part of Validate."
+}

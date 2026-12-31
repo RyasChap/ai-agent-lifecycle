@@ -33,11 +33,11 @@ def review(job):
     room = os.path.join(top, name)
     project = os.path.join(room, "shop")
     shutil.copytree(os.path.join(top, "cases", case), project)
-    cmd = ["copilot", "-p", PROMPT, "--model", args.model, "--output-format", "json", "--no-color", "--no-ask-user", "--no-auto-update",
+    cmd = ["copilot", "-p", args.prompt, "--model", args.model, "--output-format", "json", "--no-color", "--no-ask-user", "--no-auto-update",
            "--no-custom-instructions", "--disable-builtin-mcps", "--allow-tool=shell(git:*)", "--allow-tool=shell(python3:*)",
            "--allow-tool=write", "--deny-tool=shell(git push)"]
     if side == "with":
-        shutil.copytree(PLUGIN, os.path.join(room, "plugin"))
+        shutil.copytree(args.plugin, os.path.join(room, "plugin"))
         cmd += ["--plugin-dir", os.path.join(room, "plugin"), "--add-dir", os.path.join(room, "plugin")]
     env = dict(os.environ, COPILOT_HOME=os.path.join(room, "home"), PYTHONDONTWRITEBYTECODE="1")
     start = time.time()
@@ -75,6 +75,7 @@ def main():
     ap.add_argument("--model", default="auto")
     ap.add_argument("--together", type=int, default=2)
     args = ap.parse_args()
+    args.prompt, args.plugin = PROMPT, PLUGIN
     chosen = hard if args.set == "hard" else easy
     args.answers, args.cases = chosen.ANSWERS, args.cases or "".join(chosen.ANSWERS)
     args.results = os.path.abspath(args.results)
