@@ -771,6 +771,40 @@ class Packaging(Repo):
         kinds = {os.path.splitext(f)[1] or f for d, _, names in os.walk(os.path.join(self.ROOT, "claude-directory")) for f in names if f != ".DS_Store"}
         self.assertEqual(kinds, {".md", ".json", ".png", "LICENSE"})
 
+    def test_the_single_steps_are_up_to_date_and_lean_on_nothing_they_dont_have(self):
+        p = subprocess.run([sys.executable, os.path.join(self.ROOT, "tools/steps.py"), "--check"], capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        steps = os.path.join(self.ROOT, "steps")
+        self.assertEqual(len(os.listdir(steps)), 8)
+        for d, _, names in os.walk(steps):
+            for f in names:
+                if not f.endswith(".md"):
+                    continue
+                with open(os.path.join(d, f), encoding="utf-8") as g:
+                    text = g.read()
+                own = os.path.join(steps, os.path.relpath(d, steps).split(os.sep)[0])
+                for path in re.findall(r"`((?:references|scripts)/[\w/-]+\.\w+)`|<this skill(?:'s folder)?>/(scripts/[\w.]+)", text):
+                    self.assertTrue(os.path.exists(os.path.join(own, path[0] or path[1])), "%s in %s" % (path, os.path.join(d, f)))
+
+    def test_people_with_the_full_plugin_get_each_step_once(self):
+        self.assertEqual([d for d in os.listdir(os.path.join(self.ROOT, "skills")) if not d.startswith(".")], ["ai-agent-lifecycle"])
+        with open(os.path.join(self.ROOT, "skills.sh.json"), encoding="utf-8") as f:
+            self.assertEqual(json.load(f)["paths"], ["./steps"])
+
+    def test_inspect_works_when_it_is_the_only_one_installed(self):
+        alone = os.path.join(self.dir, "..", os.path.basename(self.dir) + "-alone")
+        shutil.copytree(os.path.join(self.ROOT, "steps", "inspect-changes"), alone)
+        self.addCleanup(shutil.rmtree, alone)
+        run = lambda *a: subprocess.run([sys.executable, os.path.join(alone, "scripts", "lifecycle.py"), *a], cwd=self.dir, capture_output=True, text=True)
+        self.write("shop.py", "def total(prices, off=0):\n    return sum(prices) - off\n")
+        run("start", "Discounts", "--done", "5 minus 2 is 3")
+        run("design", "rest", "--skip", "no screen")
+        self.assertEqual(run("check").returncode, 0)
+        for role in ("reviewer", "security", "ux", "operations", "support"):
+            run("risk", "--ask", role)
+            p = run("brief", role)
+            self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+
     def test_the_example_in_the_readme_works(self):
         ex = os.path.join(self.ROOT, "examples")
         for args in (("add", ex + "/made-up-reviews.csv", "--app", "NoteFast", "--source", "made up"),

@@ -1,0 +1,32 @@
+# The committee
+
+Four senior people look at one question, argue it properly, and leave the user with one recommendation. Use it for
+a choice that is close, costly or hard to undo, at any step. Not for something the project's docs already settle.
+
+1. Write the question in one sentence, with two or three real options. "Do nothing" is often one of them.
+2. Gather the facts all four need, with sources. Give the same page to four fresh agents, at the same time, each
+   with one seat. Don't say what you prefer. No agents? Take the seats in turn, and say it wasn't independent.
+
+   - **Senior product manager.** Does it solve a real problem for the person we named? Is it simple? Does it belong
+     in this version?
+   - **Senior developer.** Can it work within the limits we have? How reliable is it, what could go wrong, and how
+     hard is it to undo or live with?
+   - **Senior go-to-market lead.** Does it help someone choose this product? How do rivals handle it? What can we
+     honestly claim?
+   - **Senior customer support lead.** Who will get stuck, and what will they ask? Can they fix it themselves? What will
+     it cost to look after every week, once the excitement is over?
+
+   Each answers in eight lines or fewer: their choice, the strongest reason, the evidence behind it, the biggest risk,
+   and what would change their mind. "I don't know" beats a made-up number.
+3. Read all four and write it up:
+   - **Where they agree**, in a line.
+   - **Where they disagree**, and why. Don't smooth it over: this is the useful part.
+   - **The recommendation.** One, with its reason. Weigh the reasons, don't count votes.
+   - **What would change it**, and what to check first.
+
+The committee advises. The user decides anything that costs money, can't be undone, or touches
+money, sign-in, personal data or deleting things, and four agreeing agents don't change that. It can't overrule a reviewer's rejection
+or loosen a test. For a routine choice that's easy to undo, go with the recommendation and log it in
+`decisions.md`, with "Decided by: committee" and the strongest objection: `references/tracking.md`.
+
+Still close, and costly to get wrong? Offer a model from another company as an extra reader: the full skill's `second-opinion` guide.

@@ -13,12 +13,16 @@ open an issue and pick "It got something wrong" or "I tried it on a real project
    ```
    python3 tools/package.py
    python3 tools/directory.py
+   python3 tools/steps.py
    python3 tests/run.py
    python3 bench/planted.py
    ```
 
    `claude-directory/` is the guides-only version for Claude's plugin directory. The second line makes it from the full plugin, so don't edit it by
    hand: its own wording is in `tools/directory/`.
+
+   `steps/` holds the eight steps as skills people can install one at a time. The third line makes them from the full skill: their names, descriptions and
+   which guides each one takes are in `tools/steps/pages.py`.
 
 4. Open a pull request that says what went wrong before and how you know it's better now.
 

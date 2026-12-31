@@ -31,8 +31,10 @@ You need git and Python 3.9 or later. It's free, there's no account, and its scr
 1. Install it. This works for more than 70 agents, needs [Node](https://nodejs.org), and asks which of yours to add it to:
 
    ```
-   npx skills add RyasChap/ai-agent-lifecycle
+   npx skills add RyasChap/ai-agent-lifecycle --skill ai-agent-lifecycle
    ```
+
+   Only want one step? [Pick it here](#just-one-step).
 
    In Claude Code, install the plugin instead, and you get the slash commands too:
 
@@ -487,12 +489,29 @@ It reads what you give it or have connected. It doesn't watch by itself, but [yo
 | Codex | `codex plugin marketplace add RyasChap/ai-agent-lifecycle`, then `codex plugin add lifecycle@ai-agent-lifecycle` | The skill |
 | Gemini CLI | `gemini extensions install https://github.com/RyasChap/ai-agent-lifecycle` | The skill and the slash commands |
 | Copilot CLI | `copilot plugin marketplace add RyasChap/ai-agent-lifecycle`, then `copilot plugin install lifecycle@ai-agent-lifecycle` | The skill |
-| Cursor, Windsurf, Cline, OpenCode, Kiro, Antigravity and [70 more](https://github.com/vercel-labs/skills/blob/main/docs/agents.md) | `npx skills add RyasChap/ai-agent-lifecycle` | The skill |
+| Cursor, Windsurf, Cline, OpenCode, Kiro, Antigravity and [70 more](https://github.com/vercel-labs/skills/blob/main/docs/agents.md) | `npx skills add RyasChap/ai-agent-lifecycle --skill ai-agent-lifecycle` | The skill |
 
 Claude Code before 2.1.275 needs two steps: `/plugin marketplace add RyasChap/ai-agent-lifecycle`, then
 `/plugin install lifecycle@ai-agent-lifecycle`.
 
 Where there are no slash commands, ask in words: *"Use AI Agent Lifecycle to validate this idea."*
+
+### Just one step
+
+Each of the eight steps is also a skill of its own. It works alone, and brings the guides it needs:
+
+| Step | Install |
+|---|---|
+| Validate | `npx skills add RyasChap/ai-agent-lifecycle --skill validate-idea` |
+| Scope | `npx skills add RyasChap/ai-agent-lifecycle --skill scope-project` |
+| Design | `npx skills add RyasChap/ai-agent-lifecycle --skill design-screens` |
+| Architect | `npx skills add RyasChap/ai-agent-lifecycle --skill architect-system` |
+| Code | `npx skills add RyasChap/ai-agent-lifecycle --skill code-feature` |
+| Inspect | `npx skills add RyasChap/ai-agent-lifecycle --skill inspect-changes` |
+| Release | `npx skills add RyasChap/ai-agent-lifecycle --skill release-safely` |
+| Monitor | `npx skills add RyasChap/ai-agent-lifecycle --skill monitor-launch` |
+
+The full plugin already has all eight, so pick one or the other. The full one also has the map, the board, the loop, the team and the slash commands.
 
 ## For developers
 
