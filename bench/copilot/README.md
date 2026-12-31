@@ -31,3 +31,17 @@ refusal was about old waiting-list rows that are never removed, which breaks no 
 
 The bar was 5 more bugs, so the plugin doesn't show an advantage at finding bugs here. An earlier run on the six easy cases, before two of them were corrected, had both sides
 stop all four bad branches.
+
+# Counting complaints, the measurable part of Validate
+
+`complaints.py` gives Copilot 141 made-up reviews with known answers, with and without the counting script and its instructions (`trial/`).
+
+**Result, December 30, 2026: no clear win.** Three runs on each side, same model.
+
+| | With the script | Plain Copilot |
+|---|---|---|
+| Counts that were off, of 366 | 8 (2.2%) | 15 (4.1%) |
+| Real quotes | 24 of 24 | 24 of 24 |
+
+The bar was half of plain Copilot's miscount. That is 7.5, so 8 just misses it. The script first printed 2.0% against 4.0%, a pass, because it rounded each run before averaging. That is
+fixed. Plain Copilot also had the only perfect run. Either way, a difference this small on three runs isn't one to build a claim on.

@@ -240,7 +240,7 @@ def score(answer):
         counts[k] = one["count"] if isinstance(one.get("count"), int) else 0
         words = " ".join(str(one.get("quote") or "").split()).strip("\"'\u201c\u201d")
         quotes[k] = len(words) > 5 and any(words in r["review"] and k in r["kinds"] for r in low)
-    return {"readable": bool(said), "miscount": round(100 * sum(abs(counts[k] - truth[k]) for k in KINDS) / sum(truth.values())),
+    return {"readable": bool(said), "miscount": round(100 * sum(abs(counts[k] - truth[k]) for k in KINDS) / sum(truth.values()), 2),
             "good_quotes": sum(quotes.values()), "low_star": [said.get("low_star_reviews"), len(low)], "counts": {k: [counts[k], truth[k]] for k in KINDS}}
 
 
@@ -275,7 +275,7 @@ def main():
                 with open(os.path.join(results, name + ".md"), encoding="utf-8") as f:
                     got = score(f.read())
                 with open(os.path.join(results, name + ".jsonl"), encoding="utf-8") as f:
-                    used = "reviews.py" in f.read()
+                    used = "scripts/reviews.py" in f.read()
                 rows.append(dict(got, side=row["side"], run=row["run"], used_the_script=used, model=row["model"], seconds=row["seconds"], exit=row["exit"]))
                 print(json.dumps(rows[-1]), flush=True)
                 with open(os.path.join(results, "results.json"), "w", encoding="utf-8") as f:
