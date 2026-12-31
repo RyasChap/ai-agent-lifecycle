@@ -1,0 +1,65 @@
+---
+name: inspect-changes
+description: >
+  Prove a change works before it's merged. Runs the full check once, finds tests that were weakened or skipped to get a pass, runs the new tests on the old code to see if they prove anything, tries it by hand, then has fresh agents review it for correctness, security, UX and operations. Use for "review this PR", code review, security review, "is this ready to merge?", or checking an AI agent's work. Not needed if the ai-agent-lifecycle skill is installed: it has this step.
+license: MIT
+---
+
+# Is it really done?
+
+An agent says it's done. This is how you find out: use it, run the checks, look for checks that were made weaker, and let someone who didn't write it read it.
+
+`lifecycle` below means `python3 <this skill's folder>/scripts/lifecycle.py`. It needs Python 3.9 and a git repository, and keeps its notes in the project.
+
+**Only want an opinion on a pull request, a branch or somebody else's work?** Read `references/review.md`. It changes nothing and needs none of the steps below.
+
+## Open it
+
+- `lifecycle init`, once per project. Check that the commands it found really test the project.
+- `lifecycle start "<what the change is for>" --done "<something you can watch happen>" --base <main branch>`, with two to four `--done`. With `--base`, everything since the branch began counts, so it works on code that's
+  already written. Is a task open already? Carry on with that one: `lifecycle next`.
+- It asks about mockups, diagrams and docs. Nothing to add? `lifecycle design rest --skip "<why>"`.
+- `lifecycle risk` says how risky it is. High? Show the user what it does and record their answer: `lifecycle approve "<their words>"`. Never write that for them.
+
+## Prove it
+
+First use it yourself, then the script, then people.
+
+- Try it the way a person would, and write down what you saw: `lifecycle tried "<what you did>" --saw "<what happened>"`. In a browser, that's Playwright: `references/testing.md`. What happens underneath, such as requests, leaks and slow parts: `references/browser.md`.
+- While you work, run only the tests for what you changed. Then `lifecycle check` runs the full check, once. If this version already passed, it costs nothing. It failed? Rerun only
+  what failed and what the fix touches, then check once more. Never repeat a test on code that already passed it: `references/testing.md`.
+- `lifecycle guard` lists tests or checks you made weaker. Undo each, or give a reason the user will see.
+- `lifecycle bite` runs your new tests on the old code. If they pass there too, they prove nothing: fix them.
+- It touches sign-in, permissions, money, files, personal data or an AI model that can act? Attack a copy of it on this machine, the way someone breaking in would: `references/attack.md`.
+- One reviewer or several? `lifecycle next` says. For a small change it's `lifecycle brief all`: one fresh agent takes every seat.
+- `lifecycle risk` picks the senior reviewers from the change: developer, security, ux, operations, support. If one is missing that
+  should look, add them: `lifecycle risk --ask security`. When unsure about security, ask. For each one, give
+  the output of `lifecycle brief <role>`, unchanged, to a fresh agent that hasn't seen this conversation. Start them
+  together, and don't say what you hope to hear. No agents? Do it yourself and say it wasn't independent.
+- Check each finding against the code before you act on it. Fix what was rejected in one pass, the smallest way that works, then start Inspect again. Only the reviewer
+  who sent it back looks again, unless the script names others. Before an extra test or another round, name the everyday problem it prevents. Can't? One line in
+  `.ai-agent-lifecycle/later.md`, and move on. Damaged data and private information getting out always count. Don't add
+  a feature to answer a note: new code brings new bugs. Put it in the plan. If a finding is wrong, show the case that proves it:
+  `lifecycle answer <role> "<why>"`.
+- `lifecycle ready` prints the report, or what's missing. Open the pull request with it. The user merges.
+  Then `lifecycle finish`, or `lifecycle finish --merged` if the main branch has moved on.
+- Merged the main branch into yours? `lifecycle sync`, so other people's work isn't counted as this task.
+
+## When to stop
+
+Exit code 3 means stop: the same failure three times, or three rejections in a row. Tell the user what you tried, what you think the cause is, and what you need. Never weaken a test, waive a check or record an
+approval just to get past one. If a check is wrong, say so and let the user decide.
+
+**Lost, resumed or compacted?** `lifecycle next`.
+
+Lead with a yes or a no. Then what must change, worst first, and what nobody checked.
+
+## This skill on its own
+
+It's the Inspect step of [AI Agent Lifecycle](https://github.com/RyasChap/ai-agent-lifecycle), and it works alone. Something missing from an earlier step? Do the smallest version yourself, say so in a line and go on.
+The steps are Validate, Scope, Design, Architect, Code, Inspect, Release and Monitor, if a guide names one.
+
+- Open a guide in `references/` only when you need it.
+- "The full skill's guide" means one that isn't here. Go on without it, and don't tell the user to install anything. They ask for the rest? `npx skills add RyasChap/ai-agent-lifecycle --skill ai-agent-lifecycle`
+- Notes go in `.ai-agent-lifecycle/` in the project, so the other steps can read them. Make a file only when you need it. Somebody else's project, or a team's? Ask before you add any.
+- `<this skill>` in a command means the folder this file is in.
