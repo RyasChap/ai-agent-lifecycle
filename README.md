@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/images/logo.svg" alt="AI Agent Lifecycle logo, a white face between two curly braces" width="112">
+<img src="docs/images/icon.png" alt="AI Agent Lifecycle logo, a white face between two curly braces, on black with an orange and blue glow" width="112">
 
 # AI Agent Lifecycle
 
