@@ -1,5 +1,5 @@
 {
-  "commands/board.md": "b28c0fd08d51cc32",
+  "commands/board.md": "518e1a7d98efbde7",
   "commands/code.md": "e534601f3bd015c8",
   "commands/connect.md": "9f85d2773ac3c97e",
   "commands/design.md": "f8c1f9a5fd778109",
@@ -11,8 +11,8 @@
   "commands/sprint.md": "c4ac0298cd96ee66",
   "commands/standards.md": "17f3dbdd7da5567a",
   "commands/team.md": "07f4a90735bd9a41",
-  "commands/update.md": "49e85f67385bf60c",
-  "skills/ai-agent-lifecycle/SKILL.md": "57e3e11a2ccd98b7",
+  "commands/update.md": "a01245339e1260f0",
+  "skills/ai-agent-lifecycle/SKILL.md": "a7f630d78dab7d29",
   "skills/ai-agent-lifecycle/references/accessibility.md": "db75defdb0b6f525",
   "skills/ai-agent-lifecycle/references/architect.md": "c2b8e73706bc4fb9",
   "skills/ai-agent-lifecycle/references/attack.md": "894a8b3a816a271e",

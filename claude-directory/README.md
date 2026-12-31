@@ -77,6 +77,7 @@ This is the guides-only version. It holds only text: nothing that runs, and no s
 - **It writes notes in your project,** in a folder called `.ai-agent-lifecycle/`: the plan, the decisions, the reviews you give it. They're ordinary text files that stay until you delete them. The guides say to keep secrets out.
 - **It adds nothing to your computer.** No new programs or plugins, no changed settings, and nothing left running. If your project needs a new package, your agent says so first.
 - **It can use what you already have.** When you ask, your agent may search the web, run your project's own tests, or read from tools you've connected, such as GitHub issues, app reviews or support messages. Those can include people's names.
+- **It can write to GitHub, if you say yes.** Ask for a GitHub board and your agent makes issues and cards from your plan in your own GitHub account. It tells you what it will make and where first. In a public repository, anyone can read them.
 - **It sends nothing by itself.** Pushing a branch, opening a pull request or releasing goes through your own accounts, and your agent asks first.
 - **Security checks are for your own work.** The guide that tries to break in works only on a test copy on your computer, after your yes.
 
