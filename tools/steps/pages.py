@@ -95,7 +95,7 @@ The steps are Validate, Scope, Design, Architect, Code, Inspect, Release and Mon
 
 - Open a guide in `references/` only when you need it.
 - "The full skill's guide" means one that isn't here. Go on without it, and don't tell the user to install anything. They ask for the rest? `npx skills add RyasChap/ai-agent-lifecycle --skill ai-agent-lifecycle`
-- Notes go in `.ai-agent-lifecycle/` in the project, so the other steps can read them. Make a file only when you need it.%(names)s
+- Notes go in `.ai-agent-lifecycle/` in the project, so the other steps can read them. Make a file only when you need it. Somebody else's project, or a team's? Ask before you add any.%(names)s
 """
 
 # Wording that only fits the full plugin.
@@ -103,5 +103,10 @@ OWN = {
     "committee": [("is on the list under\n\"Deciding without stopping\" in `SKILL.md`, and", "touches\nmoney, sign-in, personal data or deleting things, and")],
     "design": [("Note each one in the task, made or skipped, with the reason:", "Tell the user about each one, made or skipped, with the reason:"), ("note in the task that it was their choice.", "don't change it back later.")],
     "pipeline": [("- **By hand:** `/lifecycle:review` before each merge.", "- **By hand:** ask for a review before each merge."), ("the same `REVIEW.md` as this plugin.", "the same `REVIEW.md` as AI Agent Lifecycle.")],
-    "tracking": [("This version of AI Agent Lifecycle is only guides. No program runs, counts or stops anything, so", "No program keeps track of this for you, so")],
+    "tracking": [("This version of AI Agent Lifecycle is only guides. No program runs, counts or stops anything, so", "No program keeps track of this for you, so"),
+                 ("developer, same session, not independent: approve", "developer, fresh agent: approve"),
+                 ("Take the seats yourself, one after the other. Small, and not high risk? One read of the change that covers every seat. High risk, or 5 points and up? A read of its own for each seat, from the start, and suggest an independent review.",
+                  "Small, and not high risk? One fresh agent takes every seat, one after the other. High risk, or 5 points and up? One fresh agent each, started together. No agents? Take the seats yourself, and say it wasn't independent."),
+                 ("So for high risk, suggest that the user opens a new session, one that hasn't seen this conversation, and pastes this. Fill it in,", "So give this to a fresh agent, or a new session, that hasn't seen this conversation. Fill it in,"),
+                 ("They don't want to? Say in\nthe report", "Nobody independent looked? Say in\nthe report")],
 }

@@ -65,4 +65,4 @@ The steps are Validate, Scope, Design, Architect, Code, Inspect, Release and Mon
 
 - Open a guide in `references/` only when you need it.
 - "The full skill's guide" means one that isn't here. Go on without it, and don't tell the user to install anything. They ask for the rest? `npx skills add RyasChap/ai-agent-lifecycle --skill ai-agent-lifecycle`
-- Notes go in `.ai-agent-lifecycle/` in the project, so the other steps can read them. Make a file only when you need it.
+- Notes go in `.ai-agent-lifecycle/` in the project, so the other steps can read them. Make a file only when you need it. Somebody else's project, or a team's? Ask before you add any.
