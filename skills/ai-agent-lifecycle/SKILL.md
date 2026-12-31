@@ -130,10 +130,12 @@ No task to open, no steps before or after. Do the job, report and stop.
 | Write or improve tests | `references/testing.md` |
 | Review a pull request or a change | `references/review.md` |
 | Make code simpler, or give it a new shape | `references/simplify.md`, `references/refactor.md` |
-| Make it faster | `references/speed.md`, `references/numbers.md` |
+| Make it faster | `references/speed.md`, `references/speed-fixes.md`, `references/numbers.md` |
+| Look for security holes, or close one | `references/security-project.md`, `references/security-fixes.md` |
+| Add a package safely, or sort out an audit | `references/packages.md` |
 | Set up error tracking, logs and alerts | `references/watching.md` |
 | Release in steps | `references/rollout.md` |
-| Check that everyone can use it | `references/accessibility.md` |
+| Check that everyone can use it, or fix a part that some can't | `references/accessibility.md`, `references/accessibility-fixes.md` |
 | Check that its AI gives good answers | `references/evals.md` |
 | Get found in search, AI answers or a store | `references/seo.md` |
 | Check an app against Apple's or Google's design rules, or prepare a store listing | `references/apps.md`, `references/seo.md` |
