@@ -56,6 +56,7 @@
     {"ask": "Open the page and see which requests it makes and whether anything fails.", "guide": ["browser"]},
     {"ask": "Tidy up my commits and get 1.5 ready with a changelog.", "guide": ["git", "release"]},
     {"ask": "Put the plan on a GitHub board and plan the next sprint.", "guide": ["board"]},
+    {"ask": "We plan in Jira. Put these stories there and move them as you go.", "guide": ["jira", "board"]},
     {"ask": "The plan has points now. About when will all of it be done?", "guide": ["board"]},
     {"ask": "Get GPT or Gemini to check this design too.", "guide": ["second-opinion"]},
     {"ask": "Two ways to do this and I can't decide. Get the committee together.", "guide": ["committee"]},

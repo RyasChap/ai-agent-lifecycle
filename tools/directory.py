@@ -28,7 +28,9 @@ from swaps import EVERYWHERE, SWAPS  # noqa: E402
 # Full pages of our own. The first group replaces a page of the full plugin, so a change there has to be looked at.
 REPLACED = {SKILL + "references/board.md", SKILL + "references/team.md", SKILL + "references/loop.md", SKILL + "references/sharing.md", SKILL + "references/patterns.md"}
 # Pages the directory's checks would refuse: one sends code to another company, the other is mostly code for secrets, private addresses and deleting files.
-LEFT_OUT = {SKILL + "references/second-opinion.md", SKILL + "references/security-fixes.md"}
+# Jira's guide is all about the script, which isn't in that version.
+LEFT_OUT = {SKILL + "references/second-opinion.md", SKILL + "references/security-fixes.md",
+            SKILL + "references/jira.md"}
 ADDED = {SKILL + "references/tracking.md": "references/tracking.md", "README.md": "README.md"}
 
 # People who installed it only get an update when this number goes up, and a new number on the main branch is sent to them. So it's this
