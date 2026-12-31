@@ -16,8 +16,8 @@ Can't find it in the docs? Say it's unchecked.
 **Save as you go.** One finished step, tests green, one commit that says why. Then a wrong turn costs you minutes. The main branch always works: keep branches to a day or two, and hide unfinished
 work behind a switch that is off. Names, messages, pull requests and versions, with an example: `references/git.md`.
 
-**Not sure about a big choice halfway?** Something hard to undo, or that no test can settle: write down only what it has to do and what you made, not why you think it's right. Give that to a fresh agent and
-ask it to break it. Check what it finds against the code, and fix what's real. After three rounds, ask the user.
+**Not sure about a big choice halfway?** Something hard to undo, or that no test can settle: write down only what it has to do and what you made, not why you think it's right. Then come back to it
+as someone who wants to break it. Check what you find against the code, and fix what's real. After three rounds, ask the user.
 
 **A new part, or the third `if` for a special case?** Get the data right before the logic: `references/shaping.md`.
 

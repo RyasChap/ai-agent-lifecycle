@@ -16,7 +16,7 @@ code, or when the user asks. Read only: report first, and fix only what the user
 5. **List the personal data.** What's collected, why, where it goes, who sees it, how long it stays and how it's deleted, copies, search and backups included: `references/checks/personal.md`. Compare that with what the privacy
    policy or store listing says.
 6. **Attack it.** With the user's yes, run a copy on this machine and follow `references/attack.md`, worst first. Change none of the project's code.
-7. **Have the serious findings checked** by a fresh agent that tries to prove each one wrong. Drop what it can.
+7. **Have the serious findings checked** once more: try to prove each one wrong. Drop what you can.
 
 Report: what to fix now, what to fix soon, what is accepted and by whom, and what wasn't looked at. Each finding needs a file, a
 line and a way it could really happen. Found a live secret? Tell the user first: replace it, then remove it. Deleting the line

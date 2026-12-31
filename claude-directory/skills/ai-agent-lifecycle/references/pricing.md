@@ -22,7 +22,7 @@ A price is a guess until someone pays. The cheapest test is a real price on a re
 
 ## Who takes the money
 
-Checked December 2026. Fees and rules change, so read the linked page before you decide.
+Checked December 2026. Fees and rules change, so read the company's own page before you decide.
 
 | Way | You pay about | Good to know |
 |---|---|---|

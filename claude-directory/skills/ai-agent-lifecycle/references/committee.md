@@ -4,8 +4,8 @@ Four senior people look at one question, argue it properly, and leave the user w
 a choice that is close, costly or hard to undo, at any step. Not for something the project's docs already settle.
 
 1. Write the question in one sentence, with two or three real options. "Do nothing" is often one of them.
-2. Gather the facts all four need, with sources. Give the same page to four fresh agents, at the same time, each
-   with one seat. Don't say what you prefer. No agents? Take the seats in turn, and say it wasn't independent.
+2. Gather the facts all four need, with sources. Then take the four seats in turn, from that same page.
+   Finish one and write its answer down before you start the next, and don't change it afterwards. Say in the write-up that one session took all four.
 
    - **Senior product manager.** Does it solve a real problem for the person we named? Is it simple? Does it belong
      in this version?
@@ -25,7 +25,7 @@ a choice that is close, costly or hard to undo, at any step. Not for something t
    - **What would change it**, and what to check first.
 
 The committee advises. The user decides anything that costs money, can't be undone, or is on the list under
-"Deciding without stopping" in `SKILL.md`, and four agreeing agents don't change that. It can't overrule a reviewer's rejection
+"Deciding without stopping" in the main guide, and four seats that agree don't change that. It can't overrule a reviewer's rejection
 or loosen a test. For a routine choice that's easy to undo, go with the recommendation and log it in
 `decisions.md`, with "Decided by: committee" and the strongest objection: `references/tracking.md`.
 

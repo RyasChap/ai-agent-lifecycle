@@ -69,7 +69,7 @@ undo the checks you've run. If a change breaks a rule on purpose, that's the use
 ## More, smaller pull requests
 
 - End each piece in `plan.md` with its features: `- [ ] Refund part of an order [checkout, payments]`. Pieces that share no feature,
-  no data and no Needs can be built at the same time, each by its own agent in its own folder: `references/team.md`.
+  no data and no Needs can be built at the same time, each in its own folder: `references/team.md`.
 - "Don't touch each other" is only as true as the map. Merge one at a time, then bring the main branch into the others and check again.
 - If a change touches features that have nothing to do with each other, split it. Small pull requests get reviewed sooner, and waiting for
   review is usually what holds work up. Don't open more than the user can review.
