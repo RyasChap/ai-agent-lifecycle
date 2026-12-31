@@ -30,7 +30,7 @@ SWAPS = {
         ("show the case that proves it:\n     `lifecycle answer <role> \"<why>\"`.", "show the next reviewer the case that proves it."),
         ("- `lifecycle ready` prints the report, or what's missing. Open the pull request with it. The user merges.\n     Then `lifecycle finish`, or `lifecycle finish --merged` if the main branch has moved on.\n   - Merged the main branch into yours? `lifecycle sync`, so other people's work isn't counted as this task.",
          "- Write the report: what's proven, and what nobody checked. Something missing? Do that first. Ask, then open the pull request with it. The user merges.\n     Then tick the piece in the plan and clear the task.\n   - Merged the main branch into yours? The full check is old: run it again."),
-        ("`lifecycle board` shows them as cards on GitHub, or as issues in Jira (`references/jira.md`), Linear (`references/linear.md`) or Asana (`references/asana.md`).", "They can be cards on GitHub too."),
+        ("`lifecycle board` shows them as cards on GitHub, or as issues in Jira (`references/jira.md`), Linear (`references/linear.md`), Asana (`references/asana.md`) or ClickUp (`references/clickup.md`).", "They can be cards on GitHub too."),
         ("Once there is one, it follows the work by itself, with test notes on each card. A bug that's really a feature: `lifecycle board --change`.", "Once there is one, you keep the cards up to date yourself."),
         ("They work in sprints, or ask about velocity or capacity? `lifecycle sprint`.\nA yes to a plan of more than three pieces, or \"how long will it take?\": `lifecycle sprint --roadmap` puts about when on each piece.\nWants to be kept up to date, or asks what's missing? `lifecycle update`, in the same guide.",
          "They work in sprints, ask about velocity or capacity,\nwant to be kept up to date, or ask what's missing? The same guide."),
@@ -210,7 +210,7 @@ SWAPS = {
     ],
     R + "watching.md": [("Put the signals and their numbers in `lifecycle release --watch`.", "Put the signals and their numbers with the release, in `.ai-agent-lifecycle/releases.md`.")],
     "commands/board.md": [
-        ("`lifecycle board --change`, with the reason, then rewrite its lines. They want forms for features and bugs? `lifecycle board --forms`. They plan in Jira, Linear or Asana? `references/jira.md`, `references/linear.md`, `references/asana.md`.", "Change it in the plan and on the card, with the reason, then rewrite its lines."),
+        ("`lifecycle board --change`, with the reason, then rewrite its lines. They want forms for features and bugs? `lifecycle board --forms`. They plan in Jira, Linear, Asana or ClickUp? `references/jira.md`, `references/linear.md`, `references/asana.md`, `references/clickup.md`.", "Change it in the plan and on the card, with the reason, then rewrite its lines."),
     ],
     "commands/code.md": [("If `lifecycle next` says Design is undecided, do that first.", "If nobody decided on Design yet, do that first.")],
     "commands/design.md": [("record it with `--owner`.", "note that it was their choice.")],
@@ -338,7 +338,7 @@ POLICY = {
         (" PostHog, Clarity, Google Analytics and Sentry each have an MCP server, so you can read the numbers yourself: `references/connect.md`, read only.", " Ask the user for an export or a screenshot of the numbers."),
     ],
     "commands/board.md": [
-        ("See the work: put the plan on a GitHub board, or in Jira, Linear or Asana, and keep it up to date", "See the plan as a board: to do, in progress and done"),
+        ("See the work: put the plan on a GitHub board, or in Jira, Linear, Asana or ClickUp, and keep it up to date", "See the plan as a board: to do, in progress and done"),
         ("optional: a board you already have, or a piece that changed type", "optional: a piece that changed type"),
         ("Then say what will be made\nand where, and wait for a yes. A board already: bring it up to date, then say what's being built, what's waiting for them, and which cards aren't in the plan.",
          "Then write\nthe board. A board already: bring it up to date, then say what's being built, what's waiting for them, and which cards aren't in the plan."),
