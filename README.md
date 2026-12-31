@@ -252,6 +252,8 @@ It asks before it makes anything, because each card is a GitHub issue, and in a 
 
 **Or in Asana?** The same, through [Asana's own connection](https://developers.asana.com/docs/using-asanas-mcp-server). Each piece is a task that moves from section to section, and Asana's free plan is enough. Its points and type are in the text of the task. It has been tried on one real Asana project so far.
 
+**Or in ClickUp?** The same, through [ClickUp's own connection](https://developer.clickup.com/docs/connect-an-ai-assistant-to-clickups-mcp-server). Each piece is a task whose status changes as the work moves. ClickUp's free plan is enough for a small plan, at 100 calls a day. Points and start dates changed in ClickUp don't come back to the plan. It has been tried on one real ClickUp list so far.
+
 **Every card has what a builder needs:**
 
 | | What's on it |
