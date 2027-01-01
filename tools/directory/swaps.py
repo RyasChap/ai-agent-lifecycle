@@ -636,7 +636,22 @@ ALONE = {
     R + "security-project.md": [("by a fresh agent that tries to prove each one wrong. Drop what it can.", "once more: try to prove each one wrong. Drop what you can.")],
     R + "shaping.md": [("With agents to spare, let two fresh ones sketch without seeing each other. If both come\nback with the same shape, that's a good sign. If they have nothing in common, the question was unclear.", "If the two\nhave nothing in common, the question was unclear.")],
 }
-for path, more in list(POLICY.items()) + list(WORDS.items()) + list(ADDRESSES.items()) + list(ALONE.items()):
+# references/listening.md isn't in this version, and neither are the lines that came with it: claude-directory/ stays as it is until the portal has answered.
+LISTENING = {
+    S + "SKILL.md": [(" What people say in forums and threads? `references/listening.md`.", "")],
+    R + "tools.md": [("| Hear what people say outside the stores |[...]no web search |\n", "")],
+    R + "validate.md": [
+        (" No answer? Carry on with your best guess, mark it as a guess in the bet, and ask again next to the verdict.", ""),
+        (" Prices and dates are usually on[...]ask what it says. \"Not found\"", " \"Not found\""),
+        ("Then the complaints most worth answering, three at most and fewer if that's all there is,", "Then the three complaints most worth answering,"),
+        (" Look for the dead ones too: who tried this and stopped, and what they said about why.", ""),
+        ("\n   Then hear the people who never wrote a review, and look for the ones who'd prove the bet wrong: `references/listening.md`.", ""),
+        ("unknown, and the strongest thing you found against the idea[...]End with the cheapest way", "unknown, and the cheapest way"),
+        (" They have no stars, so they're counted apart: `references/listening.md`.", ""),
+        ("Say so, and carry on with the other steps and `references/listening.md`.", "Say so and carry on with steps 1, 2 and 7."),
+    ],
+}
+for path, more in list(LISTENING.items()) + list(POLICY.items()) + list(WORDS.items()) + list(ADDRESSES.items()) + list(ALONE.items()):
     SWAPS.setdefault(path, []).extend(more)
 
 # The same few words on many pages: (what it says, what this version says). A word that isn't covered stops tools/directory.py.

@@ -31,7 +31,7 @@ what else could break. No map yet? Write the file for the feature you're about t
 ## Before the code
 
 1. **Validate.** Still a rough idea? Shape it first: `references/idea.md`. Is it worth building? Rivals, their low-star reviews, and what you'd do better.
-   Read `references/validate.md`. They bring a product instead of an idea, theirs or a rival's? Work out what it is first: `references/reverse.md`. Need reviews out of a store? `references/exporting-reviews.md`.
+   Read `references/validate.md`. They bring a product instead of an idea, theirs or a rival's? Work out what it is first: `references/reverse.md`. Need reviews out of a store? `references/exporting-reviews.md`. What people say in forums and threads? `references/listening.md`.
 2. **Scope.** Set up once per project with `lifecycle init`, and check the commands it found really test the project. New product
    with no code yet? Write the spec first, and do this once there is a test to run.
    Read the code first. Then `lifecycle start "<goal>" --done "<something you can watch happen>"`, with a `--done` for each
