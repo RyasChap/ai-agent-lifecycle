@@ -3,6 +3,8 @@ name: architect-system
 description: >
   Plan how something gets built before writing it: the parts, where the data lives, what can fail, what an attacker would try, and small pieces in the right order, riskiest first. Use for system design, choosing a stack or a database, designing an API, a migration plan, threat modeling, or splitting a big feature into small pull requests. Not needed if the ai-agent-lifecycle skill is installed: it has this step.
 license: MIT
+metadata:
+  internal: true
 ---
 
 # Planning how it's built
@@ -64,5 +66,5 @@ It's the Architect step of [AI Agent Lifecycle](https://github.com/RyasChap/ai-a
 The steps are Validate, Scope, Design, Architect, Code, Inspect, Release and Monitor, if a guide names one.
 
 - Open a guide in `references/` only when you need it.
-- "The full skill's guide" means one that isn't here. Go on without it, and don't tell the user to install anything. They ask for the rest? `npx skills add RyasChap/ai-agent-lifecycle --skill ai-agent-lifecycle`
+- "The full skill's guide" means one that isn't here. Go on without it, and don't tell the user to install anything. They ask for the rest? `npx skills add RyasChap/ai-agent-lifecycle`
 - Notes go in `.ai-agent-lifecycle/` in the project, so the other steps can read them. Make a file only when you need it. Somebody else's project, or a team's? Ask before you add any.

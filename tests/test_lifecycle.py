@@ -794,6 +794,13 @@ class Packaging(Repo):
         with open(os.path.join(self.ROOT, "skills.sh.json"), encoding="utf-8") as f:
             self.assertEqual(json.load(f)["paths"], ["./steps"])
 
+    def test_the_short_install_command_finds_only_the_full_skill(self):
+        for name in os.listdir(os.path.join(self.ROOT, "steps")):
+            with open(os.path.join(self.ROOT, "steps", name, "SKILL.md"), encoding="utf-8") as f:
+                self.assertIn("\nmetadata:\n  internal: true\n", f.read().split("\n---\n")[0], name)
+        with open(os.path.join(self.ROOT, "skills", "ai-agent-lifecycle", "SKILL.md"), encoding="utf-8") as f:
+            self.assertNotIn("internal: true", f.read().split("\n---\n")[0])
+
     def test_inspect_works_when_it_is_the_only_one_installed(self):
         alone = os.path.join(self.dir, "..", os.path.basename(self.dir) + "-alone")
         shutil.copytree(os.path.join(self.ROOT, "steps", "inspect-changes"), alone)
