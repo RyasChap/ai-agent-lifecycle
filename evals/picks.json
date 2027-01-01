@@ -12,6 +12,7 @@
   "asks": [
     {"ask": "Is a meal planner for night nurses worth building?", "guide": ["validate"]},
     {"ask": "What do people hate about the big invoicing apps?", "guide": ["validate", "exporting-reviews"]},
+    {"ask": "Are people on Hacker News and in forums complaining about this problem at all?", "guide": ["listening", "validate"]},
     {"ask": "I've got a half-baked thought about something for dog walkers. Help me make sense of it.", "guide": ["idea"]},
     {"ask": "Here's a competitor's site. Figure out how their product works and what we should borrow.", "guide": ["reverse"]},
     {"ask": "Ask me questions until you know what I want, then write the spec.", "guide": ["interview", "scope"]},

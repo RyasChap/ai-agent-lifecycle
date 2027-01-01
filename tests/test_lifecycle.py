@@ -756,6 +756,72 @@ class Reviews(Repo):
         self.write(".ai-agent-lifecycle/research/complaints.md", "x")
         self.assertEqual(before, self.tree())
 
+    def hear(self):
+        """What the three APIs and a pasted file look like, each with its own names for the same things."""
+        for name, data in (
+                ("hn.json", {"exhaustive": {"typo": True}, "_tags": ["x"], "hits": [{"_tags": ["comment"], "author": "bobby", "objectID": str(n), "story_id": 9, "story_title": "T",
+                 "story_url": "https://rival.example/", "created_at": "2026-03-04T05:06:07Z", "comment_text": "It&#x27;s gone<p>I <i>lost</i> my streak %d" % n} for n in (1, 2, 3)]}),
+                ("se.json", {"items": [{"tags": ["a"], "owner": {"display_name": "zedder"}, "creation_date": 1767225600, "link": "https://webapps.stackexchange.com/questions/5/x",
+                 "title": "How do I get it back?", "body": "<p>It broke</p>"}], "has_more": False}),
+                ("gh.json", {"total_count": 1, "items": [{"html_url": "https://github.com/a/b/issues/7", "url": "https://api.github.com/x", "user": {"login": "maxy"}, "title": "Sync",
+                 "body": "<!-- template -->Never syncs", "created_at": "2026-05-01T00:00:00Z"}]})):
+            self.write(name, json.dumps(data))
+            self.rv("hear", name, "--source", name[:2])
+        self.write("pasted.csv", "text,date,link\nI gave up on it,2026-06-01,https://www.reddit.com/r/x/comments/1/\nNo link here,2026-06-01,\n")
+        self.assertIn("1 added, 0 already here, 1 skipped", self.rv("hear", "pasted.csv", "--source", "Reddit"))
+        with open(os.path.join(self.dir, ".ai-agent-lifecycle/research/posts.json"), encoding="utf-8") as f:
+            return json.load(f)
+
+    def test_posts_keep_their_words_date_and_link_but_not_the_name(self):
+        posts = {p["link"]: p for p in self.hear()}
+        self.assertEqual(posts["https://news.ycombinator.com/item?id=1"]["text"], "It's gone I lost my streak 1")
+        self.assertEqual(posts["https://news.ycombinator.com/item?id=1"]["thread"], "https://news.ycombinator.com/item?id=9")
+        se = posts["https://webapps.stackexchange.com/questions/5/x"]
+        self.assertEqual((se["text"], se["date"]), ("How do I get it back? It broke", "2026-01-01"))
+        self.assertEqual(posts["https://github.com/a/b/issues/7"]["text"], "Sync. Never syncs")
+        for name in ("bobby", "zedder", "maxy"):
+            self.assertNotIn(name, json.dumps(list(posts.values())))
+        self.assertIn("0 added, 3 already here", self.rv("hear", "hn.json", "--source", "hn"))
+
+    def test_three_posts_in_one_argument_are_not_a_pattern(self):
+        posts = self.hear()
+        self.themes({"complaint": "One thread", "posts": [p["id"] for p in posts[:3]], "stance": "fix", "answer": "a"},
+                    {"complaint": "Three threads", "posts": [p["id"] for p in posts[3:]], "stance": "fix", "answer": "b",
+                     "quote": {"id": posts[3]["id"], "text": "It broke"}})
+        out = self.rv("report")
+        self.assertIn("3 posts in 1 discussion", out)
+        self.assertLess(out.index("## Patterns"), out.index("### Three threads"))
+        self.assertLess(out.index("### Three threads"), out.index("## One-offs"))
+        self.assertLess(out.index("## One-offs"), out.index("### One thread"))
+        self.assertIn("Too few reviews", out)
+
+    def test_posts_never_count_as_reviews_and_quotes_are_checked(self):
+        lost, _ = self.sample()
+        post = self.hear()[0]["id"]
+        both = {"complaint": "Loses work", "reviews": lost, "posts": [post], "stance": "fix", "answer": "Autosave"}
+        self.themes(both)
+        out = self.rv("report")
+        self.assertIn("**Count:** 3 of 4 low-star reviews (75%)", out)
+        self.assertIn("1 post in 1 discussion", out)
+        self.rv("compare", "--app", "Rival", "--since", "2026-07-03")
+        self.themes(dict(both, quote={"id": post, "text": "never said"}))
+        self.assertIn("isn't word for word", self.rv("report", code=1))
+        self.themes(dict(both, posts=["pdeadbeef"]))
+        self.assertIn("no post has the id pdeadbeef", self.rv("report", code=1))
+
+    def test_posts_stay_out_of_git_in_a_project_from_before_there_were_any(self):
+        self.write(".ai-agent-lifecycle/research/.gitignore", "reviews.json\n")
+        self.hear()
+        self.git("add", "-A")
+        self.assertNotIn("posts.json", self.git("ls-files"))
+
+    def test_a_long_post_is_cut_until_asked_for(self):
+        self.write("long.csv", "text,link\n%s END,https://a.example/1\n" % ("word " * 400))
+        self.rv("hear", "long.csv", "--source", "A blog")
+        out = self.rv("posts")
+        self.assertNotIn("END", out)
+        self.assertIn("END", self.rv("posts", "--id", re.search(r"\[(p\w+)\]", out).group(1)))
+
     def test_a_file_without_reviews_says_what_it_needs(self):
         self.write("x.csv", "a,b\n1,2\n")
         self.assertIn("star rating", self.rv("add", "x.csv", "--app", "A", "--source", "s", code=1))
