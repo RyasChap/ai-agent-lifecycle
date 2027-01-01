@@ -639,6 +639,9 @@ LISTENING = {
     S + "SKILL.md": [(" What people say in forums and threads? `references/listening.md`.", "")],
     R + "tools.md": [("| Hear what people say outside the stores |[...]no web search |\n", "")],
     R + "validate.md": [
+        (" No answer? Carry on with your best guess, mark it as a guess in the bet, and ask again next to the verdict.", ""),
+        (" Prices and dates are usually on[...]ask what it says. \"Not found\"", " \"Not found\""),
+        ("Then the complaints most worth answering, three at most and fewer if that's all there is,", "Then the three complaints most worth answering,"),
         (" Look for the dead ones too: who tried this and stopped, and what they said about why.", ""),
         ("\n   Then hear the people who never wrote a review, and look for the ones who'd prove the bet wrong: `references/listening.md`.", ""),
         ("unknown, and the strongest thing you found against the idea[...]End with the cheapest way", "unknown, and the cheapest way"),

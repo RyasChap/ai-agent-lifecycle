@@ -184,7 +184,7 @@ def cmd_hear(a):
 
 
 def cmd_posts(a):
-    rows = sorted(load(POSTS), key=lambda r: r["date"], reverse=True)
+    rows = sorted(load(POSTS) if a.id else in_use(load(POSTS)), key=lambda r: r["date"], reverse=True)
     if a.id:
         rows = [r for r in rows if r["id"] in a.id]
     page = rows[a.skip:a.skip + a.limit]
@@ -195,6 +195,26 @@ def cmd_posts(a):
                                        r["text"][:SHOWN] + "... (cut: --id %s prints it all)" % r["id"] if cut else r["text"]))
     end = a.skip + len(page)
     print("\n%d to %d of %d posts." % (min(a.skip + 1, end), end, len(rows)) + (" More: --skip %d" % end if end < len(rows) else ""))
+
+
+def in_use(posts):
+    return [p for p in posts if p.get("kept") is not False]
+
+
+def cmd_keep(a):
+    """Most of what a search finds is about something else. What isn't kept is set aside, not deleted, so the report can say how much there was."""
+    posts = load(POSTS)
+    unknown = [i for i in a.ids if i not in {p["id"] for p in posts}]
+    if unknown:
+        raise Problem("no post has the id " + ", ".join(unknown))
+    for p in posts:
+        if p["id"] in a.ids:
+            p["kept"] = a.cmd == "keep"
+        elif a.cmd == "keep" and "kept" not in p:
+            p["kept"] = False
+    write(POSTS, json.dumps(posts, indent=1, ensure_ascii=False))
+    left = len(in_use(posts))
+    print("%s kept, %d set aside" % (many(left, "post"), len(posts) - left))
 
 
 def low(stars, app=None):
@@ -279,7 +299,8 @@ def many(n, word):
 
 
 def cmd_report(a):
-    heard = {p["id"]: p for p in load(POSTS, [])}
+    found = load(POSTS, [])
+    heard = {p["id"]: p for p in in_use(found)}
     everything = load(STORE, []) if heard else load(STORE)
     picked = [r for r in everything if r["stars"] <= a.stars]
     rows = {r["id"]: r for r in picked}
@@ -303,6 +324,8 @@ def cmd_report(a):
         said = list(heard.values())
         out += ["" if everything else None, "Read %s from %s outside the stores, dated %s: %s." % (
             many(len(said), "post"), many(threads(said), "discussion"), span(said), cell(tally(said, "source")))]
+        if len(found) > len(said):
+            out.append("The searches brought up %d more that weren't about this. An agent set them aside." % (len(found) - len(said)))
         out = [x for x in out if x is not None]
 
     def pattern(x):
@@ -318,7 +341,9 @@ def cmd_report(a):
                 out += ["- **Count:** %d of %d low-star reviews (%d%%)" % (len(mine), len(picked), round(100 * len(mine) / len(picked))),
                         "- **Apps:** " + cell(tally(mine, "app")), "- **Dates:** " + span(mine)]
             if posts:
-                links = sorted({p["thread"] for p in posts})
+                # one address for each discussion, and the quoted post's own where there is one, so nothing is there under two
+                quoted = (t.get("quote") or {}).get("id")
+                links = sorted({p["thread"]: p["link"] for p in sorted(posts, key=lambda p: p["id"] == quoted)}.values())
                 out.append("- **Outside the stores:** %s in %s, %s: %s%s" % (
                     many(len(posts), "post"), many(len(links), "discussion"), span(posts), " ".join("<%s>" % re.sub(r"[<>]", "", x) for x in links[:5]),
                     " and %d more" % (len(links) - 5) if len(links) > 5 else ""))
@@ -357,7 +382,7 @@ def cmd_compare(a):
     if not before or not after:
         raise Problem("%s needs dated reviews from both before and after %s. It has %d and %d" % (a.app, a.since, len(before), len(after)))
     themes = load(a.themes)
-    check(themes, {r["id"]: r for r in low(a.stars)}, {p["id"]: p for p in load(POSTS, [])})
+    check(themes, {r["id"]: r for r in low(a.stars)}, {p["id"]: p for p in in_use(load(POSTS, []))})
     themes = [t for t in themes if t.get("reviews")]  # posts have no release to compare with
     print("%s, before and after %s" % (clean(a.app), a.since))
     if min(len(before), len(after)) < ENOUGH:
@@ -389,6 +414,10 @@ def main(argv=None):
     h = s.add_parser("posts", help="print the posts to read")
     h.add_argument("--id", nargs="+", help="print these in full"); h.add_argument("--limit", type=int, default=50); h.add_argument("--skip", type=int, default=0)
     h.set_defaults(fn=cmd_posts)
+    for name, what in (("keep", "keep these posts and set aside the others you haven't sorted yet"), ("drop", "set these posts aside")):
+        h = s.add_parser(name, help=what)
+        h.add_argument("ids", nargs="*" if name == "keep" else "+", metavar="id")
+        h.set_defaults(fn=cmd_keep)
     r = s.add_parser("report", help="check the complaints against the reviews and write the report")
     r.add_argument("--themes", default=THEMES)
     r.set_defaults(fn=cmd_report)

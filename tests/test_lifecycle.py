@@ -815,6 +815,24 @@ class Reviews(Repo):
         self.git("add", "-A")
         self.assertNotIn("posts.json", self.git("ls-files"))
 
+    def test_posts_about_something_else_are_set_aside_and_counted(self):
+        posts = self.hear()
+        good, noise = posts[0]["id"], posts[1]["id"]
+        self.assertIn("1 post kept, 5 set aside", self.rv("keep", good))
+        self.assertNotIn(noise, self.rv("posts"))
+        self.assertIn("0 added, 3 already here", self.rv("hear", "hn.json", "--source", "hn"))
+        self.assertNotIn(noise, self.rv("posts"))  # finding it again doesn't bring it back
+        self.themes({"complaint": "x", "posts": [good], "stance": "fix", "answer": "y", "quote": {"id": good, "text": "my streak 1"}})
+        out = self.rv("report")
+        self.assertIn("Read 1 post from 1 discussion", out)
+        self.assertIn("5 more that weren't about this", out)
+        self.assertNotIn("item?id=9", out)  # the discussion's address next to the quote's own would look like a second post
+        self.themes({"complaint": "x", "posts": [noise], "stance": "fix", "answer": "y"})
+        self.assertIn("no post has the id " + noise, self.rv("report", code=1))
+        self.assertIn("2 posts kept", self.rv("keep", noise))
+        self.assertIn("1 post kept", self.rv("drop", noise))
+        self.assertIn("no post has the id", self.rv("drop", "pnope", code=1))
+
     def test_a_long_post_is_cut_until_asked_for(self):
         self.write("long.csv", "text,link\n%s END,https://a.example/1\n" % ("word " * 400))
         self.rv("hear", "long.csv", "--source", "A blog")

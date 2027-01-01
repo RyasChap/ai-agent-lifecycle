@@ -6,10 +6,11 @@ The aim is an honest answer, not a boost. "Don't build this" is a good result if
 
 1. **Write the bet.** One line each: who has the problem, how they cope today, why they'd switch, and what would
    prove you wrong. Ask the user before you research, one question at a time and three at most: who has this problem and how do they know, what have
-   those people tried, and what would make them drop the idea? Skip what they already said. It isn't the full interview, which comes at Scope if the answer is go.
+   those people tried, and what would make them drop the idea? Skip what they already said. No answer? Carry on with your best guess, mark it as a guess in the bet, and ask again next to the verdict. It isn't the full interview, which comes at Scope if the answer is go.
 2. **Find the competition.** Search for direct rivals, for bigger products that include this, and for the free
    workaround. Look for the dead ones too: who tried this and stopped, and what they said about why. Pick up to six that matter. For each, note price, platform, what it does well, and when it was last
-   updated, with a link and the date you looked. "Not found" is an answer. A guess is not.
+   updated, with a link and the date you looked. Prices and dates are usually on the rival's own site or in
+   its list of changes. Only on a store page? Give the user the link and ask what it says. "Not found" is an answer. A guess is not.
    Then look at how the closest ones handle the moment that matters most, with the design libraries in `references/tools.md`. Tell the user about those: they can browse
    them without you.
    One of them matters most, or the user brought it as the example? Take it apart with `references/reverse.md`, so you compare with what it really does.
@@ -35,7 +36,7 @@ The aim is an honest answer, not a boost. "Don't build this" is a good result if
 6. **Let the script count.** `reviews report` checks that every id is real and every quote is word for word, then
    works out counts, dates and sources itself. Never type those numbers by hand. If it says there are too few
    reviews, tell the user that before you tell them anything else.
-7. **Give a verdict.** Go, change the idea, or stop. Then the three complaints most worth answering, what is still
+7. **Give a verdict.** Go, change the idea, or stop. Then the complaints most worth answering, three at most and fewer if that's all there is, what is still
    unknown, and the strongest thing you found against the idea, even when the answer is go. Say how strong the proof is: people who pay for something worse count for more than people who complain, and both for more than
    people who say they'd like it. End with the cheapest way to find out: five conversations, a landing page, a rough prototype.
 
