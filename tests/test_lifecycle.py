@@ -85,7 +85,7 @@ class Repo(unittest.TestCase):
         return out.split("Version: ")[1].split(",")[0]
 
     def approve(self, role="reviewer"):
-        self.pt("verdict", role, "approve", "--tree", self.tree(), "--notes", "ran it")
+        self.pt("verdict", role, "approve", "--tree", self.tree(), "--notes", "ran it", *(("--attacked", "read order 2 as ana: 403") if role == "security" else ()))
 
     def good_change(self):
         self.write("shop.py", NEW_APP)
@@ -291,6 +291,15 @@ class Design(Repo):
         self.pt("design", "mockup", code=2)
         self.pt("design", "--skip", "x", code=2)
         self.pt("design", "rest", "--make", "m.html", "--why", "x", code=2)
+
+    def test_a_mockup_starts_with_real_products(self):
+        self.begin()
+        make = ("design", "mockup", "--make", "m.html", "--why", "a new screen", "--controls", "shadcn/ui: it has a calendar")
+        self.assertIn("Looking at other products", self.pt(*make, code=2))
+        self.pt(*make, "--studied", "Things: one line a task", code=2)
+        self.assertIn("Studied: Things: one line a task; Todoist: dates in plain words",
+                      self.pt(*make, "--studied", "Things: one line a task", "--studied", "Todoist: dates in plain words"))
+        self.assertIn("Nobody looked at other products: follows settings", self.pt(*make, "--not-studied", "follows settings"))
 
     def test_documentation_only_changes_are_not_asked(self):
         self.begin()
@@ -756,12 +765,108 @@ class Reviews(Repo):
         self.write(".ai-agent-lifecycle/research/complaints.md", "x")
         self.assertEqual(before, self.tree())
 
+    def hear(self):
+        """What the three APIs and a pasted file look like, each with its own names for the same things."""
+        for name, data in (
+                ("hn.json", {"exhaustive": {"typo": True}, "_tags": ["x"], "hits": [{"_tags": ["comment"], "author": "bobby", "objectID": str(n), "story_id": 9, "story_title": "T",
+                 "story_url": "https://rival.example/", "created_at": "2026-03-04T05:06:07Z", "comment_text": "It&#x27;s gone<p>I <i>lost</i> my streak %d" % n} for n in (1, 2, 3)]}),
+                ("se.json", {"items": [{"tags": ["a"], "owner": {"display_name": "zedder"}, "creation_date": 1767225600, "link": "https://webapps.stackexchange.com/questions/5/x",
+                 "title": "How do I get it back?", "body": "<p>It broke</p>"}], "has_more": False}),
+                ("gh.json", {"total_count": 1, "items": [{"html_url": "https://github.com/a/b/issues/7", "url": "https://api.github.com/x", "user": {"login": "maxy"}, "title": "Sync",
+                 "body": "<!-- template -->Never syncs", "created_at": "2026-05-01T00:00:00Z"}]})):
+            self.write(name, json.dumps(data))
+            self.rv("hear", name, "--source", name[:2])
+        self.write("pasted.csv", "text,date,link\nI gave up on it,2026-06-01,https://www.reddit.com/r/x/comments/1/\nNo link here,2026-06-01,\n")
+        self.assertIn("1 added, 0 already here, 1 skipped", self.rv("hear", "pasted.csv", "--source", "Reddit"))
+        with open(os.path.join(self.dir, ".ai-agent-lifecycle/research/posts.json"), encoding="utf-8") as f:
+            return json.load(f)
+
+    def test_posts_keep_their_words_date_and_link_but_not_the_name(self):
+        posts = {p["link"]: p for p in self.hear()}
+        self.assertEqual(posts["https://news.ycombinator.com/item?id=1"]["text"], "It's gone I lost my streak 1")
+        self.assertEqual(posts["https://news.ycombinator.com/item?id=1"]["thread"], "https://news.ycombinator.com/item?id=9")
+        se = posts["https://webapps.stackexchange.com/questions/5/x"]
+        self.assertEqual((se["text"], se["date"]), ("How do I get it back? It broke", "2026-01-01"))
+        self.assertEqual(posts["https://github.com/a/b/issues/7"]["text"], "Sync. Never syncs")
+        for name in ("bobby", "zedder", "maxy"):
+            self.assertNotIn(name, json.dumps(list(posts.values())))
+        self.assertIn("0 added, 3 already here", self.rv("hear", "hn.json", "--source", "hn"))
+
+    def test_three_posts_in_one_argument_are_not_a_pattern(self):
+        posts = self.hear()
+        self.themes({"complaint": "One thread", "posts": [p["id"] for p in posts[:3]], "stance": "fix", "answer": "a"},
+                    {"complaint": "Three threads", "posts": [p["id"] for p in posts[3:]], "stance": "fix", "answer": "b",
+                     "quote": {"id": posts[3]["id"], "text": "It broke"}})
+        out = self.rv("report")
+        self.assertIn("3 posts in 1 discussion", out)
+        self.assertLess(out.index("## Patterns"), out.index("### Three threads"))
+        self.assertLess(out.index("### Three threads"), out.index("## One-offs"))
+        self.assertLess(out.index("## One-offs"), out.index("### One thread"))
+        self.assertIn("Too few reviews", out)
+
+    def test_posts_never_count_as_reviews_and_quotes_are_checked(self):
+        lost, _ = self.sample()
+        post = self.hear()[0]["id"]
+        both = {"complaint": "Loses work", "reviews": lost, "posts": [post], "stance": "fix", "answer": "Autosave"}
+        self.themes(both)
+        out = self.rv("report")
+        self.assertIn("**Count:** 3 of 4 low-star reviews (75%)", out)
+        self.assertIn("1 post in 1 discussion", out)
+        self.rv("compare", "--app", "Rival", "--since", "2026-07-03")
+        self.themes(dict(both, quote={"id": post, "text": "never said"}))
+        self.assertIn("isn't word for word", self.rv("report", code=1))
+        self.themes(dict(both, posts=["pdeadbeef"]))
+        self.assertIn("no post has the id pdeadbeef", self.rv("report", code=1))
+
+    def test_posts_stay_out_of_git_in_a_project_from_before_there_were_any(self):
+        self.write(".ai-agent-lifecycle/research/.gitignore", "reviews.json\n")
+        self.hear()
+        self.git("add", "-A")
+        self.assertNotIn("posts.json", self.git("ls-files"))
+
+    def test_posts_about_something_else_are_set_aside_and_counted(self):
+        posts = self.hear()
+        good, noise = posts[0]["id"], posts[1]["id"]
+        self.assertIn("1 post kept, 5 set aside", self.rv("keep", good))
+        self.assertNotIn(noise, self.rv("posts"))
+        self.assertIn("0 added, 3 already here", self.rv("hear", "hn.json", "--source", "hn"))
+        self.assertNotIn(noise, self.rv("posts"))  # finding it again doesn't bring it back
+        self.themes({"complaint": "x", "posts": [good], "stance": "fix", "answer": "y", "quote": {"id": good, "text": "my streak 1"}})
+        out = self.rv("report")
+        self.assertIn("Read 1 post from 1 discussion", out)
+        self.assertIn("5 more that weren't about this", out)
+        self.assertNotIn("item?id=9", out)  # the discussion's address next to the quote's own would look like a second post
+        self.themes({"complaint": "x", "posts": [noise], "stance": "fix", "answer": "y"})
+        self.assertIn("no post has the id " + noise, self.rv("report", code=1))
+        self.assertIn("2 posts kept", self.rv("keep", noise))
+        self.assertIn("1 post kept", self.rv("drop", noise))
+        self.assertIn("no post has the id", self.rv("drop", "pnope", code=1))
+
+    def test_a_long_post_is_cut_until_asked_for(self):
+        self.write("long.csv", "text,link\n%s END,https://a.example/1\n" % ("word " * 400))
+        self.rv("hear", "long.csv", "--source", "A blog")
+        out = self.rv("posts")
+        self.assertNotIn("END", out)
+        self.assertIn("END", self.rv("posts", "--id", re.search(r"\[(p\w+)\]", out).group(1)))
+
     def test_a_file_without_reviews_says_what_it_needs(self):
         self.write("x.csv", "a,b\n1,2\n")
         self.assertIn("star rating", self.rv("add", "x.csv", "--app", "A", "--source", "s", code=1))
 
 
 class Packaging(Repo):
+    def test_what_every_session_pays_for_stays_small(self):
+        """A description sits in the context of every session, used or not. A command that only a person types doesn't have to."""
+        front = lambda path: open(os.path.join(self.ROOT, path), encoding="utf-8").read().split("---")[1]
+        said = lambda path: len(re.search(r"description:\s*(.*?)(?=\n[\w-]+:|\Z)", front(path), re.S)[1])
+        names = [f for f in os.listdir(os.path.join(self.ROOT, "commands")) if f.endswith(".md")]
+        loaded = [f for f in names if "disable-model-invocation: true" not in front("commands/" + f)]
+        self.assertEqual(["update.md"], loaded)  # an agent runs this one on a timer
+        self.assertLess(said("skills/ai-agent-lifecycle/SKILL.md") + said("commands/update.md"), 1200)
+        for step in os.listdir(os.path.join(self.ROOT, "steps")):
+            if os.path.exists(os.path.join(self.ROOT, "steps", step, "SKILL.md")):
+                self.assertLess(said("steps/%s/SKILL.md" % step), 500, step)
+
     ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 
     def test_files_for_other_agents_are_up_to_date(self):
@@ -825,6 +930,14 @@ class Packaging(Repo):
 
 
 class Bite(Repo):
+    def test_a_workflow_is_proven_by_running_it(self):
+        self.pt("start", "Run the tests on GitHub", "--done", "a push runs them")
+        self.pt("design", "rest", "--skip", "no screen")
+        self.write(".github/workflows/checks.yml", "on: push\njobs: {}\n")
+        self.assertIn("nothing shows the tests catch", self.pt("next"))
+        self.pt("tried", "the workflow's own command", "--run", RUN_TESTS, "--expect", "OK")
+        self.assertNotIn("nothing shows the tests catch", self.pt("next"))
+
     def test_a_test_that_proves_nothing(self):
         self.start()
         self.write("shop.py", NEW_APP)
@@ -921,6 +1034,11 @@ class Guard(Repo):
 
 
 class Risk(Repo):
+    def test_a_new_way_to_write_gets_a_security_look(self):
+        self.start()
+        self.write("server.ts", "if (req.method === 'PUT' && user) save(id)\n")
+        self.assertIn("security: server.ts: takes input from a request", self.pt("risk"))
+
     def tier(self, path, text):
         self.start()
         self.write(path, text)
@@ -979,6 +1097,13 @@ class Risk(Repo):
 
 
 class Review(Repo):
+    def test_reviewers_see_what_the_user_wrote(self):
+        self.start("--said", "make it cheaper for regulars,  never below zero!!")
+        self.assertIn('they said: "make it cheaper for regulars, never below zero!!"', self.pt("next"))
+        self.good_change()
+        self.pt("check")
+        self.assertIn('word for word: "make it cheaper for regulars, never below zero!!"', self.pt("brief", "reviewer"))
+
     def ready(self):
         self.start()
         self.good_change()
@@ -1073,6 +1198,10 @@ class Hook(Repo):
 
 
 class Map(Repo):
+    def test_one_job_in_a_project_without_a_map_goes_on(self):
+        shutil.rmtree(os.path.join(self.dir, ".ai-agent-lifecycle"))
+        self.assertIn("doesn't need one", self.pt("map", "shop.py"))
+
     def test_a_feature_is_found_by_name_file_data_or_another_word(self):
         self.with_map()
         for word in ("cart", "shop.py", "./shop.py", "basket"):
@@ -1371,6 +1500,99 @@ class Team(Repo):
         self.visit("main")
         self.assertIn("NEEDS THE USER", self.pt("team"))
 
+    def watch(self, *more):
+        return self.pt("team", "--watch", "--minutes", "0", *more)
+
+    def test_the_watch_comes_back_only_for_something_new(self):
+        self.grow()
+        self.pt("team", "--start", "--go", "yes")
+        self.assertIn("Nothing needs you. 2 still building", self.watch())
+        self.visit("cap-the-discount")
+        out = self.pt("blocked", "no test card for the payment service", "--tried", "the docs")
+        self.assertIn("The lead can see it", out)
+        self.visit("main")
+        out = self.watch()
+        self.assertRegex(out, r"BLOCKED +Cap the discount\n +no test card for the payment service. Tried: the docs\n +Answer it: lifecycle team --answer")
+        self.assertNotIn("Nicer", out)
+        self.assertIn("1 still building", out)
+        self.assertIn("Nothing needs you", self.watch())  # told once is enough
+        self.assertIn("Written down", self.pt("team", "--answer", "cap the", "use 4242 from .env.example"))
+        self.assertIn("isn't blocked", self.pt("team", "--answer", "cap the", "again", code=2))
+        self.assertIn("no piece", self.pt("team", "--answer", "zzz", "x", code=2))
+        self.visit("cap-the-discount")
+        for command in (("next",), ("loop", "--start")):  # a new agent in the folder finds it as well
+            self.assertIn('The lead says, about "no test card for the payment service": use 4242', self.pt(*command))
+        self.pt("blocked", "that card is refused")
+        self.visit("main")
+        self.assertIn("Stuck again after your answer. Ask the user", self.watch())
+        self.visit("nicer-receipt")
+        self.pt("blocked", "which logo?")
+        self.visit("main")
+        self.assertIn("Nobody is building now", self.watch())
+
+    def test_a_question_stays_open_until_the_lead_answers(self):
+        self.grow()
+        self.pt("team", "--start", "--go", "yes")
+        self.visit("cap-the-discount")
+        self.pt("loop", "--start")
+        self.pt("blocked", "which service?")
+        self.assertIn("there's no answer yet: which service?", self.pt("loop", code=3))
+        self.pt("check")  # the tests that were there pass, and that says nothing about the question
+        self.visit("main")
+        self.assertIn("BLOCKED", self.pt("team"))
+        self.pt("team", "--answer", "Cap", "the one in config.py")
+        self.visit("cap-the-discount")
+        self.assertIn("LOOP: CONTINUE", self.pt("loop", "--start"))
+
+    def test_the_watch_waits_and_wakes_up(self):
+        self.grow()
+        self.pt("team", "--start", "--go", "yes")
+        p = subprocess.Popen([sys.executable, SCRIPT, "team", "--watch", "--minutes", "1", "--every", "0.2"], cwd=self.dir, env=self.env, stdout=subprocess.PIPE, text=True)
+        time.sleep(1.5)
+        self.assertIsNone(p.poll())
+        self.visit("nicer-receipt")
+        self.pt("blocked", "which logo?")
+        self.assertIn("BLOCKED", p.communicate(timeout=30)[0])
+
+    def test_a_builder_that_went_quiet_is_named_once(self):
+        self.grow()
+        self.pt("team", "--start", "--go", "yes")
+        self.visit("cap-the-discount")
+        self.write("shop.py", NEW_APP)
+        old = time.time() - 3600
+        state = os.path.join(self.main, ".git", "worktrees", "cap-the-discount")
+        for path in [os.path.join(self.dir, "shop.py"), os.path.join(state, "logs", "HEAD")] + [
+                os.path.join(state, "ai-agent-lifecycle", f) for f in os.listdir(os.path.join(state, "ai-agent-lifecycle"))]:
+            os.utime(path, (old, old))
+        running = os.path.join(state, "ai-agent-lifecycle", "running.%d" % os.getpid())
+        with open(running, "w", encoding="utf-8") as f:
+            json.dump({"until": time.time() + 60}, f)
+        self.visit("main")
+        self.assertIn("Nothing needs you", self.watch())  # a long check is running
+        os.remove(running)
+        out = self.watch()
+        self.assertRegex(out, r"QUIET +Cap the discount\n +nothing saved, run or committed for (59|60) minutes")
+        self.assertIn("Nothing needs you", self.watch())
+
+    def test_the_same_failure_three_times_goes_to_the_lead_before_the_user(self):
+        self.grow()
+        self.pt("team", "--start", "--go", "yes")
+        self.visit("cap-the-discount")
+        self.write("shop.py", "def total(prices):\n    return 0\n")
+        self.pt("check", code=1)
+        self.pt("check", code=1)
+        self.assertIn("the lead is your owner here", self.pt("check", code=3))
+        self.visit("main")
+        self.assertRegex(self.pt("team"), r"BLOCKED +Cap the discount\n +the same check has failed 3 times in a row\n +Answer it")
+        self.pt("team", "--answer", "Cap", "total has to add them up")
+        self.assertRegex(self.pt("team"), r"BUILDING +Cap the discount")
+        self.visit("cap-the-discount")
+        self.write("shop.py", APP)
+        self.pt("check")
+
+    def test_blocked_is_only_for_a_team(self):
+        self.assertIn("Tell the user", self.pt("blocked", "stuck", code=2))
+
     def test_pieces_that_are_ready_together_can_share_one_check(self):
         self.grow()
         self.pt("team", "--start", "--go", "yes")
@@ -1434,7 +1656,10 @@ if s.get("break") == two:
     s["break"] = None
     json.dump(s, open(path, "w"))
     sys.exit(s.get("error", "HTTP 502"))
-if two == ["repo", "view"]: out({"nameWithOwner": "me/shop", "visibility": s["visibility"]})
+if two[0] == "api" and "/check-runs" in a[1]: out({"check_runs": [{"name": n, "status": "completed" if c else "in_progress", "conclusion": c} for n, c in s.get("runs", {}).items()]})
+elif two[0] == "api" and a[1].endswith("/status"): out({"statuses": []})
+elif two[0] == "api" and "/pulls/" in a[1]: out({"head": {"sha": "abc"}})
+elif two == ["repo", "view"]: out({"nameWithOwner": "me/shop", "visibility": s["visibility"]})
 elif two in (["project", "create"], ["project", "view"]): out({"id": "P", "number": 7, "url": "https://github.com/users/me/projects/7"})
 elif two == ["project", "link"]: pass
 elif two == ["api", "graphql"] and "StatusUpdate" in " ".join(a): s.setdefault("posts", []).append([x for x in a if x[:2] in ("s=", "b=")])
@@ -1516,6 +1741,223 @@ class Hub(Repo):
 
     def columns(self):
         return {i["title"]: i.get("status") for i in self.github()["issues"].values()}
+
+
+@unittest.skipIf(os.name == "nt", "the stand-in for gh is a script")
+class GithubChecks(Hub):
+    """Passing here isn't passing there."""
+    GO = Release.GO
+
+    def setUp(self):
+        super().setUp()
+        self.git("remote", "add", "origin", "https://github.com/me/shop.git")
+        self.commit("plan")
+
+    def test_ci_says_what_github_says(self):
+        for runs, code, says in (({"test": "success"}, 0, "GREEN"), ({"test": "success", "lint": "failure"}, 1, "lint: failure"), ({"test": None}, 1, "NOT DONE"), ({}, 0, "NO CHECKS")):
+            self.github(runs=runs)
+            self.assertIn(says, self.pt("ci", code=code))
+        self.write(".github/workflows/test.yml", "on: push\n")
+        self.commit("checks")
+        self.assertIn("none has reported yet", self.pt("ci", code=1))
+        self.github(**{"break": ["api", "repos/me/shop/commits/%s/check-runs?per_page=100" % self.git("rev-parse", "HEAD").strip()]})
+        self.assertIn("DON'T KNOW", self.pt("ci", code=1))
+
+    def test_no_release_while_github_is_red(self):
+        self.github(runs={"test": "failure"})
+        self.assertIn("aren't green", self.pt(*self.GO, code=1))
+        self.pt(*self.GO, "--despite", "the owner: the site is down")
+        self.github(runs={"test": "success"})
+        self.pt("release", "Second", *self.GO[2:])
+        with open(os.path.join(self.dir, ".ai-agent-lifecycle/releases.md"), encoding="utf-8") as f:
+            text = f.read()
+        self.assertIn("GitHub's checks: green", text)
+        self.assertIn("GitHub's checks: red. Released anyway: the owner: the site is down", text)
+
+    def test_no_merge_while_github_is_red(self):
+        self.github(runs={"test": "failure"})
+        for c in ("gh pr merge 3 --squash", "gh api -X PUT repos/me/shop/pulls/3/merge", "gh api --method=PUT repos/me/shop/pulls/3/merge -f merge_method=squash"):
+            self.assertEqual("deny", self.hook(c), c)
+        self.assertEqual("deny", self.hook("", tool_name="mcp__github__merge_pull_request", tool_input={"pullNumber": 3}))
+        self.assertEqual("allow", self.hook("gh api repos/me/shop/pulls/3/merge"))  # only asks
+        self.github(runs={"test": "success"})
+        self.assertEqual("allow", self.hook("gh pr merge 3"))
+        out = self.pt("hook", stdin=json.dumps({"cwd": self.dir, "tool_name": "Bash", "tool_input": {"command": "gh pr merge 3"}}))
+        self.assertIn("no task was open for this work", out)
+
+
+class Trail(Repo):
+    """What was used and what was skipped, from notes and not from memory."""
+
+    def report(self, code=0):
+        self.pt("ready", code=code)
+        with open(os.path.join(self.dir, ".git/ai-agent-lifecycle/report.md"), encoding="utf-8") as f:
+            return f.read()
+
+    def see(self, tool, **given):
+        self.pt("hook", stdin=json.dumps({"cwd": self.dir, "tool_name": tool, "tool_input": given}))
+
+    def test_what_was_used_is_noted(self):
+        self.pt("used", "code")
+        self.see("Read", file_path="/x/ai-agent-lifecycle/0.50.0/skills/ai-agent-lifecycle/references/architect.md")
+        self.see("Read", file_path="/x/shop/references/other.md")
+        self.see("Bash", command="cat ~/.claude/skills/ai-agent-lifecycle/references/checks/web.md")
+        self.see("Agent", prompt="a secret plan")
+        out = self.pt("used", "--show")
+        for x in ("code 1", "architect 1", "checks/web 1", "agent 1"):
+            self.assertIn(x, out)
+        self.assertNotIn("other", out)
+        with open(os.path.join(self.dir, ".git/ai-agent-lifecycle/trail.jsonl"), encoding="utf-8") as f:
+            self.assertNotIn("secret", f.read())
+
+    def test_a_skipped_step_shows_until_someone_says_why(self):
+        self.start("--risk", "medium")
+        self.good_change()
+        self.pt("check"); self.pt("bite"); self.approve()
+        self.assertIn("skipped without a reason: Architect", self.pt("ready"))
+        self.assertIn("| Architect | **Skipped, and nobody said why** |", self.report())
+        self.pt("skip", "architect", "one function, nothing to plan")
+        self.assertIn("| Architect | Skipped: one function, nothing to plan |", self.report())
+        self.assertNotIn("without a reason", self.pt("ready"))
+
+    def test_ready_ticks_the_plan(self):
+        self.write(OnePiece.PLAN, OnePiece.TWO)
+        self.commit("plan")
+        self.pt("start", "Pay by card")
+        self.pt("design", "rest", "--skip", "no screen")
+        self.good_change()
+        self.pt("check"); self.pt("bite"); self.approve()
+        self.assertIn("READY", self.pt("ready"))
+        with open(os.path.join(self.dir, OnePiece.PLAN), encoding="utf-8") as f:
+            self.assertEqual(self.TICKED, f.read())
+        self.assertIn("READY", self.pt("ready"))  # the tick doesn't undo the proof
+
+    TICKED = OnePiece.TWO.replace("[ ] Pay", "[x] Pay")
+
+    def test_a_committee_that_was_asked_for_really_sits(self):
+        ask = ("decide", "Which store?", "--choice", "a", "--why", "b", "--undo", "c")
+        seats = [x for who in ("product", "developer", "go-to-market", "support") for x in ("--seat", who + ": a, it's simple")]
+        self.pt(*ask)
+        self.pt("used", "--decide-by", "committee")
+        self.assertIn("wants the committee", self.pt(*ask, code=2))
+        self.assertIn("Missing: support", self.pt(*ask, "--by", "committee", "--objection", "slow", *seats[:-2], code=2))
+        self.pt(*ask, "--by", "committee", "--objection", "slow", *seats)
+        self.pt(*ask, "--routine", "a name nobody sees")
+        with open(os.path.join(self.dir, ".ai-agent-lifecycle/decisions.md"), encoding="utf-8") as f:
+            text = f.read()
+        self.assertIn("- Go-to-market: a, it's simple", text)
+        self.assertIn("Not put to the committee: a name nobody sees", text)
+
+    def test_it_looks_safe_is_no_approval(self):
+        self.start()
+        self.good_change()
+        self.pt("check")
+        say = ("verdict", "security", "approve", "--tree", self.tree(), "--notes", "looks safe")
+        self.assertIn("isn't a result", self.pt(*say, code=2))
+        self.pt(*say, "--only-read", "nothing here runs")
+        with open(os.path.join(self.dir, ".git/ai-agent-lifecycle/task.json"), encoding="utf-8") as f:
+            self.assertIn("never attacked: nothing here runs", json.load(f)["reviews"][-1]["notes"])
+
+
+class Doors(unittest.TestCase):
+    """A small shop with one lock missing, and the sign-in form and token that Django has."""
+
+    def setUp(self):
+        import http.server
+        import threading
+        notes = self.notes = {"1": "ana's secret", "2": "sam's secret"}
+
+        class Shop(http.server.BaseHTTPRequestHandler):
+            def answer(self, status, text="", *headers):
+                self.send_response(status)
+                for h in headers:
+                    self.send_header(*h)
+                self.end_headers()
+                self.wfile.write(text.encode())
+
+            def do_GET(self):
+                who = next((w for w in ("ana", "sam") if "user=" + w in self.headers.get("Cookie", "")), None)
+                if self.path == "/login":
+                    return self.answer(200, '<input type="hidden" name="token" value="t&amp;1">', ("Set-Cookie", "csrftoken=c1; Path=/"))
+                if self.path.startswith("/search"):  # the missing lock
+                    return self.answer(200, str(notes)) if who else self.answer(302)
+                if self.path == "/broken":
+                    return self.answer(500, str(notes))
+                if self.path == "/edit":
+                    return self.answer(200, '<input type="hidden" name="version" value="7"><input type="hidden" name="csrfmiddlewaretoken" value="hers">' if who == "sam" else "")
+                n = self.path.rsplit("/", 1)[1]
+                return self.answer(200, notes.get(n, "")) if who == {"1": "ana", "2": "sam"}.get(n, who) and who else self.answer(403)
+
+            def do_POST(self):
+                body = self.rfile.read(int(self.headers.get("Content-Length", 0))).decode()
+                if self.path == "/login":
+                    fields = dict(__import__("urllib.parse", fromlist=["x"]).parse_qsl(body))
+                    good = fields.get("token") == "t&1" and fields.get("password") == "pw" and "csrftoken=c1" in self.headers.get("Cookie", "")
+                    return self.answer(302, "", ("Set-Cookie", "user=%s; Path=/" % fields["username"])) if good else self.answer(200)
+                if self.headers.get("X-CSRFToken") != "c1" or "user=" not in self.headers.get("Cookie", ""):
+                    return self.answer(403)
+                if self.path == "/edit":
+                    fields = dict(__import__("urllib.parse", fromlist=["x"]).parse_qsl(body))
+                    if fields.get("version") == "7" and "csrfmiddlewaretoken" not in fields:
+                        notes["2"] = fields["text"]
+                    return self.answer(200)
+                notes[self.path.rsplit("/", 1)[1]] = json.loads(body)["text"]  # the other one
+                self.answer(200)
+
+            def log_message(self, *a):
+                pass
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Shop)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        form = lambda who, pw="pw": {"sign in": "/login", "username": who, "password": pw}
+        self.given = {"at": "http://127.0.0.1:%d" % server.server_port, "people": {"nobody": {}, "ana": form("ana"), "sam": form("sam")}}
+        self.form = form
+
+    def run_doors(self, code, *doors, **more):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "doors.json")
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump({**self.given, "doors": doors, **more}, f)
+            p = subprocess.run([sys.executable, os.path.join(os.path.dirname(SCRIPT), "doors.py"), path], capture_output=True, text=True)
+        self.assertEqual(code, p.returncode, p.stdout + p.stderr)
+        return p.stdout + p.stderr
+
+    SAM = {"do": "GET /notes/2", "may": ["sam"], "see": "sam's secret"}
+
+    def test_who_got_in(self):
+        self.assertRegex(self.run_doors(0, self.SAM), r"HELD .*\n.*nobody \(403\); ana \(403\)")
+        out = self.run_doors(1, self.SAM, {"do": "GET /search?q=s", "may": ["sam"], "see": "sam's secret"}, all=["GET /notes/:id", "GET /search", "POST /notes/:id"])
+        self.assertRegex(out, r"OPEN .*search.*\n +ana got in")
+        self.assertIn("NEVER TRIED POST /notes/:id", out)
+        self.assertNotIn("NEVER TRIED GET", out)
+        self.assertIn("No door here changes anything", out)
+
+    def test_changing_someone_elses_things(self):
+        out = self.run_doors(1, {"do": "POST /notes/2", "may": ["sam"], "body": {"text": "MARK"}, "look": "GET /notes/2", "mark": "MARK"})
+        self.assertIn("ana got in: 200, and the data changed", out)
+        self.assertEqual("MARK", self.notes["2"])
+
+    def test_a_long_form_and_an_error_page(self):
+        self.assertIn("ana got in", self.run_doors(1, {"do": "POST /edit", "form": "/edit", "may": ["sam"], "body": {"text": "MARK"}, "look": "GET /notes/2", "mark": "MARK"}))
+        self.assertIn("it broke", self.run_doors(2, {**self.SAM, "do": "GET /broken"}))
+
+    def test_every_address_is_opened_as_everyone(self):
+        out = self.run_doors(1, things=[{"ids": {"id": 2}, "secret": "sam's secret", "may": ["sam"]}],
+                             all=["GET /notes/<int:id>", "GET /notes/(?P<id>[0-9]+)$", "GET /search", "GET /logout", "GET /other/{slug}", "GET /login", "DELETE /notes/<int:id>"])
+        self.assertRegex(out, r"OPEN .*GET /search\n +ana got in")
+        self.assertRegex(out, r"HELD +GET /notes/<int:id>")
+        self.assertIn("GET /notes/(?P<id>[0-9]+)$", out.split("NEVER")[0])
+        self.assertRegex(out, r"NOT SHOWN +GET /login")
+        for x in ("GET /logout", "GET /other/{slug}", "DELETE /notes/<int:id>"):
+            self.assertIn("NEVER TRIED " + x, out)
+
+    def test_a_refusal_proves_nothing_when_nobody_gets_in(self):
+        self.assertIn("NOT SHOWN", self.run_doors(2, {**self.SAM, "see": "words that aren't there"}))
+        self.given["people"]["ana"] = self.form("ana", "wrong")
+        self.assertIn("couldn't sign in ana", self.run_doors(2, self.SAM))
+        self.given["at"] = "https://example.com"
+        self.assertIn("only a copy on this machine", self.run_doors(2, self.SAM))
 
 
 @unittest.skipIf(os.name == "nt", "the stand-in for gh is a script")
@@ -1862,6 +2304,17 @@ class Sprints(Hub):
         self.assertEqual([1, 1, None], [i[n].get("sprint") for n in "124"])
         self.assertIn("still going", self.pt("sprint", "--start", "--capacity", "5", code=2))
         self.assertEqual(5, len(i))
+
+    def test_a_smaller_piece_never_jumps_over_the_one_it_may_need(self):
+        self.write(self.PLAN, "# Plan\n\n- [ ] Sign in (3 points)\n- [ ] Lend a book (3 points)\n- [ ] Mark it as back (1 point)\n")
+        out = self.pt("sprint", "--start", "--capacity", "5", "--days", "7")
+        self.assertIn("first that doesn't fit, as later ones may need it: Lend a book (3)", out)
+        self.assertEqual(1, self.plan().count("(sprint 1)"))
+        road = self.pt("sprint", "--roadmap")
+        self.assertRegex(road, r"(?s)Lend a book")
+        self.write(self.PLAN, self.plan().replace(" (sprint 1)", ""))
+        self.assertIn("| 1, so far | ", self.pt("sprint"))
+        self.assertIn(" | 0 | 0 |", self.pt("sprint"))
 
     def test_only_merged_points_count(self):
         self.commit("plan")
@@ -2528,6 +2981,13 @@ class Standards(Repo):
         self.assertIn("LATER    slow", out)
         self.assertIn("FAIL     slow: exit 1", self.pt("standards", "--all", code=1))
 
+    def test_the_message_of_a_rule_isnt_pushed_out_by_the_totals(self):
+        self.write("rule.py", "print('not ok 5 - outside calls\\n  error: |-\\n    src/a.ts:3 calls fetch. Use request()\\n' + '# pass 1\\n' * 30); raise SystemExit(1)")
+        self.rules({"name": "calls", "run": '"%s" rule.py' % sys.executable})
+        out = self.pt("standards", code=1)
+        self.assertIn("error: src/a.ts:3 calls fetch. Use request()", out)
+        self.assertNotIn("# pass", out)
+
     def test_a_number_nobody_can_read_fails(self):
         self.rules({"name": "cover", "run": self.say("oops"), "find": r"total ([\d.]+)", "max": 5})
         self.assertIn("couldn't be measured", self.pt("standards", code=1))
@@ -2728,7 +3188,7 @@ class Stories(Hub):
 class Habits(Repo):
     def test_someone_who_uses_two_commands_stops_hearing_about_the_rest(self):
         for _ in range(3):
-            self.assertIn("Name the next step", self.pt("used", "code"))
+            self.assertEqual("", self.pt("used", "code"))  # nothing to say costs nothing to read
         self.pt("used", "audit")
         self.pt("used", "audit")
         self.assertIn("only use audit, code here", self.pt("used", "code"))
@@ -2753,7 +3213,7 @@ class Habits(Repo):
     def test_an_idea_with_no_project_is_fine(self):
         with tempfile.TemporaryDirectory() as empty:
             self.dir = empty
-            self.assertIn("on its own", self.pt("used", "validate"))
+            self.assertEqual("", self.pt("used", "validate"))
             self.assertEqual([], os.listdir(empty))
 
 
@@ -2971,6 +3431,142 @@ class MapInUse(Repo):
         self.with_map()
         self.assertIn("isn't on the map", self.pt("start", "x", "--done", "y", "--feature", "nope", code=2))
         self.assertIn("never negative", self.pt("start", "x", "--done", "y", "--feature", "Cart"))
+
+
+class Shown(Repo):
+    """Showing that it works: the script runs it, so nobody has to be believed."""
+    SAY = "%s -c \"import shop; print('pays', shop.discount(200, 10))\"" % sys.executable
+
+    def test_the_script_runs_it_and_runs_it_again_after_a_fix(self):
+        self.start()
+        self.good_change()
+        self.assertIn("never printed \"pays 999\"", self.pt("tried", "pay 200 with 10% off", "--run", self.SAY, "--expect", "pays 999", code=1))
+        self.assertIn("didn't work", self.pt("next"))
+        self.assertIn("it printed: pays 180", self.pt("tried", "pay 200 with 10% off", "--run", self.SAY, "--expect", "pays 180"))
+        self.pt("tried", "the receipt looks right", "--saw", "a line with 180")
+        self.assertIn("the answers still count", self.pt("tried", "--again"))
+        self.write("shop.py", NEW_APP + "\n\nX = 1\n")
+        out = self.pt("tried", "--again")
+        self.assertIn("WORKS  pay 200 with 10% off: it printed: pays 180", out)
+        self.assertIn("LOOK   the receipt looks right", out)
+        self.write("shop.py", NEW_APP.replace("/ 100", "/ 10"))
+        self.assertIn("BROKEN pay 200", self.pt("tried", "--again", code=1))
+
+    def test_once_it_is_written_down_how_every_done_point_is_shown(self):
+        self.start("--done", "a total still adds up")
+        self.good_change()
+        self.assertNotIn("nobody has shown", self.pt("next"))
+        self.write(".ai-agent-lifecycle/driving.md", "# Running it\n")
+        self.assertIn("nobody has shown that this works, on this version: 10% off 200 is 180 (and 1 more)", self.pt("next"))
+        self.pt("tried", "discount", "--run", self.SAY, "--expect", "pays 180", "--done", "1")
+        self.write("shot.png", "picture")
+        self.pt("tried", "total", "--saw", "6", "--done", "2", "--proof", "shot.png")
+        self.assertFalse(os.path.exists(os.path.join(self.dir, "shot.png")))
+        self.assertNotIn("nobody has shown", self.pt("next"))
+        keep = os.path.join(self.dir, ".git", "ai-agent-lifecycle", "proof")
+        self.assertTrue(any(f.endswith("shot.png") for _, _, names in os.walk(keep) for f in names))
+        self.pt("check")
+        out = self.pt("brief", "reviewer")
+        self.assertIn("don't repeat them", out)
+        self.assertIn("driving.md", out)
+        self.write("shop.py", NEW_APP + "\n\nX = 1\n")
+        self.pt("check")
+        self.assertIn("Next: follow .ai-agent-lifecycle/driving.md, then: lifecycle tried --again", self.pt("next"))
+
+    def test_it_wants_something_to_go_on(self):
+        self.start()
+        for args in (("x",), ("x", "--saw", "y", "--expect", "z"), ("x", "--saw", "y", "--done", "2"), ("x", "--saw", "y", "--proof", "nope.png")):
+            self.pt("tried", *args, code=2)
+
+
+class Machines(Repo):
+    def test_a_longer_agents_file_gets_a_hint_and_no_more(self):
+        self.start()
+        self.write("AGENTS.md", "Never call fetch.\nUse request().\n")
+        self.assertIn("AGENTS.md grew by 2 lines", self.pt("guard"))
+
+    def test_a_file_already_full_of_any_isnt_flagged_line_by_line(self):
+        self.git("checkout", "-q", "main")
+        self.write("old.ts", "export const a = (x: any) => x\n")
+        self.write("new.ts", "export const a = 1\n")
+        self.commit("types")
+        self.git("checkout", "-q", "-B", "work")
+        self.start()
+        for name in ("old.ts", "new.ts"):
+            with open(os.path.join(self.dir, name), "a") as f:
+                f.write("export const b = (y: any) => y\n")
+        out = self.pt("guard", code=1)
+        self.assertIn("new.ts", out)
+        self.assertNotIn("old.ts", out)
+
+    """What compilers and linters say, and what happens when someone turns them down."""
+    def said(self, text):
+        sys.path.insert(0, os.path.dirname(SCRIPT))
+        import lifecycle
+        return lifecycle.mistakes(text)
+
+    def test_two_hundred_errors_become_a_few_lines(self):
+        ts = "".join("src/a%d.ts(%d,3): error TS2322: Type 'string' is not assignable to type 'number'.\n" % (i % 9, i) for i in range(200)) + "src/b.ts(1,1): error TS7006: Parameter 'q' has an 'any' type.\n"
+        out = self.said(ts)
+        self.assertIn("201 mistakes of 2 kinds in 10 files", out)
+        self.assertIn("TS7006", out)
+        self.assertLess(len(out), 700)
+
+    def test_it_knows_the_usual_tools(self):
+        for name, text in {
+                "mypy": "a.py:3: error: Bad  [return-value]\na.py:3: note: See\nb.py:4: error: Worse  [arg-type]\n",
+                "ruff": "F401 [*] `os` imported but unused\n --> a.py:1:8\n  |\nE501 Line too long\n --> b.py:2:80\n",
+                "eslint": "\n/x/a.js\n  1:1   error  Use request() instead  no-restricted-syntax\n  2:1   warning  Meh  no-x\n  3:9   error  Unused  no-unused-vars\n",
+                "rust": "error[E0308]: mismatched types\n  --> src/a.rs:3:5\nerror[E0425]: cannot find value\n  --> src/b.rs:9:1\n",
+                "swift": "/x/A.swift:3:4: error: cannot convert\n/x/A.swift:9:4: warning: unused\n/x/B.swift:3:4: error: no member\n",
+                "go": "./a.go:3:2: undefined: foo\n./b.go:4:2: undefined: bar\n"}.items():
+            with self.subTest(name):
+                self.assertIn("2 mistakes", self.said(text) or "")
+
+    def test_a_failing_test_is_never_hidden(self):
+        self.assertIsNone(self.said("/x/a.py:3: DeprecationWarning: old\n/x/b.py:4: DeprecationWarning: old\nFAILED tests/a.py::test_x\ntests/a.py:4: AssertionError\n"))
+
+    def test_a_looser_compiler_or_a_way_around_the_types_needs_a_reason(self):
+        self.write("tsconfig.json", '{"compilerOptions": {\n  "strict": true,\n  "noUncheckedIndexedAccess": true,\n  "outDir": "a"\n}}\n')
+        self.write("eslint.config.js", "export default [{ rules: {\n  'no-eval': 'error',\n  'eqeqeq': 'error',\n}}]\n")
+        self.write("src/a.ts", "export const a = 1\n")
+        self.commit("types")
+        self.start()
+        self.write("tsconfig.json", '{"compilerOptions": {\n  "strict": true,\n  "outDir": "b"\n}}\n')
+        self.write("src/a.ts", "export const a = 1 as any\n// Select any of these\nexport const many = 'x: any of these'\n")
+        out = self.pt("guard", code=1)
+        self.assertIn("tsconfig.json: a compiler or lint rule turned down", out)
+        self.assertIn("src/a.ts: type check bypassed", out)
+        self.assertNotIn("(and ", out)
+        self.write("tsconfig.json", '{"compilerOptions": {\n  "strict": true,\n  "noUncheckedIndexedAccess": true,\n  "outDir": "b"\n}}\n')
+        self.write("src/a.ts", "export const a = 2\n")
+        self.write("eslint.config.js", "export default [{ rules: {\n  'no-eval': 'off',\n  'eqeqeq': 'error',\n}}]\n")
+        out = self.pt("guard", code=1)
+        self.assertIn("eslint.config.js", out)
+        self.assertNotIn("tsconfig", out)
+        self.write("eslint.config.js", "export default [{ rules: {\n  'no-eval': 'error',\n  'eqeqeq': 'error',\n  'no-var': 'error',\n}}]\n")
+        self.assertIn("No check was weakened", self.pt("guard"))
+
+    def test_setup_says_what_no_machine_checks(self):
+        self.assertIn("No machine checks types or style", self.pt("init", "--force"))
+        self.write("package.json", json.dumps({"scripts": {"type-check": "tsc --noEmit", "lint": "eslint .", "test": "vitest run"}}))
+        out = self.pt("init", "--force")
+        self.assertIn("fast: npm run -s type-check && npm run -s lint\n", out)
+        self.assertNotIn("No machine", out)
+
+    def test_a_change_that_was_sent_back_asks_for_a_rule(self):
+        self.start()
+        self.good_change()
+        self.pt("check")
+        self.pt("bite")
+        tree = re.search(r"--tree (\w+)", self.pt("brief", "reviewer")).group(1)
+        self.pt("verdict", "reviewer", "reject", "--tree", tree, "--notes", "1. no limit")
+        self.write("shop.py", NEW_APP + "\n\nX = 1\n")
+        self.pt("check")
+        self.pt("bite")
+        self.approve()
+        self.pt("ready")
+        self.assertIn("Reviewers sent it back once. Could a type", self.pt("finish"))
 
 
 class Guides(unittest.TestCase):
@@ -3232,6 +3828,14 @@ class Recall(Repo):
         out = self.pt("recall", "streaming parser")
         self.assertRegex(out, r"commit \w+, \d{4}-\d\d-\d\d")
         self.assertIn("lost rows", out)
+
+    def test_the_commit_comes_before_a_map_page_that_repeats_it(self):
+        self.write("shop.py", NEW_APP)
+        self.commit("Wait before saving\n\nThe office disk reports a save too early.")
+        self.feature("cart", self.CART + "- Rule: wait before saving\n- Help: how to pay\n")
+        out = self.pt("recall", "wait before saving")
+        self.assertLess(out.index("office disk"), out.index("Rule: wait"))
+        self.assertNotIn("how to pay", out)
 
     def test_nothing_found_never_says_it_was_never_discussed(self):
         self.assertIn("may still have been talked about", self.pt("recall", "blockchain loyalty"))

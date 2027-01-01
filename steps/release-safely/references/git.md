@@ -6,6 +6,7 @@ The project's own habits win: read its last twenty commits, its open branches an
 - **One commit, one reason,** with its tests green. Tidying up goes in its own commit, apart from the change.
 - **One pull request, one story.** About 100 changed lines is easy to review. Past 400, split it.
 - **Look before you commit:** `git diff --staged`. No keys, no leftovers, no files you didn't mean to touch.
+- **Before you suggest a merge,** see GitHub's own checks green, and read the whole diff, changed tests included.
 - **Ask first** before you push to main, push over shared history, delete a branch that isn't merged, or throw away changes you didn't make.
 - **Two agents at once?** One folder each: `git worktree add ../<name> -b <branch>`. The team does this by itself.
 
@@ -17,7 +18,7 @@ The project's own habits win: read its last twenty commits, its open branches an
     bug/57-double-payment
     chore/61-update-packages
 
-**The commit:** what it does in under 60 characters, then why. The code already shows how.
+**The commit:** what it does in under 60 characters, then why.
 
     Add a download button for the finished list
 
@@ -47,7 +48,7 @@ The project's own habits win: read its last twenty commits, its open branches an
 | Something new, and nothing old breaks | The second | 1.5.0 |
 | Only fixes | The third | 1.4.3 |
 
-Not sure whether it breaks something? Then it does. Before 1.0.0, a break moves the second number. A website with no version people see can use the date instead.
+Not sure whether it breaks something? Then it does. Before 1.0.0, a break moves the second number. A website with no version people see can use the date instead. No tags yet? Say which commit you take for the last version, and why.
 
 **The change list,** `CHANGELOG.md`, newest first, in words the people who use it would say:
 
@@ -64,12 +65,12 @@ Not sure whether it breaks something? Then it does. Before 1.0.0, a break moves 
     git tag -a v1.5.0 -m "Download your list, and a fix for double payments"
     git push origin v1.5.0
 
-Never move a tag or use a number again. Something wrong with 1.5.0? Put out 1.5.1.
+Never move a tag or use a number again.
 
 ## When it goes wrong
 
-- **A bad change is on main:** `git revert <commit>`. It undoes it in the open, and nobody's copy breaks.
+- **A bad change is on main:** `git revert <commit>`.
 - **A conflict:** find out what both sides wanted before you pick one. Run the full check after, because two good changes can break each other.
 - **It used to work:** `git bisect run <the failing test>`.
-- **Lost something:** `git reflog` before anything else. Most of it is still there.
+- **Lost something:** `git reflog` before anything else.
 - **A key was committed:** replace the key first. Taking it out of the history comes second, because others may already have it.

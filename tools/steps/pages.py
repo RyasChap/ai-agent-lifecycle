@@ -4,22 +4,22 @@
 STEPS = {
     "validate-idea": dict(
         guide="validate",
-        about="Find out if an idea is worth building before any code: who the rivals are, what they cost, what their low-star reviews complain about, and what nobody does well. Ends in go, change the idea or stop, "
+        about="Find out if an idea is worth building before any code: who the rivals are, what they cost, what their low-star reviews and people in forums complain about, and what nobody does well. Ends in go, change the idea or stop, "
               "with the evidence. Use for \"is this worth building?\", \"does this already exist?\", competitor analysis, market research, idea validation, or reading app reviews.",
         start="Still a rough idea? Shape it first: `references/idea.md`. They bring a product instead of an idea? Work out what it is first: `references/reverse.md`. A close call at the end? Ask the committee: `references/committee.md`.",
-        guides="idea exporting-reviews reverse committee tools tracking", scripts="reviews.py"),
+        guides="idea exporting-reviews listening reverse committee tools tracking", scripts="reviews.py"),
     "scope-project": dict(
         guide="scope",
         about="Turn an idea or a request into a clear spec before any code: who it's for, what's in, what's out, and what \"done\" means. Interviews the user one question at a time when it's something new. "
               "Use for \"interview me\", \"write a spec\", \"write a PRD\", \"what should version one do?\", or when a request could mean two different things.",
         start="Read the code first, if there is any. End by showing the goal, two to four \"done\" lines, and what's out. Then stop and wait for a yes.",
-        guides="interview reverse map understand"),
+        guides="asking interview reverse map understand"),
     "design-screens": dict(
         guide="design",
         about="Decide what to draw or write down before building, then make it: a mockup to open in the browser, a diagram, docs, or none. Also restyles a screen, removes the AI-made look and makes "
               "product pictures. Use for \"mock this up\", \"design this screen\", \"make it bolder\", \"it looks AI-generated\", UI and UX design, or a landing page.",
         start="",
-        guides="screens showcase motion restyle docs tools apps accessibility-fixes accessibility", scripts="looks.mjs accessibility.mjs"),
+        guides="screens controls showcase launch-video motion restyle docs tools apps accessibility-fixes accessibility", scripts="looks.mjs accessibility.mjs"),
     "architect-system": dict(
         guide="architect",
         about="Plan how something gets built before writing it: the parts, where the data lives, what can fail, what an attacker would try, and small pieces in the right order, riskiest first. "
@@ -32,28 +32,29 @@ STEPS = {
         about="Build one small working piece with a test that would have caught the problem: understand the code first, reach every caller, and write less. Use to add a feature, fix a bug, change code you don't know, "
               "refactor safely, simplify, make it faster, or write tests that prove something.",
         start="One piece at a time. No plan? Say in a line what \"done\" looks like, something a person can watch happen, and build that. A screen: `references/screens.md`. An API others will call: `references/api.md`. AI inside the product: `references/evals.md`. A new package: `references/packages.md`.",
-        guides="testing fix hard-bugs git halfway impact patterns refactor shaping simplify understand browser screens security-fixes speed-fixes accessibility-fixes packages accessibility speed numbers api moving evals connect",
+        guides="testing playwright guardrails fix hard-bugs git halfway impact patterns refactor shaping simplify understand browser screens security-fixes speed-fixes accessibility-fixes packages accessibility speed numbers api moving evals connect",
         scripts="looks.mjs accessibility.mjs speed.mjs"),
     "inspect-changes": dict(
         guide=None,  # its text is step 6 of the full skill
         about="Prove a change works before it's merged. Runs the full check once, finds tests that were weakened or skipped to get a pass, runs the new tests on the old code to see if they prove anything, tries it by hand, "
               "then has fresh agents review it for correctness, security, UX and operations. Use for \"review this PR\", code review, security review, \"is this ready to merge?\", or checking an AI agent's work.",
         start="",
-        guides="review reviewer security ux operations support testing browser driving halfway impact attack security-project accessibility fix hard-bugs map design stories standards "
+        guides="review reviewer security ux operations support testing playwright guardrails browser driving halfway impact attack security-project accessibility fix hard-bugs map design stories standards "
                "security-fixes accessibility-fixes packages checks/personal checks/ai checks/data checks/local checks/secrets checks/web",
-        scripts="lifecycle.py looks.mjs accessibility.mjs"),
+        scripts="lifecycle.py looks.mjs accessibility.mjs doors.py"),
     "release-safely": dict(
         guide="release",
         about="Get something live with a way back: checks before release, CI/CD, a rollout to a few people first, what to watch, the number that means stop, and an undo you've tried. Use for \"deploy this\", \"ship it\", "
               "\"set up CI/CD\", an App Store or Google Play launch, a version number and changelog, a staged rollout, or a launch checklist.",
         start="",
-        guides="alerts apps git pipeline rollout security-project security attack operations halfway reviewer ux support watching logs outage seo moving tracking security-fixes packages checks/personal checks/ai checks/data checks/local checks/secrets checks/web"),
+        guides="alerts apps store git pipeline rollout security-project security attack operations halfway reviewer ux support watching logs outage seo moving tracking security-fixes packages checks/personal checks/ai checks/data checks/local checks/secrets checks/web",
+        scripts="doors.py"),
     "monitor-launch": dict(
         guide="monitor",
         about="Find out how a launch really went and what to do next: what broke, what people say in reviews and support messages, and what they really do. Use after a release, for \"did it work?\", "
               "\"what should I fix or build next?\", reading user feedback or app reviews, setting up error tracking, logs, alerts or analytics, or when something is broken for users right now.",
         start="Lead with whether the release did what it was for. Reading reviews? Steps 3 to 6 of `references/validate.md` show how. Found the cause of a bug, or need to? `references/fix.md`.",
-        guides="validate exporting-reviews connect moving outage rollout tools watching alerts logs map fix", scripts="reviews.py"),
+        guides="validate exporting-reviews listening connect moving outage rollout tools watching alerts logs map fix", scripts="reviews.py"),
 }
 
 INSPECT = """# Is it really done?
@@ -100,9 +101,14 @@ The steps are Validate, Scope, Design, Architect, Code, Inspect, Release and Mon
 
 # Wording that only fits the full plugin.
 OWN = {
-    "committee": [("is on the list under\n\"Deciding without stopping\" in `SKILL.md`, and", "touches\nmoney, sign-in, personal data or deleting things, and")],
+    "committee": [("**The user wants the committee to decide while they're away?** `lifecycle used --decide-by committee`, once. The script then holds you to it.",
+                   "**The user wants the committee to decide while they're away?** Then it sits for every choice that isn't routine, and you write down what each seat said."),
+                  ("is on the list under\n\"Deciding without stopping\" in `SKILL.md`, and", "touches\nmoney, sign-in, personal data or deleting things, and")],
+    "ux": [("`looks.mjs` beside this skill compares them across every screen you give it.",
+            "Compare the height, corners and text of every button, field and picker across the main screens.")],
+    "release": [("GitHub's own checks are green on that version: `lifecycle ci`.", "GitHub's own checks are green on that version: `gh pr checks`.")],
     "design": [("Note each one in the task, made or skipped, with the reason:", "Tell the user about each one, made or skipped, with the reason:"), ("note in the task that it was their choice.", "don't change it back later.")],
-    "pipeline": [("- **By hand:** `/lifecycle:review` before each merge.", "- **By hand:** ask for a review before each merge."), ("the same `REVIEW.md` as this plugin.", "the same `REVIEW.md` as AI Agent Lifecycle.")],
+    "pipeline": [("- **By hand:** `/lifecycle:review` before each merge.", "- **By hand:** ask for a review before each merge.")],
     "tracking": [("This version of AI Agent Lifecycle is only guides. No program runs, counts or stops anything, so", "No program keeps track of this for you, so"),
                  ("developer, same session, not independent: approve", "developer, fresh agent: approve"),
                  ("Take the seats yourself, one after the other. Small, and not high risk? One read of the change that covers every seat. High risk, or 5 points and up? A read of its own for each seat, from the start, and suggest an independent review.",

@@ -4,11 +4,8 @@ argument-hint: "what you're releasing"
 disable-model-invocation: true
 ---
 
-Read `${CLAUDE_PLUGIN_ROOT}/skills/ai-agent-lifecycle/SKILL.md` if you haven't in this session. Its guides and scripts sit
-beside it, in `references/` and `scripts/`.
-
-Run `lifecycle used rollout` and fit what you suggest to what it says.
-Plan it with `references/rollout.md`. Fill in the table with real numbers, today's among them, and show it to the user before anything goes live. Already going out? Compare new with old, and say go on, wait or
+Read `${CLAUDE_PLUGIN_ROOT}/skills/ai-agent-lifecycle/references/alone.md` and the guides you need below, and run `lifecycle used rollout`, in one go.
+Plan it with `references/rollout.md`. Fill in the table with real numbers, today's among them, or say there are none, and show it to the user before anything goes live. Already going out? Compare new with old, and say go on, wait or
 take it back. Too few visitors for steps to tell you anything? Say so.
 
 The user said: $ARGUMENTS

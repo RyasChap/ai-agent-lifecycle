@@ -47,11 +47,11 @@ def files():
         name = os.path.basename(path)[:-3]
         _, head, body = read("commands/%s.md" % name).split("---", 2)
         about = re.search(r'^description: "(.*)"$', head, re.M).group(1)
-        body = body.split("`references/` and `scripts/`.\n", 1)[1].strip().replace("$ARGUMENTS", "{{args}}")
+        body = body.split(", in one go.\n", 1)[1].strip().replace("$ARGUMENTS", "{{args}}")
         assert "'''" not in body and '"' not in about
         out["commands/lifecycle/%s.toml" % name] = (
-            "description = \"%s\"\nprompt = '''\nUse the ai-agent-lifecycle skill. Load it first if you haven't in this session.\n\n%s\n'''\n"
-            % (about, body))
+            "description = \"%s\"\nprompt = '''\nRead `references/alone.md` in the ai-agent-lifecycle skill's folder and the guides you need below, and run `lifecycle used %s`, in one go.\n%s\n'''\n"
+            % (about, name, body))
     return out
 
 

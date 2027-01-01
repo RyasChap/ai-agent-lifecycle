@@ -1,5 +1,7 @@
 # Knowing when it breaks
 
+**People run it on their own machines?** Only 3 and 8 apply, and "They're for something you run" in the full skill's `alerts` guide.
+
 Set this up before the first release, and for anything whose failure would hurt someone. The goal: you hear about it before a user has to tell you.
 
 1. **Start with the questions.** What would you ask at 3 a.m.? "Can people sign in?" "Are payments going through?" Write two to four. If a log or a number
@@ -8,8 +10,8 @@ Set this up before the first release, and for anything whose failure would hurt 
    An app that promises no tracking keeps that promise: offer a "Send a report" button instead.
 3. **Write logs a machine can search.** One event a line, with a fixed name and fields: `payment_failed`, the reason, the request's id. Pass that id along, so one
    person's request can be followed all the way. Never log passwords, keys, card numbers or what people wrote.
-   Say what started it too: a person, a timer, a retry. Passwords hide in whole requests, so choose the fields you log. The fields, the levels and an example: `references/logs.md`.
-4. **Measure what people feel:** how often it fails, how slow the slow ones are, how long things wait in line. A busy server isn't a problem by itself.
+   Say what started it too: a person, a timer, a retry.  The fields, the levels and an example: `references/logs.md`.
+4. **Measure what people feel:** how often it fails, how slow the slow ones are, how long things wait in line.
    Look at the slowest one in twenty and one in a hundred, since an average hides them. Count by kind, such as the page or the error code, never by person or full address: that gets slow and expensive.
    Several services? Trace one request through all of them. OpenTelemetry works with most tools.
 5. **Alert only when someone should act now.** Each alert gets a number, how long it has to last, where it goes, and three lines on what it means, what to

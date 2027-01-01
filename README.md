@@ -126,9 +126,11 @@ A script does the counting and checks every quote, so your agent can't make up a
 | **A rival's,** App Store or Google Play | Sign up for [Appfigures](https://appfigures.com), go to **Manage**, **Tracked Apps**, **Add Competitors**, then download its reviews as CSV. Or use the **Export** button in [AppFollow](https://appfollow.io)'s Reviews Feed. Check that the plan you pick exports rivals' reviews |
 | **Yours,** Google Play | In [Play Console](https://play.google.com/console), go to **Manage account**, **Play apps reports**, **Reviews**, then pick the app and month |
 | **Yours,** App Store | App Store Connect has no download button that I could find. Use one of the two tools above, or your agent can help you use Apple's own API |
-| **A website or service** | Paste what people say on places like G2, Trustpilot, Product Hunt or Reddit |
+| **A website or service** | Paste what people say on places like G2, Trustpilot or Product Hunt |
 
 Then give your agent the file: *"Here are the reviews for my biggest rival."* [All the steps are here](skills/ai-agent-lifecycle/references/exporting-reviews.md). No file? You still get the rivals and a verdict. The examples in the picture are made up.
+
+**People complain outside the stores too.** Your agent searches Hacker News, Stack Exchange and GitHub issues, which have free APIs, and looks for people who'd prove your idea wrong as well. Each post keeps its link, and the script counts them apart from the reviews. Reddit and YouTube don't let programs read them without permission, so you open those threads and paste what matters. [How it works](skills/ai-agent-lifecycle/references/listening.md).
 
 ### Start from a product you already know
 

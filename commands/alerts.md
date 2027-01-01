@@ -4,11 +4,8 @@ argument-hint: "what you're worried about, or nothing"
 disable-model-invocation: true
 ---
 
-Read `${CLAUDE_PLUGIN_ROOT}/skills/ai-agent-lifecycle/SKILL.md` if you haven't in this session. Its guides and scripts sit
-beside it, in `references/` and `scripts/`.
-
-Run `lifecycle used alerts` and fit what you suggest to what it says.
-Read `references/watching.md`, then `references/logs.md` and `references/alerts.md`. Look at what the project already has. Suggest the smallest set that answers the questions that matter, with its cost, and set up nothing outside the project
+Read `${CLAUDE_PLUGIN_ROOT}/skills/ai-agent-lifecycle/references/alone.md` and the guides you need below, and run `lifecycle used alerts`, in one go.
+Read `references/alerts.md`, and `references/logs.md` if the logs can't answer yet. Starting from nothing? `references/watching.md` first. Look at what the project already has. Suggest the smallest set that answers the questions that matter, with its cost, and set up nothing outside the project
 without a yes. Set each alert off once, on a test copy.
 
 The user said: $ARGUMENTS

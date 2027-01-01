@@ -9,7 +9,7 @@ Stop adding things. Keep the error, the log and the steps before you change anyt
 4. **Say the cause in one sentence, and prove it:** change only that, and watch the bug go away and come back. Two guesses were wrong? Stop guessing. Write down what you know
    for sure, and add a log line that splits the possibilities in half. A leak, a freeze, or only when live: the full skill's `hard-bugs` guide.
 5. **Write the test that fails because of it.** Then fix the cause, not the place where it shows. Hiding a duplicate on the screen leaves it in the data.
-6. **Look for its twins:** the same mistake elsewhere.
+6. **Look for its twins:** the same mistake elsewhere. Same cause and the same small fix? Fix them too. Anything else: report it.
 7. Run the whole check, and do the original steps again by hand. Take your extra logging out.
 
 In a browser? The full skill's `browser` guide shows the requests, messages and timing behind it.

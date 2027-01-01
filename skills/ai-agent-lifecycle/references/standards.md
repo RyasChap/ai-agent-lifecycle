@@ -1,8 +1,10 @@
 # What "good enough to ship" means here
 
-Agents write more than anyone reads. So the bar has to be written down, with numbers a machine can check. One file, `STANDARDS.md` in the project's main folder, or the one it already has.
+The bar, written down, with numbers a machine can check. One file, `STANDARDS.md` in the project's main folder, or the one it already has.
 
-**Look first.** The language, the tests, the linter, the checks that already run and today's numbers. Tell them in two lines, and don't ask for anything you can read.
+**Look first.** The language, the tests, the linter, the checks that already run and today's numbers. Don't ask for anything you can read.
+
+**They named one mistake that keeps coming back?** That's one rule, not this whole page: `references/guardrails.md`, then add it to the standards if there are any. No questions.
 
 **Ask at most four questions,** one at a time, each with your pick, so "not sure" still works:
 1. Besides the basics, what matters most here: tests on new code, security, speed, accessibility, or clear borders between parts?
@@ -25,9 +27,8 @@ Agents write more than anyone reads. So the bar has to be written down, with num
 | First page | The main thing within 2.5 seconds, layout shift under 0.1 | Lighthouse |
 | Size of the first download | Today's, plus 5% | The build |
 
-**Write each line with four things:** the rule, the number and why, the exact command, and when it runs. A number with no command is a wish, so leave it out. Fast checks run
-on every edit, the tests on every piece, the slow ones on the pull request. At least one should come from outside, such as axe or a list of known holes: an agent can write its
-own tests, but it can't argue with those.
+**Write each line with four things:** the rule, the number and why, the exact command, and when it runs. Fast checks run
+on every edit, the tests on every piece, the slow ones on the pull request. At least one should come from outside, such as axe or a list of known holes.
 
 **Then make it real.** Put the same rules in `.ai-agent-lifecycle/standards.json`, and `lifecycle standards` runs them:
 
@@ -41,24 +42,21 @@ own tests, but it can't argue with those.
 
 - `find` picks the number out of what the command prints, and `min` or `max` is the rule. Leave all three out, and the command passes or fails by itself. `"when": "pr"` waits for `lifecycle standards --all`.
   `warn_until` only warns up to that day, then it stops you.
-- **A number it can't read is a fail,** never a pass. A tool that quietly broke looks just like a clean result.
+- **A number it can't read is a fail,** never a pass.
 - **It compares with the main branch.** A lower number, a rule taken out or a longer warning is shown as LOWERED and fails. Only the user agrees to that: `--agreed "<their words>"`.
 - Commands here run on this machine, so read the file before you run one from a pull request you don't know.
-- Add `lifecycle standards` to `full` in `.ai-agent-lifecycle/config.json`, so `lifecycle check` runs it, and the commands to the pull request checks: `references/pipeline.md`.
-- **See each one fail once.** Break the rule on purpose, watch it go red, undo it. Some tools find a problem and still say everything went fine.
-- An exception has a reason, an owner and a date when it ends. Ninety days is plenty.
-- Point to the file from `AGENTS.md` or `CLAUDE.md`: "Read STANDARDS.md. Never change it to make a check pass."
+- Add `lifecycle standards` to `full` in `.ai-agent-lifecycle/config.json`, so `lifecycle check` runs it. No such file? Put the checks in the project's own test command. Add the commands to the pull request checks: `references/pipeline.md`.
+- **See each one fail once.** Break the rule on purpose, watch it go red, undo it.
+- An exception has a reason, an owner and a date when it ends.
+- Point to the file from `AGENTS.md` or `CLAUDE.md`.
 
 ## The same mistake twice
 
-Agents repeat what they see, so a second time means the project allows it. Look at the last months of fixes, reverts and review comments, and group them. For each kind that happened twice,
+Look at the last months of fixes, reverts and review comments, and group them. For each kind that happened twice,
 take the highest one of these that works:
 
-1. **Make it impossible.** One owner for the data, one way to do the job, the wrong thing not reachable. Delete the old example that gets copied.
-2. **Make the machine refuse it.** A type, a linter rule or a check that names what to use instead. Many old cases? Fail only for new ones.
-3. **Test it.** Break the behaviour on purpose, and see red.
-4. **Write it down,** only when it takes judgement. Nothing happens when an agent skips a sentence.
+make it impossible (one owner, one way, the old example deleted), make the machine refuse it (a type, a linter rule), test it, or write it down, only when it takes judgement. How: `references/guardrails.md`.
 
-See the new check catch the real old mistake before you trust it. Then remove the sentence it replaces from `AGENTS.md`, so that file stays short.
+See the new check catch the real old mistake before you trust it.
 
-New tools are the user's choice. Raising the bar is easy. Lowering it is their decision, in a change of its own.
+New tools are the user's choice. Lowering the bar is their decision, in a change of its own.

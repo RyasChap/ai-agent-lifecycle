@@ -9,15 +9,15 @@ For moving, splitting, renaming or replacing code across many files. A small cle
    - recorded answers: run the old code on many real inputs, save what it gives, and compare
    - old and new side by side on the same input, listing every difference
 3. **Name the shape you're going to,** in a few lines: the parts, who owns what, who may call whom. `references/shaping.md` helps. If you can't say what gets easier, don't start.
-4. **Take away first.** Dead code, layers that only pass things on, options nobody sets. There's less to move, and the rest is easier to see.
-5. **Move in small steps, green after each.** One kind of change in a commit. Renaming and rewriting never go in the same one, because nobody can review that.
+4. **Take away first.** Dead code, layers that only pass things on, options nobody sets.
+5. **Move in small steps, green after each.** One kind of change in a commit. Renaming and rewriting never go in the same one.
 6. **The same edit more than a few times?** Do one by hand, then write a small script or use a tool that understands code, such as `ast-grep`, `jscodeshift`, `gopls`, or the editor's rename.
    Run it on the one you did by hand first: it must give the same result. Save the script in the pull request, so a reviewer can read one rule, not 200 edits.
-7. **Finish it.** Move every caller, then delete the old way in the same piece of work. Two ways to do one thing is worse than the old one, and agents copy whichever they see first.
+7. **Finish it.** Move every caller, then delete the old way in the same piece of work.
    Others outside this project use it? Then the old way stays until its date: `references/moving.md`.
 8. **Look for what a rename misses:** text in quotes, settings, docs, translations, build files, log names that an alert depends on.
 
-**Found a bug on the way?** Write it down and leave it. Fixing it here means nobody can tell a mistake from a repair. It gets its own change.
+**Found a bug on the way?** Write it down and leave it. It gets its own change.
 
 **How to stop halfway.** Each step leaves the main branch working, so you can stop after any of them. If a step can't be done that way, split it, or say before you begin that it's all or nothing.
 

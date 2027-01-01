@@ -332,3 +332,79 @@ one message at a time. That hasn't been done yet.
   too late, and ten sign-in tries at once. One test found a real fault before anyone could copy it: an answer that was too big got through, cut short, as if it were whole.
 - **The accessibility code** was used with only a keyboard in a real browser, right to left as well, and axe found nothing on the page.
 - **The speed test** found the slow tap, the late jump and the big script planted on one page, and no difference between a page and itself.
+
+## 15. What a command costs to read
+
+`python3 bench/cost.py --ref <older commit>`, comparing 0.48.0 with 0.50.0. It counts the command, and the pages it always sends the agent to, as characters divided by four. Guides read only for some cases, the project's code
+and the answers aren't in it.
+
+| | 0.48.0 | 0.50.0, first version | 0.50.0 |
+|---|---|---|---|
+| All 43 commands, once each | 225,302 | 133,655 | 66,873 |
+| Fix a bug | 4,424 | 1,361 | 991 |
+| Review a change | 4,808 | 1,733 | 1,308 |
+| What's next? | 3,851 | 779 | 409 |
+| Code | 4,667 | 4,974 | 1,221 |
+| Run a team | 5,208 | 6,209 | 2,241 |
+
+**In every session, used or not:** the descriptions of the skill and of `update`, about 290 tokens with their names. The other 42 commands cost nothing until you type them. The eight single steps together would be about 830, so install the full
+skill if you want more than two or three. A test fails if any of these grow.
+
+Every command reads a short page now, not the whole skill, and a guide holds only what most runs need. The rest moved to pages that are opened when they're called for. All three versions are counted by the same rule, which is a little wider than the one used before.
+
+**That's the instructions, not the whole run.** Most of a run is the project's code, the tools and the answer. In six pairs of runs on the same app (section 16), an agent ended with about 108,200 tokens behind it on average in the first version and 99,700 after the
+cut: 8 percent less, in 79 steps instead of 87. Both numbers include what the agent program itself loads before it starts.
+
+**A failed type check.** A TypeScript run with 204 mistakes is about 3,800 tokens. The last lines, which the script used to show, are about 760 and name a few. The new summary names every kind of mistake, where it starts and how
+often it comes back. It's shorter too. For Ruff, whose own output is already short, it saves nothing.
+
+**Waiting for a team** is worked out from Claude's prices, not measured. `python3 bench/cost.py --wait` shows the sum. A lead with 80,000 tokens behind it that is woken six times in two hours pays a quarter of one that looks every five minutes, if its
+cache lasts an hour. If its cache lasts five minutes, waking it costs *more*, because each time it reads everything at full price. Then it has to stay small: the guide says so.
+
+## 16. Every command, on an app with planted mistakes
+
+On December 31, 2026, fresh Claude agents used the commands on a small made-up reading list app, each in its own copy. I had planted mistakes in the code, the page, the tests, the README and a branch, and wrote down what each command
+should find before the first run.
+
+- **Most of it was found.** That includes reasons that are only in old commits: a wait that looks useless, and a number rounded down on purpose. Every command that reached one left them alone.
+- **Missed by all:** a test that can't fail, and a compiler set to be lenient. The guides for Test and Audit ask for both now.
+- **The agents' notes were worth more than the score.** They named rules that contradict each other, such as "leave nothing behind" beside "save the page here", and steps that assume a live site or a server of your own. A sprint took a small
+  piece that needed a bigger one it had left out. A proof showed the totals and cut off the reason. Release never asked what was in the release. Those are fixed in 0.50.0.
+- **A team of two.** One piece was missing a fact on purpose. Its builder stopped, wrote down the question and made nothing up. A new builder found the answer in the folder and finished. The lead's watch came back by itself when there was
+  something to do. A fresh reviewer then turned down the other piece, for a way to put a formula in the exported file that its tests had missed.
+
+- **A rough message,** tried twice. One held four wishes and two limits in one breath, the other a single slow page. Both agents found the problem's proper name, kept every wish and limit, and asked nothing they could look up. The first was close to an example in
+  our own guide, so it was an easy test. A clear request right after went straight through.
+
+- **Again, after the cut.** When the instructions were halved, two copies of the app got the same requests: one with the longer version, one with the shorter. 20 commands ran on both, and the other 23 on the short one only. Both found the same serious mistakes in
+  the code, the page, the README and the branch, in different words. The short one lost one thing: Inspect had no route for a project that isn't set up. It has one now, and that run was repeated. The repeat found the mistakes, and asked before it committed.
+- **Found in the same runs:** the speed script saw no difference after a fix that took a page from 8 seconds to under one, because it stopped counting when the first words showed. It counts requests and the time of the last one now.
+- **A mockup needs real products.** `lifecycle design mockup` refuses until two are named with what was taken from each, or a reason not to.
+- **Still open:** Team needs a tool that can start other agents. Without one, a single agent builds the pieces in turn and nobody independent checks them. Two pieces whose features lean on each other are never handed out together, and the script doesn't say that's why.
+
+**What this doesn't show.** It's one run of each, on one small app, by the same model that wrote the guides, and I planted the mistakes and marked the answers. Few commands were run again after the last fixes. Loop was used only inside the team. Nothing was released, and no outside service
+was connected.
+
+## 17. What four real builds showed, and what changed
+
+On January 1, 2027, the records of four real builds with earlier versions were gone through. Nothing in them shows that the same AI does worse without AI Agent Lifecycle. They did show five gaps:
+
+| Gap | Now |
+|---|---|
+| A step could be skipped and nobody noticed | The report says what shows each step, and says so when one was skipped without a reason. The script ticks the plan. When you ask for the committee, the script refuses a decision it didn't sit for |
+| It asked to go live while GitHub's own checks failed | `lifecycle ci` asks GitHub. A release is refused while those checks fail, and in Claude Code so is a merge |
+| Buttons, dropdowns and date pickers didn't match | A mockup has to name the library they come from. The browser script compares them across your screens |
+| The security check called unsafe screens safe | A script opens every screen as every user. An approval has to say what was sent. Better, not solved: see below |
+| Nobody could tell which commands were used | `lifecycle used --show` counts commands, guides and agents. Guides and agents only where the hook runs, such as Claude Code |
+
+**The security check,** tried six more times on Wagtail 7.0.6, with a fresh agent and no internet each time. Another agent scored the reports against the holes that were published later. Eight of those can be reached in a new project.
+
+| | Found, of 8 |
+|---|---|
+| The model on its own, three runs | 2, 4, 0 |
+| 0.48.0's guide, two runs | 0, 1 |
+| New guide, and a script for the requests you write down, four runs | 2, 0, 2, 0 |
+| And the script opens every screen as every user, two runs | 2, 4 |
+
+The last version finds more than our old guide did. It isn't shown to beat the model on its own: there are too few runs, and the script was improved between runs on this same app, so a new app would be the fair test. Every one of the six reports still called at least
+one screen with a hole fine, and most holes stay unfound. It doesn't replace a specialist.

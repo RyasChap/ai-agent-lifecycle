@@ -20,7 +20,7 @@ applies, look in the code for it. In your notes, list what you checked, what did
 refer to the OWASP Top 10 (2025, A01 to A10), API Security Top 10 (2023) and LLM Top 10 (2025).
 
 **Then try to break in.** If it touches sign-in, permissions, money, files, personal data or an AI model that can act, follow
-`references/attack.md` on a copy running on this machine. Say what you attacked and what held.
+`references/attack.md` on a copy running on this machine. An approval needs what you sent, as whom, and what came back: `--attacked`. "It looks safe" isn't one.
 
 Each finding gives the attack step by step, what the attacker gets, the file and line, how bad it is, and the fix. If you can
 prove it safely on this machine, do. Never test against anything live, and never print a secret you find: say where it is.

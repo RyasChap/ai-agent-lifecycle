@@ -1,9 +1,7 @@
 description = "Give code a better shape across many files, without changing what it does"
 prompt = '''
-Use the ai-agent-lifecycle skill. Load it first if you haven't in this session.
-
-Run `lifecycle used refactor` and fit what you suggest to what it says.
-Do it with `references/refactor.md`. Pin what it does now, and show the user the shape you're going to before you start. Small steps, green after each, and the old way gone at the end. Found a bug? List it, and
+Read `references/alone.md` in the ai-agent-lifecycle skill's folder and the guides you need below, and run `lifecycle used refactor`, in one go.
+Do it with `references/refactor.md`. Pin what it does now, and show the user the shape you're going to. Many files? Wait for their yes. A few lines? Carry on. Small steps, green after each, and the old way gone at the end. Found a bug? List it, and
 leave it.
 
 The user said: {{args}}

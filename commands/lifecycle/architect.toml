@@ -1,9 +1,7 @@
 description = "Plan the parts, the data, the risks and the order of work"
 prompt = '''
-Use the ai-agent-lifecycle skill. Load it first if you haven't in this session.
-
-Run `lifecycle used architect` and fit what you suggest to what it says.
-Do the **Architect** step. Don't write product code yet. If it's one small change, say so in a few lines. If it's high risk, wait
+Read `references/alone.md` in the ai-agent-lifecycle skill's folder and the guides you need below, and run `lifecycle used architect`, in one go.
+Do the **Architect** step, with `references/architect.md`. Don't write product code yet. If it's one small change, say so in a few lines. If it's high risk, wait
 for the user's approval. Next is `/lifecycle:code`.
 
 The user said: {{args}}

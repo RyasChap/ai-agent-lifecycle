@@ -14,7 +14,7 @@ merges, releases, spends money, deletes people's data or approves a high-risk pl
 1. Do what the last line said: write the piece, run the check, fix what failed, or get a review from a fresh agent.
 2. Write down anything the next round needs. Choices go in `lifecycle decide`, progress in the plan. You may be a new session by then.
 3. Run `lifecycle loop`, and do what it says:
-   - `CONTINUE` names the next step. Go straight on. Don't stop to report. If they asked for updates: `references/board.md`.
+   - `CONTINUE` names the next step. Go straight on. Don't stop to report. If they asked for updates: `references/updates.md`.
    - `STOP` means it needs the user, it's stuck, or the rounds are used up. Say which, what you tried, and what you need.
    - `DONE` means nothing is left in the plan. Show the pull requests, and what nobody has checked.
 
@@ -26,8 +26,8 @@ the feature names, and carry on. Ask about all of them together at the end.
 **A branch for each piece.** Start from the main branch if `lifecycle next` says the pieces don't touch each other. Otherwise start from the piece before, and say so
 in the pull request. Several agents at once: `references/team.md`.
 
-**Something keeps going wrong in the same way?** Fix the cause, not just this case: a missing test, a rule on the feature map, or a line
-in the project's own instructions. Then the next round can't repeat it.
+**Something keeps going wrong in the same way?** Fix the cause, not just this case: a type, a lint rule, a missing test, and only then a line in the project's own instructions
+(`references/guardrails.md`).
 
 ## Keeping it going
 

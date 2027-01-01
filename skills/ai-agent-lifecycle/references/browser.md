@@ -1,16 +1,17 @@
 # Finding out why, with Chrome's own tools
 
-Two tools, two jobs. **Playwright** repeats what a person does, so it's for tests that stay: `references/testing.md`. **Chrome DevTools** shows what happens underneath: every request,
-message, style, slow frame and leak. Use it to find out why, or to look for what nobody would notice on the screen. Then turn what you found into a Playwright test.
+Two tools, two jobs. **Playwright** repeats what a person does, so it's for tests that stay: `references/playwright.md`. **Chrome DevTools** shows what happens underneath: every request,
+message, style, slow frame and leak. Then turn what you found into a Playwright test.
 
-Needs Chrome and Node 22.12 or later. Look for tools named `take_snapshot`, `list_network_requests` and `performance_start_trace`. **Not there?** Offer it once:
+Needs Chrome and Node 22.12 or later. Look for tools named `take_snapshot`, `list_network_requests` and `performance_start_trace`. **Not there?** Use Playwright, as below, and offer this once in your report:
 
     claude mcp add chrome-devtools -- npx -y chrome-devtools-mcp@1.17.0 --isolated --no-usage-statistics --no-performance-crux
     codex mcp add chrome-devtools -- npx -y chrome-devtools-mcp@1.17.0 --isolated --no-usage-statistics --no-performance-crux
 
 `--isolated` starts a clean browser that forgets everything. The other two stop it sending usage numbers and the addresses you test to Google. A new session may be needed before the
-tools show up. Never connect to the browser the user is signed in to, with `--autoConnect` or `--browserUrl`, unless they ask: you'd see everything they can. No tools and no yes? Do what you
-can with Playwright, and say what you couldn't see.
+tools show up. Never connect to the browser the user is signed in to, with `--autoConnect` or `--browserUrl`, unless they ask: you'd see everything they can. No tools and no yes? Playwright does
+most of it: `page.on('console')`, `page.on('pageerror')`, `page.on('response')`, `context.setOffline(true)`, `context.addCookies([...])` for a page behind a sign-in, and `page.ariaSnapshot()`. Say what you couldn't see: traces
+and leaks in memory.
 
 ## The round
 
@@ -26,17 +27,17 @@ Do the main task once with made-up data, and look after each step, not only at t
 Zero errors is the bar. A warning that stays has a reason written down.
 
 **Then make it hard,** with `emulate`. Put everything you want in one call: each call replaces the last one.
-- `networkConditions: "Slow 3G"` and `cpuThrottlingRate: 4`. Is there something to look at while it waits? **Double-click every button that saves, sends or pays,** then count the requests. Two of
-  them is a bug, even if the screen looks right.
+- `networkConditions: "Slow 3G"` and `cpuThrottlingRate: 4`. Is there something to look at while it waits? **Double-click every button that saves, sends or pays,** then count the requests and look at what was saved. Two of
+  them is a bug, even if the screen looks right. Then save two different things at the same moment: are both there?
 - `networkConditions: "Offline"`, halfway through. Does it say so, and is what they typed still there when it's back?
 - `colorScheme: "dark"`, `prefersReducedMotion: "reduce"`, and `viewport: "390x844x2,mobile,touch"`.
 - Reload halfway, press Back, and open a second tab on the same thing.
 
-Changing the viewport can reload the page, so take a new snapshot before you click. Put it all back with an empty `emulate`.
+After changing the viewport, take a new snapshot before you click. An empty `emulate` puts it back.
 
 ## Look for leaks
 
-A page can look perfect and get full marks while it gives away a key. After the main task, search these for keys, tokens, email addresses and other people's data:
+After the main task, search these for keys, tokens, email addresses and other people's data:
 1. **Requests:** the addresses, what's sent, and the whole answer. An answer with every user's email is a leak, even if the screen shows one name.
 2. **Messages:** what the code prints.
 3. **What's stored:** `evaluate_script` with `() => ({ local: Object.keys(localStorage), session: Object.keys(sessionStorage), cookies: document.cookie })`. A sign-in token there can be taken
@@ -47,15 +48,15 @@ Report that you found one, where, and its first four characters. Never repeat th
 
 ## Slow
 
-1. `performance_start_trace` with `reload: true` and `autoStop: true`. It gives the time to the main thing on the page (LCP), how much jumps around (CLS) and what's behind each.
+1. `performance_start_trace` with `reload: true` and `autoStop: true`.
 2. Open the worst one with `performance_analyze_insight`.
 3. For a slow click, start a trace without `reload`, click, then `performance_stop_trace`. Look for work longer than 50 ms.
-4. Change one thing and trace again, the same way, several times: `references/speed.md`. This machine isn't their phone, so slow it down first.
+4. Change one thing and trace again, the same way, several times: `references/speed.md`.
 
 **It gets slower the longer it's open?** Take a heap snapshot, open and close the same thing ten times, and take another. What grew by ten of something is still being held on to: a listener, a
 timer, or a list nobody empties.
 
-`lighthouse_audit` is a quick first look at accessibility and good habits. It checks the page as it is, not whether the task works. A score isn't proof.
+`lighthouse_audit` is a quick first look at accessibility and good habits.
 
 ## Leave something behind
 

@@ -1,6 +1,6 @@
 # Getting paid
 
-Two questions: what to charge, and how to take the money without losing any. **Money is always high risk:** `lifecycle risk --raise high`, a plan the user says yes to, and a security reviewer.
+Two questions: what to charge, and how to take the money without losing any. **Building it is always high risk:** `lifecycle risk --raise high`, a plan the user says yes to, and a security reviewer.
 
 ## What to charge for
 
@@ -14,11 +14,13 @@ Two questions: what to charge, and how to take the money without losing any. **M
 | Unevenly, and each use costs you, as AI does | Credits, or a plan with a limit |
 | A team shares it | A price for each person, or each workspace |
 
-3. **Do the sum for one customer.** Price, minus the fee, tax, hosting, AI and support. Do it for someone who uses it ten times as much as most. If that one loses money, set a limit.
+3. **Do the sum for one customer.** Price, minus the fee, tax, hosting, AI and support. A fixed fee, such as 50¢, eats a small monthly price: compare once a year. Do it for someone who uses it ten times as much as most. If that one loses money, set a limit.
 4. **Decide what's free** so that people see it work before they pay. A trial, a small free plan or a few free uses. Pick one.
-5. **Keep it to three plans at most,** and one is fine. A higher price is easier to lower than a low one is to raise.
+5. **Keep it to three plans at most,** and one is fine.
 
-A price is a guess until someone pays. The cheapest test is a real price on a real page. A close call goes to the committee: `references/committee.md`. The user picks the number.
+**Is it ready to be sold?** Open it as a stranger and as a second customer.
+
+The cheapest test is a real price on a real page. A close call goes to the committee: `references/committee.md`. The user picks the number.
 
 ## Who takes the money
 
@@ -34,7 +36,7 @@ Checked December 2026. Fees and rules change, so read the linked page before you
 
 - **Selling to several countries, alone?** A merchant of record usually costs less than your time.
 - **Digital things inside a phone app** usually have to use the store's own payments. The exceptions depend on the country and are still in court, so look up today's rule and give the date.
-- Taxes, refund law and company setup need a person who knows the user's country. Say so. Don't guess.
+- Taxes, refund law and company setup need a person who knows their country. Say so.
 
 ## Building it
 

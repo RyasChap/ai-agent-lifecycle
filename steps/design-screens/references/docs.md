@@ -15,14 +15,13 @@ Write for the person who wasn't here: a new teammate, a user, or the next agent.
 choices go in `.ai-agent-lifecycle/decisions.md`.
 
 **`AGENTS.md` or `CLAUDE.md`.** Everything in it is read every time, so keep it to a page: the commands that really work, the layout in a few lines, one short example of the style you want, what
-to ask about first, and what never to do. Leave out what the code already shows. Agents keep making the same mistake? Add one line. A line nobody needs any more? Remove it.
+to ask about first, and what never to do. Leave out what the code already shows. Agents keep making the same mistake? Let a type, a lint rule or a test refuse it: the full skill's `guardrails` guide. Only if none can, add one line. A line nobody needs any more? Remove it.
 
 ## Is it still true?
 
-1. List each doc with the code it describes. `git log -1 --format=%cI -- <file>` for both tells you which changed last. Newer code means look, not wrong. If the history was cut short,
-   as in many automatic checks, say you can't tell.
-2. Follow it as a stranger would. Run every command and example. Click every link.
-3. Fix what's wrong, delete what's no longer needed, and merge pages that say the same. Keep warnings and limits when you shorten.
-4. Something you can't check? Say so in the report. Don't polish it into a promise.
+1. Follow it as a stranger would, in a fresh copy. Run every command and example. Click every link.
+2. Many docs? Start with the ones whose code changed last: `git log -1 --format=%cI -- <file>` for both.
+3. The doc promises what the code never did? Make the doc true, and tell the user it may be a missing feature. Fix what's wrong, delete what's no longer needed, and merge pages that say the same. Keep warnings and limits when you shorten.
+4. Something you can't check? Say so in the report.
 
 To keep it true, change the doc in the same pull request as the code. For anything that can be run, such as an install command, let the checks run it.

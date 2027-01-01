@@ -1,8 +1,6 @@
 description = "Write the docs people need, and fix the ones that are out of date"
 prompt = '''
-Use the ai-agent-lifecycle skill. Load it first if you haven't in this session.
-
-Run `lifecycle used docs` and fit what you suggest to what it says.
+Read `references/alone.md` in the ai-agent-lifecycle skill's folder and the guides you need below, and run `lifecycle used docs`, in one go.
 Do it with `references/docs.md`. Without a named one, check whether the README and the docs are still true. Run every example you write down.
 
 The user said: {{args}}

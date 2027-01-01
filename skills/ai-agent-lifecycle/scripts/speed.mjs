@@ -70,8 +70,10 @@ async function open(browser, url) {
     const page = await context.newPage();
     const cdp = await context.newCDPSession(page);
     const files = new Map();
+    let began = 0, quiet = 0;
+    cdp.on('Network.requestWillBeSent', (e) => { began ||= e.timestamp; });
     cdp.on('Network.responseReceived', (e) => files.set(e.requestId, { url: e.response.url, type: e.type, bytes: 0 }));
-    cdp.on('Network.loadingFinished', (e) => { const f = files.get(e.requestId); if (f) f.bytes = e.encodedDataLength; });
+    cdp.on('Network.loadingFinished', (e) => { const f = files.get(e.requestId); if (f) f.bytes = e.encodedDataLength; quiet = e.timestamp; });
     await cdp.send('Network.enable');
     if (!fullSpeed) {
       await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 1.6e6 / 8, uploadThroughput: 750e3 / 8 }); // slow 4G, as in Lighthouse
@@ -80,8 +82,9 @@ async function open(browser, url) {
     await page.addInitScript(watch);
     const answer = await page.goto(url, { waitUntil: 'load', timeout: 60000 });
     if (!answer?.ok()) throw new Error(`the page answered ${answer?.status()}`);
-    await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {}); // some pages never go quiet
+    await page.waitForLoadState('networkidle', { timeout: 20000 }).catch(() => {}); // some pages never go quiet
     await page.waitForTimeout(300);
+    const last = (quiet - began) * 1000;
     const got = [...files.values()]; // before the tap, so what a tap loads isn't counted
     const before = await page.evaluate(() => ({ ...window.__speed, taps: 0, byte: performance.getEntriesByType('navigation')[0].responseStart }));
     if (!before.main) throw new Error('nothing was ever shown');
@@ -93,7 +96,7 @@ async function open(browser, url) {
       pressed = taps[0] ?? { all: 16, wait: 0, work: 0 }; // quicker than the browser reports
     }
     const kb = (list) => list.reduce((n, f) => n + f.bytes, 0) / 1000;
-    return { byte: before.byte, main: before.main, jump: before.jump, busy: before.busy, script: kb(got.filter((f) => f.type === 'Script')), all: kb(got), tap: pressed?.all,
+    return { byte: before.byte, main: before.main, last, asked: got.length, jump: before.jump, busy: before.busy, script: kb(got.filter((f) => f.type === 'Script')), all: kb(got), tap: pressed?.all,
       what: before.what, moved: before.moved, files: got, parts: pressed };
   } finally {
     await context.close();
@@ -112,7 +115,7 @@ try {
 }
 await browser.close();
 
-const ROWS = [['byte', 'First answer from the server', 'ms'], ['main', 'The main thing shows (LCP)', 'ms'], ['jump', 'Layout jumps (CLS)', ''], ['busy', "Too busy to answer a tap", 'ms'],
+const ROWS = [['byte', 'First answer from the server', 'ms'], ['main', 'The main thing shows (LCP)', 'ms'], ['last', 'The last request is done', 'ms'], ['asked', 'Requests', 'in all'], ['jump', 'Layout jumps (CLS)', ''], ['busy', "Too busy to answer a tap", 'ms'],
   ['tap', 'Answer to the tap', 'ms'], ['script', 'Script downloaded', 'KB'], ['all', 'Everything downloaded', 'KB']];
 const middle = (list) => { const s = [...list].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 const sum = (key, list) => { const v = list.map((r) => r[key]); return { middle: middle(v), low: Math.min(...v), high: Math.max(...v) }; };
@@ -120,7 +123,7 @@ const rows = ROWS.filter(([key]) => key !== 'tap' || tap).map(([key, label, unit
   const was = results.map((r) => sum(key, r));
   const row = { key, label, unit, results: was };
   if (was.length === 2) {
-    const [a, b] = was, smallest = { jump: 0.01, script: 1, all: 1 }[key] ?? 10;
+    const [a, b] = was, smallest = { jump: 0.01, script: 1, all: 1, asked: 1 }[key] ?? 10;
     // Every run of one has to beat every run of the other. Anything less can be luck.
     row.verdict = runs < 5 ? 'too few runs to say' : Math.abs(a.middle - b.middle) < smallest || (a.low <= b.high && b.low <= a.high) ? 'no clear difference' : b.middle < a.middle ? 'better' : 'worse';
   }

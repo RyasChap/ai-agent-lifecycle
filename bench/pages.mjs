@@ -19,6 +19,8 @@ const css = text.match(/```css\n([\s\S]*?)```/)[1];
 
 const big = 'x'.repeat(200_000);
 const wait = 'const t = performance.now(); while (performance.now() - t < 60);';
+const SET = (css, more = '') => `<!doctype html><html lang="en"><title>Form</title><style>input,select,button{box-sizing:border-box;height:36px;border:1px solid #777;border-radius:6px;font:14px sans-serif}${css}</style><h1>Form</h1>
+  <label>Name <input></label><label>Email <input type="email"></label><button role="combobox" aria-haspopup="listbox" aria-expanded="false">Pick a list</button>${more}<button>Save</button>`;
 const PAGES = {
   '/parts': `<!doctype html><html lang="en"><title>Parts</title><style>${css}</style><main><h1>Settings</h1><button id="before">Before</button>
     <div role="tablist" aria-label="Settings">${['One', 'Two', 'Three'].map((n, i) => `<button role="tab" id="t${i}" aria-controls="p${i}" aria-selected="${i === 1}">${n}</button>`).join('')}</div>
@@ -27,10 +29,13 @@ const PAGES = {
   '/good': '<!doctype html><html lang="en"><title>Good</title><h1>Hello</h1><button id="b" onclick="this.textContent=1">Go</button>',
   '/slow': `<!doctype html><html lang="en"><title>Slow</title><script src="/big.js"></script><div id="late"></div><h1>Hello</h1><button id="b" onclick="${wait}this.textContent=1">Go</button>
     <script>setTimeout(() => { late.style.height = '300px'; }, 100)</script>`,
+  '/each': `<!doctype html><html lang="en"><title>Each</title><h1>Hello</h1><script>(async () => { for (let i = 0; i < 60; i++) await fetch('/item?' + i); })()</script>`,
+  '/one': SET(''),
+  '/mixed': SET('#day { height: 46px; border-radius: 10px }', '<label>Day <input type="date" id="day"></label><label>List <select><option>Home</select></label>'),
   '/big.js': `/*${big}*/`,
 };
 const server = createServer((q, a) => {
-  const page = PAGES[q.url];
+  const page = q.url.startsWith('/item') ? '{}' : PAGES[q.url];
   if (!page) return a.writeHead(q.url === '/favicon.ico' ? 204 : 404).end();
   a.writeHead(200, { 'Content-Type': q.url.endsWith('.js') ? 'text/javascript' : 'text/html' }).end(page);
 });
@@ -76,6 +81,9 @@ for (const key of ['main', 'jump', 'tap', 'script', 'all']) assert.equal(rows[ke
 assert.ok(rows.tap.results[1].middle >= 60, 'the 60 ms of work shows');
 const same = JSON.parse((await speed(`${at}/good`, `${at}/good`, '--runs', '5', '--full-speed', '--json')).out);
 assert.deepEqual(same.rows.map((r) => r.verdict).filter((v) => v !== 'no clear difference'), []);
+// A page that asks again for every item shows its heading just as soon, so the other two rows have to say it.
+const each = Object.fromEntries(JSON.parse((await speed(`${at}/good`, `${at}/each`, '--runs', '5', '--full-speed', '--json')).out).rows.map((r) => [r.key, r.verdict]));
+assert.deepEqual([each.last, each.asked], ['worse', 'worse']);
 const over = await speed(`${at}/slow`, '--runs', '1', '--max-jump', '0.1', '--max-script', '100');
 assert.equal(over.status, 1, over.out);
 assert.match(over.out, /What moved/);
@@ -83,4 +91,10 @@ assert.equal((await speed(`${at}/gone`, '--runs', '1')).status, 2);
 assert.equal((await speed(`${at}/good`, '--tap', '#nope', '--runs', '1')).status, 2);
 assert.equal((await speed(`${at}/good`, '--max-main', 'fast')).status, 2);
 console.log(`speed.mjs: finds the planted problems, and none between a page and itself\n\n${over.out}`);
+const looks = (...args) => new Promise((ok) => { let out = ''; const p = spawn(process.execPath, [join(skill, 'scripts/looks.mjs'), ...args]); p.stdout.on('data', (d) => { out += d; }); p.on('close', () => ok(out)); });
+const apart = /Fields and pickers|Buttons:|different sets/;
+assert.doesNotMatch(await looks(`${at}/one`), apart);
+const mixed = await looks(`${at}/one`, `${at}/mixed`);
+for (const x of [/2 different heights/, /2 different corners/, /different sets/]) assert.match(mixed, x);
+console.log('looks.mjs: finds controls that are not one set, and none in a set');
 server.close();
