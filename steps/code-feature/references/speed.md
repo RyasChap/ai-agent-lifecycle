@@ -7,11 +7,12 @@ Know what's slow already? `references/speed-fixes.md` goes from the number to th
 ## The rules
 
 1. **Measure before touching anything.** Use the build people actually run, not a debug build, with as much data as a real user has.
+   One slow request, and no page? Time that request alone, from outside, on a copy with the same amount of data.
 2. **Find where the time goes** with a profiler or a trace. In a browser: `references/browser.md`. Fix the biggest cost first. Suspicion isn't a measurement.
 3. **One change at a time,** or you won't know which one helped.
 4. **Compare fairly.** Same machine, same input, one warm-up, then at least five runs each, alternating old and new. Report the middle result and the spread. An
    empty cache against a full one measures the cache.
-5. **Check the output is the same.** Faster and wrong is a bug. Watch memory too.
+5. **A wait that looks pointless** may guard something. Read its commit before you take it out. **Check the output is the same.** Faster and wrong is a bug. Watch memory too.
 6. **Keep it only if it's clearly better:** the gain is bigger than the spread, and worth the extra code. "No difference" means revert it.
 7. **Write down what didn't help,** with its numbers, in the pull request, so nobody tries it again.
 8. **Before you report a number or act on one,** go through `references/numbers.md`. It also has a way to work towards a target, one try at a time.

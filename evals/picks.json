@@ -53,6 +53,8 @@
     {"ask": "Our support bot makes things up. How do I check its answers?", "guide": ["evals"]},
     {"ask": "Is our README still true?", "guide": ["docs"]},
     {"ask": "Agree on a quality bar for this repo and make it stick.", "guide": ["standards"]},
+    {"ask": "Claude keeps calling fetch directly instead of our helper. Make that impossible.", "guide": ["guardrails", "standards"]},
+    {"ask": "Turn on strict TypeScript here without drowning in old errors.", "guide": ["guardrails"]},
     {"ask": "Open the page and see which requests it makes and whether anything fails.", "guide": ["browser"]},
     {"ask": "Tidy up my commits and get 1.5 ready with a changelog.", "guide": ["git", "release"]},
     {"ask": "Put the plan on a GitHub board and plan the next sprint.", "guide": ["board"]},

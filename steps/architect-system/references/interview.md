@@ -60,7 +60,7 @@ pieces in the plan, marked with its number, each piece can be a card on their bo
 **Several products in one?** If parts of it could be built and tested without the others, such as accounts, billing and the shop, first show a short list of them: what each does, what it needs from the
 others, and which comes first. Get a yes on that, then write a spec for one at a time.
 
-**It's already out, and something changes?** Write a short one for the change only: what happens now, what will happen, and what must stay the same. Once it's live, update the spec so it says what's true.
+**It's already out, and something changes?** Write a short one for the change only: what happens now, what will happen, and what must stay the same. Number the lines under In the same way, S1, S2, so each can be followed. Once it's live, update the spec so it says what's true.
 A new idea halfway goes under "Not in", for the next version.
 
 **Later on,** don't start another interview. Ask one question like these when something new is costly, hard to undo, or goes against the spec. If the

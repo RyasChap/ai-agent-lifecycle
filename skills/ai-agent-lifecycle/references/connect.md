@@ -3,9 +3,9 @@
 A connected tool saves the user from copying things in and out: issues, designs, errors, reviews. It also gives an agent reach into something
 real. So use what's there, suggest only what this step needs, and let the user connect it.
 
-1. **See what's here.** Look at your own tools, the project's `.mcp.json`, and command-line tools such as `gh`. Say what you'll use in one line. Never
-   claim a connection you haven't used.
-2. **Missing something this step needs?** Offer one, once, with what it saves them and what it could see or change. A no is final. Everything here
+1. **See what's here.** Look at your own tools, the project's `.mcp.json`, and command-line tools such as `gh`. Say what this project would use, in a few lines, and
+   which of those you have tried. The rest is "listed, not tried". Don't read out a long list.
+2. **Missing something this step needs?** Offer one, once, with what it saves them and what it could see or change. A no is final: `lifecycle used --no "<it>"` remembers it. Everything here
    works without any of them: ask for a file, a link or a pasted message instead.
 3. **Pick the smallest thing that does the job:** a command-line tool they already use, then the service's own official MCP server or connector, then
    anyone else's. Get the install command from the service's own docs, not from memory.

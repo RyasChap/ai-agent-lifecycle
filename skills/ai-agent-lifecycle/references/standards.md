@@ -4,6 +4,8 @@ Agents write more than anyone reads. So the bar has to be written down, with num
 
 **Look first.** The language, the tests, the linter, the checks that already run and today's numbers. Tell them in two lines, and don't ask for anything you can read.
 
+**They named one mistake that keeps coming back?** That's one rule, not this whole page: `references/guardrails.md`, then add it to the standards if there are any. No questions.
+
 **Ask at most four questions,** one at a time, each with your pick, so "not sure" still works:
 1. Besides the basics, what matters most here: tests on new code, security, speed, accessibility, or clear borders between parts?
 2. When a check fails, stop or warn? Pick: stop for the basics, warn on new ones for two weeks.
@@ -58,6 +60,8 @@ take the highest one of these that works:
 2. **Make the machine refuse it.** A type, a linter rule or a check that names what to use instead. Many old cases? Fail only for new ones.
 3. **Test it.** Break the behaviour on purpose, and see red.
 4. **Write it down,** only when it takes judgement. Nothing happens when an agent skips a sentence.
+
+How to write one, with the message that teaches: `references/guardrails.md`.
 
 See the new check catch the real old mistake before you trust it. Then remove the sentence it replaces from `AGENTS.md`, so that file stays short.
 

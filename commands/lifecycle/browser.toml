@@ -2,7 +2,7 @@ description = "Look inside a web page with Chrome's own tools: errors, requests,
 prompt = '''
 Use the ai-agent-lifecycle skill. Load it first if you haven't in this session.
 
-Run `lifecycle used browser` and fit what you suggest to what it says.
+Run `lifecycle used browser` along with your first other command. If it prints something, fit what you suggest to that.
 Look at what the user named, or the main task, with `references/browser.md`. Use a local or test copy with made-up data. Report what's wrong, worst first, with the request,
 message or number that proves it. Fix it only if they ask.
 

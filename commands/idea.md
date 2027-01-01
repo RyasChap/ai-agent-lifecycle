@@ -4,10 +4,10 @@ argument-hint: "the idea, however vague"
 disable-model-invocation: true
 ---
 
-Read `${CLAUDE_PLUGIN_ROOT}/skills/ai-agent-lifecycle/SKILL.md` if you haven't in this session. Its guides and scripts sit
-beside it, in `references/` and `scripts/`.
+Read `${CLAUDE_PLUGIN_ROOT}/skills/ai-agent-lifecycle/references/alone.md`, unless you've read it or `SKILL.md` in this session. The guides and scripts
+it names are in that skill's `references/` and `scripts/`.
 
-Run `lifecycle used idea` and fit what you suggest to what it says.
+Run `lifecycle used idea` along with your first other command. If it prints something, fit what you suggest to that.
 Shape the idea with `references/idea.md`. Go wide first, then narrow. Write no code. Stop once they've picked a direction. Next is
 `/lifecycle:validate`.
 

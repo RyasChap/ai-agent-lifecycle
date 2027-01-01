@@ -6,6 +6,7 @@ The project's own habits win: read its last twenty commits, its open branches an
 - **One commit, one reason,** with its tests green. Tidying up goes in its own commit, apart from the change.
 - **One pull request, one story.** About 100 changed lines is easy to review. Past 400, split it.
 - **Look before you commit:** `git diff --staged`. No keys, no leftovers, no files you didn't mean to touch.
+- **Before you suggest a merge,** read the whole diff, changed tests included. Green and no conflicts doesn't mean right.
 - **Ask first** before you push to main, push over shared history, delete a branch that isn't merged, or throw away changes you didn't make.
 - **Two agents at once?** One folder each: `git worktree add ../<name> -b <branch>`. The team does this by itself.
 
@@ -47,7 +48,7 @@ The project's own habits win: read its last twenty commits, its open branches an
 | Something new, and nothing old breaks | The second | 1.5.0 |
 | Only fixes | The third | 1.4.3 |
 
-Not sure whether it breaks something? Then it does. Before 1.0.0, a break moves the second number. A website with no version people see can use the date instead.
+Not sure whether it breaks something? Then it does. Before 1.0.0, a break moves the second number. A website with no version people see can use the date instead. No tags yet? Say which commit you take for the last version, and why.
 
 **The change list,** `CHANGELOG.md`, newest first, in words the people who use it would say:
 

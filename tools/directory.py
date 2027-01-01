@@ -29,7 +29,8 @@ from swaps import EVERYWHERE, SWAPS  # noqa: E402
 REPLACED = {SKILL + "references/board.md", SKILL + "references/team.md", SKILL + "references/loop.md", SKILL + "references/sharing.md", SKILL + "references/patterns.md"}
 # Pages the directory's checks would refuse: one sends code to another company, the other is mostly code for secrets, private addresses and deleting files.
 # The guides for Jira, Linear, Asana and ClickUp are all about the script, which isn't in that version.
-LEFT_OUT = {SKILL + "references/second-opinion.md", SKILL + "references/security-fixes.md",
+# alone.md is the short opening for commands that do one job, and nearly all of it is about the script. guardrails.md is mostly code and settings.
+LEFT_OUT = {SKILL + "references/second-opinion.md", SKILL + "references/security-fixes.md", SKILL + "references/alone.md", SKILL + "references/guardrails.md",
             SKILL + "references/jira.md", SKILL + "references/linear.md", SKILL + "references/asana.md",
             SKILL + "references/clickup.md"}
 ADDED = {SKILL + "references/tracking.md": "references/tracking.md", "README.md": "README.md"}
@@ -37,6 +38,10 @@ ADDED = {SKILL + "references/tracking.md": "references/tracking.md", "README.md"
 # People who installed it only get an update when this number goes up, and a new number on the main branch is sent to them. So it's this
 # version's own: raise it when claude-directory/ changes, not when the full plugin does.
 OWN_VERSION = "0.43.1"
+
+# While the portal is deciding, claude-directory/ stays exactly as it was sent, and the full plugin goes on. This is the folder's fingerprint.
+# To go on with it: set this to None, run this file, and write swaps for the lines it says are gone.
+HELD = "ba422a551a43d528"
 
 # Nothing may lean on a program that isn't here, install one, or look like code the directory refuses.
 # A word check reads every file, so these go even where they're harmless. Commands need two variables of Claude Code's own.
@@ -75,6 +80,18 @@ REFUSED_IN_GUIDES = [
     ("a step that starts another agent", r"(?i)\bfresh (agents?|ones?|reviewers?)\b|\bsub-?agents?\b|\b(other|another|several|separate|extra|more|new|no|one|two|three|four|own) agents?\b(?! (each|or projects))|\b(start|launch|spawn|run)\w* (a |an |the )?(team of )?agents?\b|\bagents to spare\b"),
     ("the name of a file whose links only pass if no other page names it", r"(?i)\breadme\b|\bchangelog\b|\blicen[sc]es?\b|\bhomepage\b"),
 ]
+
+
+def fingerprint():
+    whole = hashlib.sha256()
+    for folder, dirs, names in os.walk(OUT):
+        dirs.sort()
+        for name in sorted(names):
+            if name != ".DS_Store":
+                path = os.path.join(folder, name)
+                with open(path, "rb") as f:
+                    whole.update(os.path.relpath(path, OUT).replace(os.sep, "/").encode() + b"\0" + f.read().replace(b"\r\n", b"\n") + b"\0")
+    return whole.hexdigest()[:16]
 
 
 def read(path):
@@ -138,7 +155,9 @@ def swap(path, text, seen):
 
 
 def command(text):
-    text, n = re.subn(r"Its guides and scripts sit\nbeside it, in `references/` and `scripts/`\.\n\nRun `lifecycle used \w+` and fit what you suggest to what it says\.\n",
+    text = text.replace("references/alone.md`, unless you've read it or `SKILL.md` in this session. The guides and scripts\nit names are in that skill's `references/` and `scripts/`.\n",
+                        "SKILL.md` if you haven't in this session. Its guides and scripts sit\nbeside it, in `references/` and `scripts/`.\n")
+    text, n = re.subn(r"Its guides and scripts sit\nbeside it, in `references/` and `scripts/`\.\n\nRun `lifecycle used \w+` along with your first other command\. If it prints something, fit what you suggest to that\.\n",
                       "Its guides sit beside it,\nin `references/`.\n\n", text)
     if n != 1:
         sys.exit("A command no longer starts the way the others do")
@@ -197,6 +216,11 @@ def problems(out):
 
 
 def main():
+    if HELD:
+        if fingerprint() != HELD:
+            sys.exit("claude-directory/ is held, and something in it changed. Put it back: git checkout origin/main -- claude-directory")
+        print("Up to date. It's held, so nothing was written")
+        return
     out, now = files()
     bad = problems(out)
     before = json.loads(read(SEEN)) if os.path.exists(SEEN) else {}

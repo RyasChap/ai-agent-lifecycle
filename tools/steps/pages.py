@@ -32,14 +32,14 @@ STEPS = {
         about="Build one small working piece with a test that would have caught the problem: understand the code first, reach every caller, and write less. Use to add a feature, fix a bug, change code you don't know, "
               "refactor safely, simplify, make it faster, or write tests that prove something.",
         start="One piece at a time. No plan? Say in a line what \"done\" looks like, something a person can watch happen, and build that. A screen: `references/screens.md`. An API others will call: `references/api.md`. AI inside the product: `references/evals.md`. A new package: `references/packages.md`.",
-        guides="testing fix hard-bugs git halfway impact patterns refactor shaping simplify understand browser screens security-fixes speed-fixes accessibility-fixes packages accessibility speed numbers api moving evals connect",
+        guides="testing guardrails fix hard-bugs git halfway impact patterns refactor shaping simplify understand browser screens security-fixes speed-fixes accessibility-fixes packages accessibility speed numbers api moving evals connect",
         scripts="looks.mjs accessibility.mjs speed.mjs"),
     "inspect-changes": dict(
         guide=None,  # its text is step 6 of the full skill
         about="Prove a change works before it's merged. Runs the full check once, finds tests that were weakened or skipped to get a pass, runs the new tests on the old code to see if they prove anything, tries it by hand, "
               "then has fresh agents review it for correctness, security, UX and operations. Use for \"review this PR\", code review, security review, \"is this ready to merge?\", or checking an AI agent's work.",
         start="",
-        guides="review reviewer security ux operations support testing browser driving halfway impact attack security-project accessibility fix hard-bugs map design stories standards "
+        guides="review reviewer security ux operations support testing guardrails browser driving halfway impact attack security-project accessibility fix hard-bugs map design stories standards "
                "security-fixes accessibility-fixes packages checks/personal checks/ai checks/data checks/local checks/secrets checks/web",
         scripts="lifecycle.py looks.mjs accessibility.mjs"),
     "release-safely": dict(

@@ -2,8 +2,8 @@ description = "After launch: bugs, feedback and usage, and what to do next"
 prompt = '''
 Use the ai-agent-lifecycle skill. Load it first if you haven't in this session.
 
-Run `lifecycle used monitor` and fit what you suggest to what it says.
-Do the **Monitor** step. Lead with whether the release did what it was for.
+Run `lifecycle used monitor` along with your first other command. If it prints something, fit what you suggest to that.
+Do the **Monitor** step. Lead with whether the release did what it was for, or that it isn't out yet.
 
 The user said: {{args}}
 '''

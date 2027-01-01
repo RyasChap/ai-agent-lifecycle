@@ -3,6 +3,11 @@
 If something is wrong, 5% of people see it for an hour, not everyone for a night. Use it for anything that touches money, sign-in, stored data or a busy page. A tiny site with a few visitors
 a day can't learn much from 5% of them: release, look for yourself, and keep the way back ready.
 
+**Fewer than about 100 people, or they install it themselves?** Percentages tell you nothing. Count people: you, then two you can phone, then a few more, then the rest. Go on when each one says the main task works and
+nothing is missing. One lost or leaked thing stops it. They copy their data first. No numbers yet? Write "none", and don't fill the table with guesses.
+
+**A fix for an open security hole doesn't wait.** Try it yourself, then send it to everyone at once.
+
 ## Four ways
 
 | Way | Good for | Taking it back |

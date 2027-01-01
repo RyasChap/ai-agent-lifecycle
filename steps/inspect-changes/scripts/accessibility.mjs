@@ -8,7 +8,8 @@
 //
 //   --json            print everything as JSON
 //   --strict          count moderate and minor problems too
-//   --login <file>    a Playwright storage state, for pages behind a sign-in
+//   --login <file>    a Playwright storage state, for pages behind a sign-in. By hand:
+//                     {"cookies":[{"name":"session","value":"<it>","domain":"localhost","path":"/","expires":-1,"httpOnly":false,"secure":false,"sameSite":"Lax"}],"origins":[]}
 //
 // Ends with 0 when it found nothing, 1 when it found something, and 2 when a page couldn't be checked. It never calls a page clean
 // that it couldn't check. Nothing found doesn't mean everyone can use it: a tool sees only part of the problems.
@@ -65,6 +66,22 @@ const ringAtRest = (n) => {
   return [css.outlineStyle, css.outlineWidth, css.outlineColor, css.boxShadow, css.borderColor, css.backgroundColor, css.color, css.textDecorationLine].join('|');
 };
 
+// Runs in the page: things a mouse can use and a keyboard can't, and fields named only by grey text that goes away
+const mouseOnly = () => {
+  const out = [], name = (e) => `<${e.localName}${e.id ? ` id="${e.id}"` : ''}>${(e.getAttribute('aria-label') || e.innerText || e.placeholder || '').trim().replace(/\s+/g, ' ').slice(0, 40).replace(/^(.+)$/, ' "$1"')}`;
+  const focusable = 'a[href],button,input,select,textarea,summary,label,iframe,video,audio,[tabindex],[contenteditable]';
+  for (const e of document.querySelectorAll('body *')) {
+    const box = e.getBoundingClientRect(), pointer = getComputedStyle(e).cursor === 'pointer';
+    if (box.width < 1 || box.height < 1) continue;
+    // a pointer is inherited, so only the outermost one counts
+    if ((e.hasAttribute('onclick') || (pointer && getComputedStyle(e.parentElement).cursor !== 'pointer')) && !e.closest(focusable) && !e.querySelector(focusable))
+      out.push(['mouse-only', 'critical', "It answers to a mouse, and the keyboard can't reach it", name(e)]);
+    if (e.matches('input:not([type=hidden]),textarea') && e.placeholder && !e.labels?.length && !['aria-label', 'aria-labelledby', 'title'].some((a) => e.getAttribute(a)))
+      out.push(['placeholder-only', 'serious', 'Its only name is a hint that disappears when someone types', name(e)]);
+  }
+  return out;
+};
+
 async function keyboard(page, url, how) {
   const seen = new Set();
   let last = null;
@@ -99,6 +116,7 @@ async function check(browser, url, colorScheme, width) {
     for (const v of violations) for (const node of v.nodes) add(url, how, v.id, v.impact ?? 'moderate', v.help, node.target.flat().join(' '), v.helpUrl);
     const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     if (width === 320 && over > 1) add(url, how, 'sideways', 'serious', `The page scrolls sideways by ${over} pixels, so zoomed-in people lose text`, 'the whole page');
+    for (const [rule, impact, what, where] of await page.evaluate(mouseOnly)) add(url, how, rule, impact, what, where);
     if (colorScheme === 'light') await keyboard(page, url, how);
   } catch (e) {
     failed.push({ page: url, how, why: String(e.message).split('\n')[0] });

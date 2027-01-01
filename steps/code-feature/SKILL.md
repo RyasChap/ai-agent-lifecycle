@@ -32,6 +32,9 @@ ask it to break it. Check what it finds against the code, and fix what's real. A
 
 **A new part, or the third `if` for a special case?** Get the data right before the logic: `references/shaping.md`.
 
+**Let the compiler do the reading.** Change the type first, and the type check lists every caller that has to follow. Run types and lint after each edit, and never silence them. The same mistake
+twice? Make it a rule: `references/guardrails.md`.
+
 **Write less.** Before new code, stop at the first of these that fully does the job: leave it out, because nobody asked for it; use
 something the project already has; the standard library or the platform; a package that's already installed; a few lines. Then:
 - Less code, never a smaller job. Finish every caller, test and setting the change touches.

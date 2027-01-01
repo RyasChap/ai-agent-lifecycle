@@ -27,7 +27,8 @@ An agent says it's done. This is how you find out: use it, run the checks, look 
 
 First use it yourself, then the script, then people.
 
-- Try it the way a person would, and write down what you saw: `lifecycle tried "<what you did>" --saw "<what happened>"`. In a browser, that's Playwright: `references/testing.md`. What happens underneath, such as requests, leaks and slow parts: `references/browser.md`.
+- Use it the way a person would, and show that each "done" point works: `lifecycle tried "<what you did>" --run "<command>" --expect "<text>" --done 1`, or `--saw "<what happened>"` for what only eyes can judge.
+  Takes more than one step to start? Write down how once: `references/driving.md`. After a fix, `lifecycle tried --again` repeats the commands. In a browser, that's Playwright: `references/testing.md`. What happens underneath, such as requests, leaks and slow parts: `references/browser.md`.
 - While you work, run only the tests for what you changed. Then `lifecycle check` runs the full check, once. If this version already passed, it costs nothing. It failed? Rerun only
   what failed and what the fix touches, then check once more. Never repeat a test on code that already passed it: `references/testing.md`.
 - `lifecycle guard` lists tests or checks you made weaker. Undo each, or give a reason the user will see.

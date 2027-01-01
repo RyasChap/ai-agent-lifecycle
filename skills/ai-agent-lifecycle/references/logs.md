@@ -13,7 +13,7 @@ Good logs let you find out what happened to one person at 14:03 without adding a
 | `event` | A name that never changes. Alerts and charts depend on it |
 | `request_id` | Made at the front door, passed to every service and job, and shown on the error screen so support can look it up |
 | `release` | "Did this begin with the last version?" in one search |
-| `reason` | From a short fixed list, with the full message beside it |
+| `reason` | From a short fixed list. The full message goes beside it only if it can't hold what people typed, a file's name or an address |
 | `took_ms`, `attempt` | Slow or tried twice is news, even when it worked |
 
 **Levels**

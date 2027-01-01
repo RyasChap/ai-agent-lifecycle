@@ -2,7 +2,7 @@ description = "Put a question to a senior product manager, developer, go-to-mark
 prompt = '''
 Use the ai-agent-lifecycle skill. Load it first if you haven't in this session.
 
-Run `lifecycle used committee` and fit what you suggest to what it says.
+Run `lifecycle used committee` along with your first other command. If it prints something, fit what you suggest to that.
 Call the **committee** on the user's question, with `references/committee.md`. Show where they disagree, then one
 recommendation. If there's no question, use the biggest open choice in the current work and say which one you picked.
 

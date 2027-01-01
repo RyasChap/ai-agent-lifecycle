@@ -9,7 +9,7 @@ For a pull request, a branch, a pasted diff or work somebody else did, with no t
    what counts as serious here, what to skip and what to always check.
 4. **How deep?** Say which one you picked. *Quick*, for a small, low-risk change: one read, only what you're sure of. *Normal*: everything below. *Deep*, for money, sign-in, stored data or
    when they ask: read it once for each question in step 6, starting fresh each time, or use separate agents if they agree to the extra cost. Then merge what overlaps.
-5. **The tests first.** Would they fail if the change were wrong? Turn one condition around, run them, then put it back. Still green? Name the missing test.
+5. **The tests first.** Did this change loosen an old one? Would they fail if the change were wrong? In a copy, turn one condition around and run them. Still green? Name the missing test.
 6. **Then `references/reviewer.md`:** is it the right thing, does it work, does it fit. Add `references/security.md` for outside data, sign-in, money or personal data, `references/ux.md` for a
    screen, `references/operations.md` for a build or stored data.
 7. **What could it break somewhere else?** `references/impact.md`, for shared code, a package update or a small change with a big reach.

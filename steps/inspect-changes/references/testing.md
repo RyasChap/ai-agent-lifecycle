@@ -10,6 +10,8 @@ what nobody thought to write a test for.
   your code agrees with your guess.
 - A path people can't live without, such as signing in or paying: one test from start to finish. Keep these few.
 - Test what someone would notice, not how it's built inside. Include the empty, the wrong and the not-allowed case.
+- **Found a bug they haven't asked you to fix?** Keep its test, marked as a known failure (`todo`, `xfail`), so the run stays green and the bug stays on record. Name each one in your answer.
+- **It works already?** Break the line in a copy and see the new test catch it.
 - **See it fail first.** A test that was green from the start may be testing nothing. Write it, watch it go red for the right reason, then make it pass.
 - **Take the right answer from somewhere else:** the spec, a worked example, a number you did by hand. A test that works the answer out the way the code does agrees with every mistake in it.
 - **A stand-in must behave like the real thing.** Copy its answers from a recorded reply or the docs, errors included. One you made up only proves that you agree with yourself.
@@ -50,6 +52,8 @@ This cuts repeats, never tests. Don't remove, skip or loosen one to go faster, a
 
 Don't bring a browser to something that has no web page.
 
+**Show it, don't say it.** `lifecycle tried "<what>" --run "<command>" --expect "<text>"` lets the script run it and keep the answer, and `lifecycle tried --again` repeats them all after a fix.
+
 **Takes more than one step to start?** Write down how to run and check this project once, so no session has to work it out again: `references/driving.md`. Is there one already? Follow it.
 
 **Need to know why something happens in a browser,** or what goes on underneath: requests, leaks, slow parts? `references/browser.md`, with Chrome's own tools.
@@ -58,7 +62,7 @@ Don't bring a browser to something that has no web page.
 
 The MCP server gives you a real browser to click, type and read in. Look for tools named `browser_navigate`, `browser_snapshot` and so on.
 
-**Not there?** Offer it once. It's a new outside tool, so the user decides, and it needs Node 20 or later:
+**Not there?** Playwright already in the project or on the machine? A short script does. Otherwise offer it once. It's a new outside tool, so the user decides, and it needs Node 20 or later:
 
     claude mcp add playwright -- npx -y @playwright/mcp@0.0.88 --isolated
     codex mcp add playwright -- npx -y @playwright/mcp@0.0.88 --isolated

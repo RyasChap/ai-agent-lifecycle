@@ -6,6 +6,13 @@ Reading too much costs money and buries what matters.
 job to a fresh agent and keep only its answer. Write decisions in `.ai-agent-lifecycle/`, so nobody has to read them out of the code again.
 Look things up on the map before you search: `references/map.md`.
 
+**Every turn reads the whole conversation again.** The provider keeps it ready for a while, and then a reading costs a small part of the full price. So:
+- **Don't look at something every few minutes.** Each look pays for everything said so far. Let a program wait, and wake you: `lifecycle team --watch`, `gh run watch`, a command in the background.
+- **A long pause can cost more than it saves.** In Claude Code the conversation stays ready for an hour in the main chat on a Claude plan, and 5 minutes for the agents it starts, on an API key or
+  on extra usage. After that the next turn pays full price and a bit more for all of it. Keep what has to wait short, or start fresh.
+- **Don't change the model halfway,** and add or remove tools before you begin. Both can make the next turn read everything again at full price. `/usage` shows how much came from the store.
+- **Ask a program first.** What a script, a compiler or a search can answer costs a line. What an agent reads stays in the conversation, and is paid for on every turn after it.
+
 **Starting a new session, or handing over?** Write down what's done, what's next, what you tried that didn't work, and what's still a guess. Start fresh when the talk is long and you catch yourself forgetting
 things. `lifecycle next` picks up the rest.
 

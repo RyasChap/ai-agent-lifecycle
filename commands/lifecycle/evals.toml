@@ -2,7 +2,7 @@ description = "Check that the AI in your product gives good answers"
 prompt = '''
 Use the ai-agent-lifecycle skill. Load it first if you haven't in this session.
 
-Run `lifecycle used evals` and fit what you suggest to what it says.
+Run `lifecycle used evals` along with your first other command. If it prints something, fit what you suggest to that.
 Read `references/evals.md`. Agree what a good answer is, collect real cases, and say what a run would cost. Wait for a yes before you spend anything. Report the score with how many cases and runs, and what got worse.
 
 The user said: {{args}}

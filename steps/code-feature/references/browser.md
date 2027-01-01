@@ -9,8 +9,9 @@ Needs Chrome and Node 22.12 or later. Look for tools named `take_snapshot`, `lis
     codex mcp add chrome-devtools -- npx -y chrome-devtools-mcp@1.17.0 --isolated --no-usage-statistics --no-performance-crux
 
 `--isolated` starts a clean browser that forgets everything. The other two stop it sending usage numbers and the addresses you test to Google. A new session may be needed before the
-tools show up. Never connect to the browser the user is signed in to, with `--autoConnect` or `--browserUrl`, unless they ask: you'd see everything they can. No tools and no yes? Do what you
-can with Playwright, and say what you couldn't see.
+tools show up. Never connect to the browser the user is signed in to, with `--autoConnect` or `--browserUrl`, unless they ask: you'd see everything they can. No tools and no yes? Playwright does
+most of it: `page.on('console')`, `page.on('pageerror')`, `page.on('response')`, `context.setOffline(true)`, `context.addCookies([...])` for a page behind a sign-in, and `page.ariaSnapshot()`. Say what you couldn't see: traces
+and leaks in memory.
 
 ## The round
 
@@ -26,7 +27,7 @@ Do the main task once with made-up data, and look after each step, not only at t
 Zero errors is the bar. A warning that stays has a reason written down.
 
 **Then make it hard,** with `emulate`. Put everything you want in one call: each call replaces the last one.
-- `networkConditions: "Slow 3G"` and `cpuThrottlingRate: 4`. Is there something to look at while it waits? **Double-click every button that saves, sends or pays,** then count the requests. Two of
+- `networkConditions: "Slow 3G"` and `cpuThrottlingRate: 4`. Is there something to look at while it waits? **Double-click every button that saves, sends or pays,** then count the requests and look at what was saved. Two of
   them is a bug, even if the screen looks right.
 - `networkConditions: "Offline"`, halfway through. Does it say so, and is what they typed still there when it's back?
 - `colorScheme: "dark"`, `prefersReducedMotion: "reduce"`, and `viewport: "390x844x2,mobile,touch"`.

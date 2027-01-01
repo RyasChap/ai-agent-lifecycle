@@ -12,6 +12,8 @@ metadata:
 Merging, deploying, submitting to a store and announcing are the user's call, each time. Prepare everything, then ask.
 
 **Before**
+- **What's in it?** List what changed for people since the last version: the tag, the change list, or the date it went out. Open each one in the build and reach it the way a user would. Nothing in it, or something nobody can
+  get to? Say so and stop here.
 - The whole check passed on the exact version you'll release. It already did, and nothing changed since? Then it's done. If anything changed, run all of it.
 - Checks run by themselves on every pull request, and going live is one repeatable step. If not, offer `references/pipeline.md`.
 - Test the build people will get, not the one on your machine: installed fresh, and updated from the last version.
@@ -20,7 +22,7 @@ Merging, deploying, submitting to a store and announcing are the user's call, ea
   old ones in a later release. Take a backup before touching stored data, and restore it once to be sure it works.
 - No secret is in the code or its history. If the project is on GitHub, suggest turning on secret scanning with push
   protection, and CodeQL if it covers the language. The user switches them on.
-- First release, or people's data involved? Offer a security review of the whole project first:
+- First release, or people's data involved? Ask for the pages and files that should be private while signed out, in a copy. Then offer a security review of the whole project first:
   `references/security-project.md`.
 - Going to a store? The app, the icon and the screenshots have been through `references/apps.md`.
 - Write how to undo it, and try that somewhere safe. "Roll back" isn't a plan until you know the command.
@@ -42,6 +44,7 @@ Merging, deploying, submitting to a store and announcing are the user's call, ea
 | Website or service | To a few people first, then more, or behind a switch | Turn the switch off, or put back the last version |
 | App Store or Play Store app | A test group, then a gradual rollout | You can pause but not take back an installed update. Have a fix ready to submit, or a switch in the app |
 | Library or package | A new version number that tells the truth about what breaks | Mark it as withdrawn and publish a fixed one. Never reuse a number |
+| Something people install and run themselves | A tagged version, with steps to copy their data first | You can't do it for them. Send the steps back with the update, tried on a copy |
 | Internal tool or script | Tell the people who run it | Keep the last version next to it |
 
 **A few people first.** About 5%, then 25%, 50% and everyone, with a wait at each step long enough to see trouble. Go on only if errors and speed look like before. Go back at once if errors double, data is

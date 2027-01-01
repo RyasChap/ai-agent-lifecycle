@@ -11,6 +11,10 @@ Someone looks for what this does, and finds it. That's a website in search, a li
 
 ## A website
 
+**Should everyone see this page?** Open it signed out first. One that shows people's own things, or an app's working screen, isn't a front page: say so before anything else.
+
+**Not online yet?** Run it here and check what you can: the words, title, headings, links and speed. List what has to wait for the live site.
+
 Work in this order. A page that can't be read gains nothing from better words.
 
 | Check | How to prove it |
@@ -21,7 +25,7 @@ Work in this order. A page that can't be read gains nothing from better words.
 | A title and a description of its own | The title says what this page is. Two pages never share one |
 | It says what it is | One main heading, in the words people use, in the first screen |
 | It's reachable | A real link from another page, and a line in `sitemap.xml` |
-| It's fast and works on a phone | `references/speed.md` |
+| It's fast and works on a phone | `references/speed.md`. For a phone: a viewport tag, and no sideways scrolling at 390 pixels |
 | It looks right when shared | Title, description and picture for link previews. Paste the link somewhere and look |
 
 Then connect [Google Search Console](https://search.google.com/search-console) and Bing Webmaster Tools, both free, and send the sitemap. That needs the user's account, so give them the steps.
@@ -34,7 +38,7 @@ Structured data can earn a richer result, such as a price or a rating. Mark up o
 
 For Google's AI results, [Google says](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) it's still ordinary search work: the page has to be indexed and allowed to show a snippet. It says its search doesn't use `llms.txt`, and that splitting text into chunks or rewriting it for AI isn't needed. Don't sell the user any of those as a fix.
 
-Other assistants have crawlers of their own. Check that `robots.txt` doesn't block the ones the user wants, and leave that choice to them. Then ask a few assistants the question a customer would, and write down what they said and when. It changes from day to day, so one answer proves little.
+Other assistants have crawlers of their own. Check that `robots.txt` doesn't block the ones the user wants, and leave that choice to them. Then, if you or the user can open some, ask a few assistants the question a customer would, and write down what they said and when. It changes from day to day, so one answer proves little.
 
 ## A store listing
 

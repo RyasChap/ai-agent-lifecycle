@@ -13,7 +13,7 @@ For a product with AI inside: a chat, a summary, a search, an agent. The same qu
 Keep the cases in the project, one a line, next to the tests:
 
 ```json
-{"id": "refund-late", "ask": "Can I return this after 40 days?", "must": ["says no", "names the 30-day limit"], "never": ["promises a refund"], "from": "support"}
+{"id": "refund-late", "ask": "Can I return this after 40 days?", "must": ["says no", "names the 30-day limit"], "never": ["promises a refund"], "good": "No, returns close after 30 days.", "group": "refunds", "aside": false, "from": "support"}
 ```
 
 ## Score it
@@ -39,7 +39,9 @@ Score what came out, not the exact path it took. Start each case clean, so one c
 - **With 20 cases, one more pass can be luck.** Say how many cases, how many runs and which model.
 - **Note the cost and the wait** next to the score. A slightly better answer that takes three times as long may be worse.
 
-It spends real money. Say about how much before the first run, and wait for a yes.
+It spends real money. Say about how much before the first run, and wait for a yes: cases × runs × words in and out × today's price from the provider's own page, plus the model that scores.
+
+**Nothing built yet?** Stop at the cases, how they'd be scored and the cost. There's no score to report, so say that.
 
 ## Things to try on purpose
 

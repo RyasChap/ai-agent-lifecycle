@@ -185,6 +185,7 @@ SWAPS = {
     ],
     R + "testing.md": [
         ("`npx playwright test --last-failed`", "Playwright's `--last-failed`"),
+        ("**Show it, don't say it.** `lifecycle tried[...]repeats them all after a fix.\n\n", ""),
         ("only the tests for what you changed. `lifecycle map <file>` names them.", "only the tests for what you changed. The map names them."),
         ("- **The full check is slow?** Set `fast` in `.ai-agent-lifecycle/config.json`. `lifecycle check --fast` is enough for a review, and the full one runs at the end.",
          "- **The full check is slow?** Agree on a quick part of it. That's enough for a review, and the full one runs at the end."),
@@ -197,7 +198,7 @@ SWAPS = {
         ("`lifecycle guard` lists that, and it needs a reason like any other skip.", "Look for that: it needs a reason like any other skip."),
     ],
     R + "understand.md": [
-        ("`lifecycle map <feature or file>`, then `graphify outline` and `graphify callers` if there's a code map. They say where to look.", "Search `.ai-agent-lifecycle/map/` for the feature or the file, if there is one. It says where to look."),
+        ("`lifecycle map <feature or file>`, then `graphify outline` and `graphify callers` if there's a map of the code. They say where to look. None? Search.", "Search `.ai-agent-lifecycle/map/` for the feature or the file, if there is one. It says where to look."),
     ],
     R + "validate.md": [
         ("Then, for each file:\n   `reviews add <file> --app \"<name>\" --source \"<link or export name>\"`", "Give each review a number, and note which app and file it came from."),

@@ -35,6 +35,7 @@ Then open the code: the map says where to look, never how it works.
     - Uses: Customer
     - Also called: purchase, buy flow
     - Rule: an order is never charged twice, even if the button is pressed twice
+    - Try: `npm run drive -- checkout` prints "paid". By hand: Cart, Pay, test card. Then the order is in the list
     - Help: a declined card says why, and the order stays in the cart. Refunds: help page, "Get a refund"
 
 - **A feature is something a person would name**, not a folder or a layer. "Checkout", not "controllers". A small app has 5 to 10, a big one
@@ -50,6 +51,7 @@ Then open the code: the map says where to look, never how it works.
 - **Rule** is what must stay true and the code can't tell you. Two or three. Ask the user, or find it in a test, a bug or a decision. Never
   invent one. Write it so it can be true: "never lost, whatever happens" can't be kept, and every review will find a case. "Survives a reload and a
   closed tab" can.
+- **Try** is how to use it and see that it works, by the names people see. Best with a command. How to start the project: `references/driving.md`.
 - **Help** is what gets someone unstuck: what they'll ask most, and where the answer is. In the screen itself beats a help page. `Help: none needed, <why>` is
   fine. Write it while you build, not after launch.
 - Leave out how it works, file lists and anything the code already says. Those go stale, and make an agent slower without helping it.

@@ -4,9 +4,9 @@ description: >
   The whole software development lifecycle (SDLC) for coding agents, from first idea to after launch: validate an
   idea against rivals and their bad reviews, scope, design (mockups, diagrams), architect, code, inspect, release (CI/CD, deployment) and monitor, plus a
   committee for hard choices and a map of the features. Use to build something end to end, take it to production, learn from a launch, find bugs,
-  to track the work on a GitHub sprint board, or run a team of agents. Also for one job on its own: interview; reverse engineer a product; get app reviews out of a store; choose a host or database; plan; test;
+  to track the work on a GitHub sprint board, or run a team of agents. Also one job on its own: interview; reverse engineer a product; get app reviews out of a store; choose a host or database; plan; test;
   review a pull request; debug; simplify; speed, or whether a benchmark is right; security, or whether a package is safe; accessibility; what a page requests; how code works, or why something was decided;
-  a page that looks AI-made; Apple's and Google's app rules; Salesforce or Shopify work; docs; standards; SEO; pricing and payments; evals for AI features. Not for quick questions, or small edits.
+  a page that looks AI-made; Apple's and Google's app rules; Salesforce or Shopify work; docs; standards and lint rules; SEO; pricing and payments; evals for AI features. Not for quick questions or small edits.
 license: MIT
 ---
 
@@ -44,10 +44,11 @@ what else could break. No map yet? Write the file for the feature you're about t
 
 5. **Code.** Make the smallest change that fully works: reuse what the project has, then the standard library, then
    what's installed. Reach every caller it affects. Write a test that would have caught the problem. Read
-   `references/code.md` for a bug or code you don't know, `references/shaping.md` before a new part, `references/testing.md` for tests, `references/screens.md` for screens, `references/restyle.md` to change how one feels, `references/apps.md` if they belong to an iPhone, iPad, Mac or Android app, and
+   `references/code.md` for a bug or code you don't know, `references/guardrails.md` to let types and lint rules catch it, `references/shaping.md` before a new part, `references/testing.md` for tests, `references/screens.md` for screens, `references/restyle.md` to change how one feels, `references/apps.md` if they belong to an iPhone, iPad, Mac or Android app, and
    `references/speed.md` for speed, and `references/accessibility.md` for any screen people will use. AI inside the product? `references/evals.md`. Payments? `references/pricing.md`. When output gets long, or you hand over to a new session: `references/context.md`.
 6. **Inspect.** First use it yourself, then the script, then people.
-   - Try it the way a person would, and write down what you saw: `lifecycle tried "<what you did>" --saw "<what happened>"`. In a browser, that's Playwright: `references/testing.md`. What happens underneath, such as requests, leaks and slow parts: `references/browser.md`.
+   - Use it the way a person would, and show that each "done" point works: `lifecycle tried "<what you did>" --run "<command>" --expect "<text>" --done 1`, or `--saw "<what happened>"` for what only eyes can judge.
+     Takes more than one step to start? Write down how once: `references/driving.md`. After a fix, `lifecycle tried --again` repeats the commands. In a browser, that's Playwright: `references/testing.md`. What happens underneath, such as requests, leaks and slow parts: `references/browser.md`.
    - While you work, run only the tests for what you changed. Then `lifecycle check` runs the full check, once. If this version already passed, it costs nothing. It failed? Rerun only
      what failed and what the fix touches, then check once more. Never repeat a test on code that already passed it: `references/testing.md`.
    - `lifecycle guard` lists tests or checks you made weaker. Undo each, or give a reason the user will see.
@@ -151,6 +152,7 @@ they ask. It may be a whole team's project. No config means `check`, `guard` and
 | Decide a price, or take payments | `references/pricing.md` |
 | Write or check the docs | `references/docs.md` |
 | Agree what good enough means | `references/standards.md` |
+| Stop the same mistake from coming back: types, lint rules, a stricter compiler | `references/guardrails.md` |
 | Look inside a web page: requests, errors, leaks | `references/browser.md` |
 | Branches, commits, versions, a change list | `references/git.md` |
 | Plan a sprint, see velocity, or say when it will be done | `references/board.md` |

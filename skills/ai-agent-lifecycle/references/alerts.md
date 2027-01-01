@@ -4,6 +4,9 @@ An alert means someone should stop what they're doing. Everything else goes on a
 
 ## Start with three
 
+They're for something you run. People run it themselves? You can't watch their machine, and shouldn't. Give them one clear line in the log for each failure, a check they can switch on for "it's down", and a link to report
+a problem.
+
 | Alert | Start with | Why |
 |---|---|---|
 | **It's down** | The main page or a real check fails twice in a row, from outside | You hear about it even when the server can't speak |

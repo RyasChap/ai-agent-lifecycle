@@ -4,14 +4,15 @@ The plan as cards on a GitHub board, so the user can see from their phone what's
 source: the spec says what they want, `.ai-agent-lifecycle/plan.md` splits it into pieces, and each piece is a card.
 
 **Offer it once,** when the plan has more than three pieces, several agents will work, or the user asks for a sprint board. A no is final, and
-everything works without it.
+everything works without it: `lifecycle used --no board` remembers it.
 
 **They already plan in Jira, Linear, Asana or ClickUp?** Read `references/jira.md`, `references/linear.md`, `references/asana.md` or `references/clickup.md` for how to start one there. What follows here about cards, sprints and dates is the same.
 
 **Before you start one**
-- There's a spec they said yes to, and a plan with small pieces. No spec? `references/interview.md`. No plan? `references/architect.md`.
+- There's a spec they said yes to, and a plan with small pieces. No spec? `references/interview.md`. No plan? `references/stories.md`. No `.ai-agent-lifecycle/config.json`? `lifecycle init`.
+- The project is on GitHub. It isn't? Say what the board would hold, and that putting it there comes first.
 - `gh` is signed in and may use boards: the user runs `gh auth refresh -s project` once.
-- Each piece becomes an issue, with its story, its "Done", the engineer's notes and its points: `references/stories.md`. In a public project anyone can read those, so keep names, keys and private plans out.
+- Each piece becomes an issue, with its story, its "Done", the engineer's notes and its points: `references/stories.md`. In a public project anyone can read those, so keep names, keys, private plans and security holes that are still open out.
 - Run `lifecycle board --start`. It says what it will make and where. Show the user that, and add their answer:
 
       lifecycle board --start --go "<their words>"

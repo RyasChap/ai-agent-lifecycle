@@ -1,5 +1,7 @@
 # Knowing when it breaks
 
+**People run it on their own machines?** Only 3 and 8 apply, and "They're for something you run" in `references/alerts.md`.
+
 Set this up before the first release, and for anything whose failure would hurt someone. The goal: you hear about it before a user has to tell you.
 
 1. **Start with the questions.** What would you ask at 3 a.m.? "Can people sign in?" "Are payments going through?" Write two to four. If a log or a number

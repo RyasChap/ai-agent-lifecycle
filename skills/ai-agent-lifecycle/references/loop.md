@@ -26,8 +26,8 @@ the feature names, and carry on. Ask about all of them together at the end.
 **A branch for each piece.** Start from the main branch if `lifecycle next` says the pieces don't touch each other. Otherwise start from the piece before, and say so
 in the pull request. Several agents at once: `references/team.md`.
 
-**Something keeps going wrong in the same way?** Fix the cause, not just this case: a missing test, a rule on the feature map, or a line
-in the project's own instructions. Then the next round can't repeat it.
+**Something keeps going wrong in the same way?** Fix the cause, not just this case: a type, a lint rule, a missing test, and only then a line in the project's own instructions
+(`references/guardrails.md`). Then the next round can't repeat it, and nobody spends tokens finding it again.
 
 ## Keeping it going
 
