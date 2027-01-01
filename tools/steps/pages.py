@@ -19,7 +19,7 @@ STEPS = {
         about="Decide what to draw or write down before building, then make it: a mockup to open in the browser, a diagram, docs, or none. Also restyles a screen, removes the AI-made look and makes "
               "product pictures. Use for \"mock this up\", \"design this screen\", \"make it bolder\", \"it looks AI-generated\", UI and UX design, or a landing page.",
         start="",
-        guides="screens showcase motion restyle docs tools apps accessibility-fixes accessibility", scripts="looks.mjs accessibility.mjs"),
+        guides="screens showcase launch-video motion restyle docs tools apps accessibility-fixes accessibility", scripts="looks.mjs accessibility.mjs"),
     "architect-system": dict(
         guide="architect",
         about="Plan how something gets built before writing it: the parts, where the data lives, what can fail, what an attacker would try, and small pieces in the right order, riskiest first. "
@@ -32,14 +32,14 @@ STEPS = {
         about="Build one small working piece with a test that would have caught the problem: understand the code first, reach every caller, and write less. Use to add a feature, fix a bug, change code you don't know, "
               "refactor safely, simplify, make it faster, or write tests that prove something.",
         start="One piece at a time. No plan? Say in a line what \"done\" looks like, something a person can watch happen, and build that. A screen: `references/screens.md`. An API others will call: `references/api.md`. AI inside the product: `references/evals.md`. A new package: `references/packages.md`.",
-        guides="testing guardrails fix hard-bugs git halfway impact patterns refactor shaping simplify understand browser screens security-fixes speed-fixes accessibility-fixes packages accessibility speed numbers api moving evals connect",
+        guides="testing playwright guardrails fix hard-bugs git halfway impact patterns refactor shaping simplify understand browser screens security-fixes speed-fixes accessibility-fixes packages accessibility speed numbers api moving evals connect",
         scripts="looks.mjs accessibility.mjs speed.mjs"),
     "inspect-changes": dict(
         guide=None,  # its text is step 6 of the full skill
         about="Prove a change works before it's merged. Runs the full check once, finds tests that were weakened or skipped to get a pass, runs the new tests on the old code to see if they prove anything, tries it by hand, "
               "then has fresh agents review it for correctness, security, UX and operations. Use for \"review this PR\", code review, security review, \"is this ready to merge?\", or checking an AI agent's work.",
         start="",
-        guides="review reviewer security ux operations support testing guardrails browser driving halfway impact attack security-project accessibility fix hard-bugs map design stories standards "
+        guides="review reviewer security ux operations support testing playwright guardrails browser driving halfway impact attack security-project accessibility fix hard-bugs map design stories standards "
                "security-fixes accessibility-fixes packages checks/personal checks/ai checks/data checks/local checks/secrets checks/web",
         scripts="lifecycle.py looks.mjs accessibility.mjs"),
     "release-safely": dict(
@@ -47,7 +47,7 @@ STEPS = {
         about="Get something live with a way back: checks before release, CI/CD, a rollout to a few people first, what to watch, the number that means stop, and an undo you've tried. Use for \"deploy this\", \"ship it\", "
               "\"set up CI/CD\", an App Store or Google Play launch, a version number and changelog, a staged rollout, or a launch checklist.",
         start="",
-        guides="alerts apps git pipeline rollout security-project security attack operations halfway reviewer ux support watching logs outage seo moving tracking security-fixes packages checks/personal checks/ai checks/data checks/local checks/secrets checks/web"),
+        guides="alerts apps store git pipeline rollout security-project security attack operations halfway reviewer ux support watching logs outage seo moving tracking security-fixes packages checks/personal checks/ai checks/data checks/local checks/secrets checks/web"),
     "monitor-launch": dict(
         guide="monitor",
         about="Find out how a launch really went and what to do next: what broke, what people say in reviews and support messages, and what they really do. Use after a release, for \"did it work?\", "
@@ -102,7 +102,7 @@ The steps are Validate, Scope, Design, Architect, Code, Inspect, Release and Mon
 OWN = {
     "committee": [("is on the list under\n\"Deciding without stopping\" in `SKILL.md`, and", "touches\nmoney, sign-in, personal data or deleting things, and")],
     "design": [("Note each one in the task, made or skipped, with the reason:", "Tell the user about each one, made or skipped, with the reason:"), ("note in the task that it was their choice.", "don't change it back later.")],
-    "pipeline": [("- **By hand:** `/lifecycle:review` before each merge.", "- **By hand:** ask for a review before each merge."), ("the same `REVIEW.md` as this plugin.", "the same `REVIEW.md` as AI Agent Lifecycle.")],
+    "pipeline": [("- **By hand:** `/lifecycle:review` before each merge.", "- **By hand:** ask for a review before each merge.")],
     "tracking": [("This version of AI Agent Lifecycle is only guides. No program runs, counts or stops anything, so", "No program keeps track of this for you, so"),
                  ("developer, same session, not independent: approve", "developer, fresh agent: approve"),
                  ("Take the seats yourself, one after the other. Small, and not high risk? One read of the change that covers every seat. High risk, or 5 points and up? A read of its own for each seat, from the start, and suggest an independent review.",

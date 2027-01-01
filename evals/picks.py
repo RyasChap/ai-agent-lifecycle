@@ -45,11 +45,11 @@ def problems():
     for g in sorted(wanted):
         if not os.path.exists(os.path.join(SKILL, "references", g + ".md")):
             bad.append("There's no guide called " + g)
-        elif "references/%s.md" % g not in skill:
+        elif "references/%s.md" % g not in skill and "`%s`" % g not in skill:
             bad.append("SKILL.md never names %s, so an agent can't choose it" % g)
     table = skill.split("## One job on its own", 1)[1].split("\n## ", 1)[0]
-    for g in re.findall(r"references/([\w-]+)\.md", table):
-        if g not in wanted:
+    for g in [x for x in re.findall(r"`([\w-]+)`", table) if os.path.exists(os.path.join(SKILL, "references", x + ".md"))]:
+        if g not in wanted and g != "alone":
             bad.append("Nobody asks for " + g)
     if len(about()) > 1024:
         bad.append("The description is %d characters, and agents take 1024" % len(about()))

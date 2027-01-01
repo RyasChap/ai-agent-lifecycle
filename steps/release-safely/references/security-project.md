@@ -6,7 +6,7 @@ code, or when the user asks. Read only: report first, and fix only what the user
 1. **Draw the map.** Ways in, what's valuable, who may do what, what it talks to. One page. Compare with
    `.ai-agent-lifecycle/threats.md` if there is one, and say what it misses.
 2. **Run the scanners the project already has,** and any of these already on the machine. Don't install or upload anything
-   without asking. A scanner's silence isn't proof, and its findings need checking.
+   without asking. Check what they find. Silence isn't proof.
    - Secrets, including old commits: `gitleaks` or `trufflehog`
    - Known holes in packages: `npm audit`, `pip-audit`, `cargo audit`, `osv-scanner`. What to do with the list: `references/packages.md`
    - Code patterns: `semgrep`, or CodeQL results if the project has them

@@ -1,10 +1,10 @@
 # Going live a few people at a time
 
-If something is wrong, 5% of people see it for an hour, not everyone for a night. Use it for anything that touches money, sign-in, stored data or a busy page. A tiny site with a few visitors
+Use it for anything that touches money, sign-in, stored data or a busy page. A tiny site with a few visitors
 a day can't learn much from 5% of them: release, look for yourself, and keep the way back ready.
 
 **Fewer than about 100 people, or they install it themselves?** Percentages tell you nothing. Count people: you, then two you can phone, then a few more, then the rest. Go on when each one says the main task works and
-nothing is missing. One lost or leaked thing stops it. They copy their data first. No numbers yet? Write "none", and don't fill the table with guesses.
+nothing is missing. One lost or leaked thing stops it. They copy their data first. No numbers yet? Write "none".
 
 **A fix for an open security hole doesn't wait.** Try it yourself, then send it to everyone at once.
 
@@ -24,7 +24,7 @@ A switch hides a feature. It isn't a lock: the server still checks who may use i
 Checked December 2026. Read the current docs before you rely on it.
 - **Vercel:** Rolling Releases, on Pro and Enterprise. Turn on Skew Protection too, so an open page keeps talking to its own version. Instant Rollback takes it back.
 - **App Store:** a phased release goes 1, 2, 5, 10, 20, 50 and 100% over seven days, for people with automatic updates. You can pause for 30 days in total. Anyone can still get it by hand.
-- **Google Play:** you raise the share yourself, and nothing happens until you do. Halting keeps new people from getting it. It works for updates, not for the very first release.
+- **Google Play:** you raise the share yourself, and nothing happens until you do. Halting keeps new people from getting it. Updates only, not the first release.
 - **Your own server:** the load balancer's weights, or a switch with a percentage.
 
 ## The plan
@@ -42,10 +42,10 @@ Fill this in before you start, and show it to the user. Their yes covers these s
 **Stop list,** at any step and without discussion: wrong or lost data, someone sees another person's things, payments wrong, sign-in broken.
 
 - **Compare new with old at the same hour,** not today with yesterday. So every log line, error and event has to carry the release or the state of the switch.
-- **Enough to count.** No errors in 40 visits says nothing about something that hits one in 200. Wait for the number, not only the clock.
+- **Enough to count.** No errors in 40 visits says nothing about something that hits one in 200.
 - **The same person stays on the same side,** on every page and device where they're signed in.
 - **Data goes both ways.** What the new version saves, the old one has to be able to read, or taking it back loses people's work. Change stored data in steps: `references/moving.md`.
 - **Taking it back is a decision made now.** The person watching doesn't have to ask. Try it once before step 1, and note how long it took.
 - **Not on a Friday evening,** or right before nobody will be looking.
 
-Record it with `lifecycle release`, with the numbers from the table in `--watch`. Afterwards, delete the switch. An old switch is a second program that nobody tests.
+Record it with `lifecycle release`, with the numbers from the table in `--watch`. Afterwards, delete the switch.

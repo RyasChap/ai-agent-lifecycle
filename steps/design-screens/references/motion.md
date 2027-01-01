@@ -26,4 +26,4 @@ well-made moment beats ten sections sliding in. Never make anyone wait for an an
 
 **Check it** by filming it, or taking a screenshot every 50 to 100 ms, and looking at each one. Jumps, flashes, text that stretches and
 things that overlap for a moment show up there and not in a single screenshot. Then watch it five times in a row. If you're tired of
-it, so is everyone else. Making a video? `references/showcase.md`.
+it, so is everyone else. Making a video? `references/launch-video.md`.

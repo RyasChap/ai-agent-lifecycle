@@ -1,8 +1,6 @@
 description = "The project's memory: its features, their code, data and rules, and a map of the code"
 prompt = '''
-Use the ai-agent-lifecycle skill. Load it first if you haven't in this session.
-
-Run `lifecycle used map` along with your first other command. If it prints something, fit what you suggest to that.
+Read `references/alone.md` in the ai-agent-lifecycle skill's folder and the guides you need below, and run `lifecycle used map`, in one go.
 Read `references/map.md`. If the user names a feature or a file, look it up with `lifecycle map <name>` and answer from that and the
 code. If there's no map, make one and show the user the features and rules before you rely on it. If there is one, run
 `lifecycle map --check` and `lifecycle map --suggest`, and fix what's no longer true. Is graphify installed? Then `lifecycle map --code` for the code itself too.

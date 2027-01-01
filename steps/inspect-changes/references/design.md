@@ -1,7 +1,6 @@
 # What to draw or write down
 
-Make something only if a person will use it to decide, build or run this change. A picture nobody needed is one
-more thing to go out of date. For each kind, answer the question. If the answer is no, skip it and say why.
+Make something only if a person will use it to decide, build or run this change.  For each kind, answer the question. If the answer is no, skip it and say why.
 
 | Kind | Make it when | Skip it when |
 |---|---|---|
@@ -10,14 +9,10 @@ more thing to go out of date. For each kind, answer the question. If the answer 
 | Diagram | Three or more parts talk to each other, data changes state, or the order of events matters and is hard to follow in words | One file or one straight path. A sentence explains it |
 | Docs | Someone outside this change has to do something differently: a new command, setting, API, setup step or data format | Nothing changes for the people who use or run it |
 
-A Python console app: no mockup. It may need docs, because its commands are what people see. An app with a new
-settings screen: a mockup, and a diagram only if saving those settings involves several parts. A bug fix: usually none.
-
 **The user's word wins.** If they ask for one or say to leave one out, do that and record it with `--owner`.
 
-**Mockup.** Read the full skill's `screens` guide first. For a new kind of screen, look at how three to five good products do it: "Looking at other products" in
-the full skill's `tools` guide. One self-contained HTML file, or the project's own design tool. Use the project's real colours, type and
-parts. If it has none yet, offer two or three directions. Show the normal state, plus empty and error if they differ. Show it to the user and wait for a yes before
+**Mockup.** Read the full skill's `screens` guide first. **Look at real products before you draw,** two to five that do this well: "Looking at other products" in the full skill's `tools` guide. Name them to the user, with what you take from each. The script asks for it too. One self-contained HTML file, or the project's own design tool. Use the project's real colours, type and
+parts. A new product with no look yet? Offer two or three directions. Show the normal state, plus empty and error if they differ. Show it to the user and wait for a yes before
 building a new screen: changing a picture is cheaper than changing an app. Never present it as the working app.
 
 **Product picture or demo.** Read the full skill's `showcase` guide.
@@ -33,7 +28,7 @@ example you ran. Write it after the code works, so it describes what was built.
 
 Keep files where the project keeps such things, or in `docs/design/`. Record each one:
 
-    lifecycle design mockup --make docs/design/settings.html --why "new settings screen"
+    lifecycle design mockup --make docs/design/settings.html --why "new settings screen" --studied "<product>: <what you take>" --studied "<another>: <what>"
     lifecycle design diagram --skip "one screen talking to one file"
     lifecycle design rest --skip "nothing changes for people who run it"
 

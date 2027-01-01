@@ -27,10 +27,11 @@ const PAGES = {
   '/good': '<!doctype html><html lang="en"><title>Good</title><h1>Hello</h1><button id="b" onclick="this.textContent=1">Go</button>',
   '/slow': `<!doctype html><html lang="en"><title>Slow</title><script src="/big.js"></script><div id="late"></div><h1>Hello</h1><button id="b" onclick="${wait}this.textContent=1">Go</button>
     <script>setTimeout(() => { late.style.height = '300px'; }, 100)</script>`,
+  '/each': `<!doctype html><html lang="en"><title>Each</title><h1>Hello</h1><script>(async () => { for (let i = 0; i < 60; i++) await fetch('/item?' + i); })()</script>`,
   '/big.js': `/*${big}*/`,
 };
 const server = createServer((q, a) => {
-  const page = PAGES[q.url];
+  const page = q.url.startsWith('/item') ? '{}' : PAGES[q.url];
   if (!page) return a.writeHead(q.url === '/favicon.ico' ? 204 : 404).end();
   a.writeHead(200, { 'Content-Type': q.url.endsWith('.js') ? 'text/javascript' : 'text/html' }).end(page);
 });
@@ -76,6 +77,9 @@ for (const key of ['main', 'jump', 'tap', 'script', 'all']) assert.equal(rows[ke
 assert.ok(rows.tap.results[1].middle >= 60, 'the 60 ms of work shows');
 const same = JSON.parse((await speed(`${at}/good`, `${at}/good`, '--runs', '5', '--full-speed', '--json')).out);
 assert.deepEqual(same.rows.map((r) => r.verdict).filter((v) => v !== 'no clear difference'), []);
+// A page that asks again for every item shows its heading just as soon, so the other two rows have to say it.
+const each = Object.fromEntries(JSON.parse((await speed(`${at}/good`, `${at}/each`, '--runs', '5', '--full-speed', '--json')).out).rows.map((r) => [r.key, r.verdict]));
+assert.deepEqual([each.last, each.asked], ['worse', 'worse']);
 const over = await speed(`${at}/slow`, '--runs', '1', '--max-jump', '0.1', '--max-script', '100');
 assert.equal(over.status, 1, over.out);
 assert.match(over.out, /What moved/);

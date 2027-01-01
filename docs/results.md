@@ -338,19 +338,22 @@ one message at a time. That hasn't been done yet.
 `python3 bench/cost.py --ref <older commit>`, comparing 0.48.0 with 0.50.0. It counts the command, and the pages it always sends the agent to, as characters divided by four. Guides read only for some cases, the project's code
 and the answers aren't in it.
 
-| | 0.48.0 | 0.50.0 |
-|---|---|---|
-| All 43 commands, once each | 223,417 | 131,535 |
-| Fix a bug | 4,463 | 1,399 |
-| Review a change | 4,852 | 1,777 |
-| What's next? | 3,876 | 803 |
-| Code | 3,903 | 4,146 |
-| Run a team | 5,250 | 6,252 |
+| | 0.48.0 | 0.50.0, first version | 0.50.0 |
+|---|---|---|---|
+| All 43 commands, once each | 225,302 | 133,655 | 66,590 |
+| Fix a bug | 4,424 | 1,361 | 991 |
+| Review a change | 4,808 | 1,733 | 1,308 |
+| What's next? | 3,851 | 779 | 409 |
+| Code | 4,667 | 4,974 | 1,221 |
+| Run a team | 5,208 | 6,209 | 2,241 |
 
 **In every session, used or not:** the descriptions of the skill and of `update`, about 290 tokens with their names. The other 42 commands cost nothing until you type them. The eight single steps together would be about 830, so install the full
 skill if you want more than two or three. A test fails if any of these grow.
 
-Commands for one job read a short page now, not the whole skill. Code and Team went up, because they gained compiler checks and a way to unblock an agent.
+Every command reads a short page now, not the whole skill, and a guide holds only what most runs need. The rest moved to pages that are opened when they're called for. All three versions are counted by the same rule, which is a little wider than the one used before.
+
+**That's the instructions, not the whole run.** Most of a run is the project's code, the tools and the answer. In six pairs of runs on the same app (section 16), an agent ended with about 108,200 tokens behind it on average in the first version and 99,700 after the
+cut: 8 percent less, in 79 steps instead of 87. Both numbers include what the agent program itself loads before it starts.
 
 **A failed type check.** A TypeScript run with 204 mistakes is about 3,800 tokens. The last lines, which the script used to show, are about 760 and name a few. The new summary names every kind of mistake, where it starts and how
 often it comes back. It's shorter too. For Ruff, whose own output is already short, it saves nothing.
@@ -373,5 +376,11 @@ should find before the first run.
 - **A rough message,** tried twice. One held four wishes and two limits in one breath, the other a single slow page. Both agents found the problem's proper name, kept every wish and limit, and asked nothing they could look up. The first was close to an example in
   our own guide, so it was an easy test. A clear request right after went straight through.
 
-**What this doesn't show.** It's one run of each, on one small app, by the same model that wrote the guides, and I planted the mistakes and marked the answers. Only seven commands were run again after the fixes. Loop was used only inside the team. Nothing was released, and no outside service
+- **Again, after the cut.** When the instructions were halved, two copies of the app got the same requests: one with the longer version, one with the shorter. 20 commands ran on both, and the other 23 on the short one only. Both found the same serious mistakes in
+  the code, the page, the README and the branch, in different words. The short one lost one thing: Inspect had no route for a project that isn't set up. It has one now, and that run was repeated. The repeat found the mistakes, and asked before it committed.
+- **Found in the same runs:** the speed script saw no difference after a fix that took a page from 8 seconds to under one, because it stopped counting when the first words showed. It counts requests and the time of the last one now.
+- **A mockup needs real products.** `lifecycle design mockup` refuses until two are named with what was taken from each, or a reason not to.
+- **Still open:** Team needs a tool that can start other agents. Without one, a single agent builds the pieces in turn and nobody independent checks them. Two pieces whose features lean on each other are never handed out together, and the script doesn't say that's why.
+
+**What this doesn't show.** It's one run of each, on one small app, by the same model that wrote the guides, and I planted the mistakes and marked the answers. Few commands were run again after the last fixes. Loop was used only inside the team. Nothing was released, and no outside service
 was connected.

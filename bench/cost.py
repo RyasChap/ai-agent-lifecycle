@@ -5,7 +5,8 @@
     python3 bench/cost.py --ref <commit>   the same, next to an older version
     python3 bench/cost.py --wait           what waiting costs: looking every few minutes, or being woken
 
-Tokens are estimated as characters / 4. It counts the command, the page it opens with and every guide it names, apart from what those guides name in turn.
+Tokens are estimated as characters / 4. It counts the command, the page it opens with and every guide it names, apart from what those guides name in turn. A step's command
+counts that step's guide even where an older version only named it in SKILL.md. Of the guides for Jira, Linear, Asana and ClickUp, only the longest counts, because nobody needs two.
 """
 import argparse
 import os
@@ -15,6 +16,7 @@ import subprocess
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 SKILL = "skills/ai-agent-lifecycle/"
 # Anthropic's prices next to plain input, read on December 31, 2026: platform.claude.com/docs/en/build-with-claude/prompt-caching
+BOARDS = ("jira.md", "linear.md", "asana.md", "clickup.md")
 WRITE = 1.25  # into the cache for 5 minutes. For an hour it's 2
 READ = {"Opus 5.6, Sonnet 5.6": 0.05, "Fable 5.2": 0.025, "older models": 0.1}
 
@@ -36,11 +38,16 @@ def loads(name, ref=None):
     first = re.search(r"skills/ai-agent-lifecycle/([\w/-]+\.md)", text)
     paths.add(SKILL + first.group(1))
     paths |= {SKILL + x for x in re.findall(r"`(references/[\w/-]+\.md)`", text)}
-    return paths
+    step = re.search(r"Do the \*\*(\w+)\*\* step", text)
+    if step and read(SKILL + "references/%s.md" % step.group(1).lower(), ref):
+        paths.add(SKILL + "references/%s.md" % step.group(1).lower())
+    boards = sorted((p for p in paths if p.rsplit("/", 1)[1] in BOARDS), key=lambda p: len(read(p, ref)))
+    return paths - set(boards[:-1])
 
 
 def tokens(paths, ref=None):
-    return sum(len(read(p, ref) or "") for p in paths) // 4
+    """Without a command's own settings at the top: the agent doesn't get those."""
+    return sum(len(re.sub(r"\A---\n.*?\n---\n", "", read(p, ref) or "", flags=re.S) if p.startswith("commands/") else read(p, ref) or "") for p in paths) // 4
 
 
 def table(ref):

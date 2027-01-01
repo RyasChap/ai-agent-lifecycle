@@ -11,7 +11,7 @@ For "I have an idea, sort of". The goal is one version worth checking, not a lis
    - done by hand for ten people first, with nothing built
 
    Is there a project already? Read it first, so the takes fit what's there.
-3. **Let them react,** if they're there to talk. Which one has something, even if it's wrong? Their "yes, but" tells you more than a vote. Otherwise go on.
+3. **Let them react,** if they're there to talk. Which one has something, even if it's wrong?
 4. **Bring it down to two or three real directions.** For each: who wants it and how badly, what it costs to build, why they'd leave what they use now, and what has to be
    true for it to work. Say what's weak about each one, including the one they love.
 5. **Recommend one,** and give the cheapest way to find out if you're wrong: five conversations, a page with a button, a version done by hand.

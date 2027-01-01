@@ -1,9 +1,8 @@
 # Let the code stop the mistake
 
-An agent learns a project from the few files it opens, and copies the nearest example. So the code itself is the memory every agent reads, whether or not it reads anything you wrote. A bad
-pattern left in one file turns up in ten. And the cheapest reviewer is a machine: a compiler or a linter reads everything, every time, for no tokens, and says the line.
+An agent copies the nearest example, so the code itself is the memory every agent reads, and a bad pattern in one file turns up in ten. A compiler or a linter reads everything, every time, for no tokens.
 
-**The pyramid, cheapest first.** Put every rule and every lesson as high as it will go. Only what can't be held there moves down one.
+**The pyramid, cheapest first.** Put every rule and every lesson as high as it will go.
 
 | | Holds | Costs |
 |---|---|---|
@@ -13,12 +12,9 @@ pattern left in one file turns up in ten. And the cheapest reviewer is a machine
 | 4. Written rules: `AGENTS.md`, skills, guides | What nothing above can hold, such as a reason or a taste | Tokens in every session, and someone has to remember |
 | 5. A reviewer, then a person | Judgement: is it the right thing? | The most, every time |
 
-Going down a level? Say in a few words why the one above can't hold it.
-
 ## Work with the compiler, not around it
 
-- **Changing what something takes or gives back?** Change the type first, then run the type check. It lists every place that has to follow. That's surer than a search, and you open only those
-  files. Names in quotes, settings and templates it can't see: search for those.
+- **Changing what something takes or gives back?** Change the type first, then run the type check. It lists every place that has to follow. Names in quotes, settings and templates it can't see: search for those.
 - **After each edit, run the quick check** (types and lint, in seconds). Fix the first error and run it again: the rest often go with it.
 - **Never buy silence.** `any`, a cast, `!`, `try!`, an ignore comment or a looser setting hides the one thing the machine knew. Outside data gets a check at the door, and then a real type.
   Each one needs a reason the user will see.
@@ -28,7 +24,7 @@ Going down a level? Say in a few words why the one above can't hold it.
 
 ## Turn it on
 
-Look at what's set up already, and use the project's own tools. A new one is the user's choice. Show what it would find today first.
+Use the project's own tools. A new one is the user's choice: show what it would find today.
 
 | Project | Strict means |
 |---|---|
@@ -40,11 +36,10 @@ Look at what's set up already, and use the project's own tools. A new one is the
 | Kotlin, Java | Warnings count as errors, `when` over sealed types, `detekt` or Error Prone |
 | No types at all | One function that makes and checks each kind of thing, and a linter |
 
-**A thousand old errors?** Don't fix them all, and don't give up. Be strict in the new folders first, or hold the number: a line in `standards.json` with today's count as `max`, so it can only
+**A thousand old errors?** Be strict in the new folders first, or hold the number: a line in `standards.json` with today's count as `max`, so it can only
 go down (the full skill's `standards` guide). ESLint does the same with `--suppress-all`, which writes the old ones in a file.
 
-**Put it in the quick check.** Types and lint go in `fast` in this project's settings for `lifecycle`, if it has them, and first in `full`, so a wrong type never waits for the tests. Keep `fast` under ten seconds, or
-it stops being used.
+**Put it in the quick check.** Types and lint go in `fast` in this project's settings for `lifecycle`, if it has them, and first in `full`, so a wrong type never waits for the tests. Keep `fast` under ten seconds.
 
 ## A rule of your own
 
@@ -77,21 +72,19 @@ test('outside calls go through request()', () => {
 })
 ```
 
-Files with a good reason, such as the server itself, go on the list beside `http.ts`.
-
 1. **See it catch the old mistake.** Put it back, run the rule, see red, take it out.
-2. **Fix or hold the old cases,** and take the bad example out of the code. An agent copies what it sees, not what the rule says.
-3. **Take the sentence out** of `AGENTS.md` that the rule replaces. It costs tokens in every session, and now it does nothing.
-4. **It shouts at good code?** Narrow it or drop it. People learn to silence a rule that's often wrong.
+2. **Fix or hold the old cases,** and take the bad example out of the code.
+3. **Take the sentence out** of `AGENTS.md` that the rule replaces.
+4. **It shouts at good code?** Narrow it or drop it.
+5. **Does anything run it?** A rule in the tests stops nobody who skips them. Nothing runs them on a commit or a pull request? Say so, and offer it.
 
-Don't write a rule for something that happened once, or for taste.
+No rule for something that happened once, or for taste.
 
 ## Keep the examples good
 
-- **One way to do each job.** When there are two, agents mix them. Finish the move and delete the old one: `references/refactor.md`.
-- **Before you copy a file's pattern,** check it's the one to copy: is it the newest, and do most places do it that way? Two patterns and no rule? Look in the history for the newer one, or ask.
-- **Dead code, old flags and "temporary" files** are read and believed. Remove them.
-- **Names are how agents search.** `createRefund` is found in one go. `handle` and `process` cost ten files.
-- **Small files with one job** are cheaper to open, and to get right.
+- **One way to do each job.** Two? Finish the move and delete the old one: `references/refactor.md`.
+- **Before you copy a file's pattern,** check it's the newest and what most places do. Unsure? Look in the history, or ask.
+- **Remove** dead code, old flags and "temporary" files. They're read and believed.
+- **Names are how agents search.** `createRefund` is found in one go. `handle` costs ten files. Small files with one job are cheaper to open.
 
 Report which mistakes are now impossible, which are refused by a machine, and which still need a person to notice.

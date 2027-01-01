@@ -1,6 +1,6 @@
 # The committee
 
-Four senior people look at one question, argue it properly, and leave the user with one recommendation. Use it for
+For
 a choice that is close, costly or hard to undo, at any step. Not for something the project's docs already settle.
 
 1. Write the question in one sentence, with two or three real options. "Do nothing" is often one of them.
@@ -14,13 +14,13 @@ a choice that is close, costly or hard to undo, at any step. Not for something t
    - **Senior go-to-market lead.** Does it help someone choose this product? How do rivals handle it? What can we
      honestly claim?
    - **Senior customer support lead.** Who will get stuck, and what will they ask? Can they fix it themselves? What will
-     it cost to look after every week, once the excitement is over?
+     it cost to look after every week?
 
    Each answers in eight lines or fewer: their choice, the strongest reason, the evidence behind it, the biggest risk,
    and what would change their mind. "I don't know" beats a made-up number.
 3. Read all four and write it up:
    - **Where they agree**, in a line.
-   - **Where they disagree**, and why. Don't smooth it over: this is the useful part.
+   - **Where they disagree**, and why.
    - **The recommendation.** One, with its reason. Weigh the reasons, don't count votes.
    - **What would change it**, and what to check first.
 

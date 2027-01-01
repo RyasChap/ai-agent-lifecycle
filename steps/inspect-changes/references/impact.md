@@ -1,10 +1,9 @@
 # What could this change break?
 
-For a small change you don't trust, shared code, a package update, or anything many parts lean on. A list of callers isn't the answer: any search gives you that. The answer is
-the break that a search doesn't show.
+For a small change you don't trust, shared code, a package update, or anything many parts lean on. Look for the break that a search for callers doesn't show.
 
 1. **Say what really changes.** Not what the title says. What does it now do differently on an empty value, an error, a second call, or an old saved file?
-   Taking something out, or changing an odd number, wait or order? Read why it's there first: `git log -S '<it>'` and the commits around it. That is often the whole answer.
+   Taking something out, or changing an odd number, wait or order? Read why it's there first: `git log -S '<it>'` and `git log --grep '<word>'`, since a later commit often holds the reason.
 2. **Find the one fact that makes it safe.** Most changes are fine because of a single thing, such as "nobody saves this value" or "this only runs after sign-in". Write it as one sentence.
    Can't? Then you don't know yet that it's safe.
 3. **Prove that fact.** See how far down this list you can cheaply get, and say where you stopped:
@@ -27,9 +26,9 @@ the break that a search doesn't show.
    - switches that are off here and on for somebody
    - whoever uses your output without telling you: a report, a script, a webhook
 5. **Try to break it once more.** For something big, give a fresh agent the change and what it's meant to do, and ask it to break it. It may only report what it made happen, with the
-   command and the output. Run that command yourself before you believe it.
+   command and the output.
 
 **Answer with:** what it does, the fact it rests on and how sure you are that it's safe (1 to 5), the real risks with `file:line` and how likely, what you checked and cleared, and the cheapest test that would catch
 the worst one. Couldn't prove it? Write "not proven" in the first line.
 
-Was the change moved onto a newer main branch, or edited after the check? The answer was for the old version. Compare `git diff` then and now, and check again what differs.
+Edited or rebased since? Check again what differs.

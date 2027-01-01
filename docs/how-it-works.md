@@ -449,8 +449,8 @@ Most of this runs without a model, so you can repeat it. Details are in [docs/re
 - **The feature map:** I wrote maps for four real projects in Go, Kotlin, Dart and Python, then replayed 791 later commits. Seven would have needed a map
   edit. Starting from one changed file, the map led to 68% to 100% of the others, against 23% to 41% for looking in the same folder. It does that by
   pointing at more files, and in the smallest project it pointed at most of them.
-- **What a command costs to read:** run once each, the 43 commands went from about 223,000 tokens of instructions to 132,000. Finding a bug went from 4,463 to 1,399. Code and Team cost a little more than before.
-- **What it loads:** about 9,600 tokens of instructions to take an ordinary change from Scope to Release, and about 1,000 more to make or change a feature map.
+- **What a command costs to read:** run once each, the 43 commands went from about 225,000 tokens of instructions to 67,000. Finding a bug went from 4,424 to 991. A whole run shrinks far less, because most of it is your code and the answer.
+- **What it loads:** about 9,200 tokens of instructions to take an ordinary change from Scope to Release, and about 1,000 more to make or change a feature map.
 
 ## What it can't do
 

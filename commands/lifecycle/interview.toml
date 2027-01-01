@@ -1,8 +1,6 @@
 description = "Ask you questions, one at a time, and write down what you want"
 prompt = '''
-Use the ai-agent-lifecycle skill. Load it first if you haven't in this session.
-
-Run `lifecycle used interview` along with your first other command. If it prints something, fit what you suggest to that.
+Read `references/alone.md` in the ai-agent-lifecycle skill's folder and the guides you need below, and run `lifecycle used interview`, in one go.
 Interview the user with `references/interview.md`, one question at a time, and wait for each answer. End with the spec and wait for their yes. Don't plan or
 build. Next is `/lifecycle:plan`.
 

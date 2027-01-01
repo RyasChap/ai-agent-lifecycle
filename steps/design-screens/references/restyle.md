@@ -3,12 +3,12 @@
 For "make it bolder", "calm it down", "it feels off". Read `references/screens.md` too, if you haven't.
 
 **Change the one thing they asked about and keep the rest.** The words, the features, the brand and every other screen stay as they are.
-Take a screenshot first, so you can both see what changed. "Start over" is a different request: go back to "Choose the look" in `references/screens.md`.
+Take a screenshot first. "Start over" is a different request: go back to "Choose the look" in `references/screens.md`.
 
 ## Find out why first
 
 Look at the screen before you touch it, and say in one sentence what causes the feeling. "The heading and the prices are nearly the same
-size, so nothing leads." If you can't name a cause, you'd be guessing. If the words could mean two things, show both.
+size, so nothing leads." If the words could mean two things, show both.
 
 | They say | Usual cause | What to change | Don't |
 |---|---|---|---|
@@ -41,13 +41,12 @@ in this order, because each step makes the next one smaller:
 
 - Two typefaces at most, and one is often enough. Neighbouring sizes differ by at least a fifth, or they look like a mistake.
 - Large headings sit tighter, with line height near 1.05. Body text needs about 1.5. Numbers in a column use figures of equal width.
-- The gap inside a group is clearly smaller than the gap between groups. The same gap everywhere says nothing belongs together.
+- The gap inside a group is clearly smaller than the gap between groups.
 - A box is for something that can be picked up, opened or compared. Otherwise use space or a line. Never a box in a box in a box.
 - No heading ends with one word alone on its line.
 
 ## Finish
 
-1. Put before and after side by side, narrow and wide. Is the change plain without being told? If not, you did half of it. Go further with
-   the one move, not with a second one.
+1. Put before and after side by side, narrow and wide. Is the change plain without being told? If not, go further with the one move, not with a second one.
 2. Check that everything they didn't mention is the same, and that contrast still passes.
 3. Say what you changed and why in two lines. If they want it for good, update `docs/design/look.md`.

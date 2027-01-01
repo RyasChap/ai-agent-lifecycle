@@ -292,6 +292,15 @@ class Design(Repo):
         self.pt("design", "--skip", "x", code=2)
         self.pt("design", "rest", "--make", "m.html", "--why", "x", code=2)
 
+    def test_a_mockup_starts_with_real_products(self):
+        self.begin()
+        make = ("design", "mockup", "--make", "m.html", "--why", "a new screen")
+        self.assertIn("Looking at other products", self.pt(*make, code=2))
+        self.pt(*make, "--studied", "Things: one line a task", code=2)
+        self.assertIn("Studied: Things: one line a task; Todoist: dates in plain words",
+                      self.pt(*make, "--studied", "Things: one line a task", "--studied", "Todoist: dates in plain words"))
+        self.assertIn("Nobody looked at other products: follows settings", self.pt(*make, "--not-studied", "follows settings"))
+
     def test_documentation_only_changes_are_not_asked(self):
         self.begin()
         self.write("README.md", "# Shop\n")

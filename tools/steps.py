@@ -66,11 +66,8 @@ def point(text, has, main):
 
 
 def inspect():
-    """Step 6 of the full skill, as a page of its own."""
-    m = re.search(r"^6\. \*\*Inspect\.\*\* (.+?)\n(   - .+?)\n\n## ", read(os.path.join(ROOT, SKILL, "SKILL.md")), re.M | re.S)
-    if not m:
-        sys.exit("Step 6 isn't where it was in SKILL.md")
-    return INSPECT + m.group(1) + "\n\n" + re.sub(r"(?m)^   ", "", m.group(2)) + "\n" + INSPECT_END
+    """The Inspect guide, with how to start and when to stop around it."""
+    return INSPECT + read(os.path.join(ROOT, SKILL, "references/inspect.md")).split("\n", 2)[2].strip() + "\n" + INSPECT_END
 
 
 def files():

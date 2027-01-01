@@ -14,14 +14,14 @@ For a pull request, a branch, a pasted diff or work somebody else did, with no t
    screen, `references/operations.md` for a build or stored data.
 7. **What could it break somewhere else?** `references/impact.md`, for shared code, a package update or a small change with a big reach.
 8. **Too big to review well?** Past about 400 changed lines you'll miss things. Say how to split it: a slice someone could use, or the clean-up apart from the change.
-   Long lists of deleted or generated lines don't count.
-9. **New or updated packages:** needed at all? Who makes it, and is it looked after? Read the change list, not only the number. One update at a time, so you know which one broke it. Look at
+
+9. **New or updated packages:** needed at all? Who makes it, and is it looked after? Read the change list, not only the number. One update at a time. Look at
    what else came in through the lockfile.
 
 **Risky, or you keep going round in circles?** Offer a model from another company as an extra reader: the full skill's `second-opinion` guide.
 
 **Answer** with a yes or a no first. Then what must change, worst first, each with the file, the line, what goes wrong for whom, and the smallest fix. Then notes, clearly marked as optional, five
-at most. Say what you ran and what you didn't look at. "Nothing to fix" is a good answer. Don't invent something.
+at most. Say what you ran and what you didn't look at. "Nothing to fix" is a good answer.
 
 Give each finding one label: **Must fix** (this change breaks it), **Note** (worth doing, can wait) or **Already there** (broken before this change, so it doesn't hold the change up).
 Each one says how you proved it: what you ran, or the lines that show it.
@@ -36,4 +36,3 @@ if you opened it and it's fixed. The same wrong finding twice? Offer a line for 
 
 **A review on every pull request, by itself?** the full skill's `pipeline` guide has the choices.
 
-It doesn't have to be how you'd write it. It has to work, be safe, and leave the project better than it was.

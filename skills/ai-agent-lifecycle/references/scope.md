@@ -3,7 +3,7 @@
 **A rough or messy request?** Turn it into a clear one first, without losing what they meant: `references/asking.md`.
 
 **Find the real goal.** For a new product or a new part of one, interview the user first: `references/interview.md`. The stack, the
-database and the budget are theirs to choose. For anything smaller, ask only when two readings would lead to different work.
+database and the budget are theirs to choose. For a feature in something that exists, or smaller, ask only when two readings would lead to different work.
 Otherwise pick the likely one and say which you picked.
 
 **Asked for a PRD?** That's this: the spec in `.ai-agent-lifecycle/spec.md` says who it's for, what it has to do, what "done" means and what's out. The

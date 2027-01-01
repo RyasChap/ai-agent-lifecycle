@@ -679,7 +679,8 @@ def design_rows(t):
         d = t.get("design", {}).get(k)
         if d:
             rows.append((k, "%s: %s" % ("made `%s`" % d["file"] if d["file"] else "skipped", d["why"])
-                         + (" (the owner's choice)" if d["owner"] else "")))
+                         + (" (the owner's choice)" if d["owner"] else "")
+                         + (". Studied: " + "; ".join(d["studied"]) if d.get("studied") else ". Nobody looked at other products: " + d["not_studied"] if d.get("not_studied") else "")))
     return rows
 
 
@@ -3282,12 +3283,16 @@ def cmd_design(a):
             raise Problem('say one of: --make <file> --why "<reason>", or --skip "<reason>"', USAGE)
         if not (a.skip or a.why or "").strip():
             raise Problem("--make needs --why", USAGE)
+        if a.kind == "mockup" and a.make and not a.owner and len(a.studied) < 2 and not (a.not_studied or "").strip():
+            raise Problem("a mockup starts with how good products do it: references/tools.md, \"Looking at other products\". Name two or more, with what you take from each:\n"
+                          '  --studied "<product>: <what it does well that this screen will do too>"\n'
+                          'A kind of screen this project has already? --not-studied "<which one it follows>"', USAGE)
         for k in undecided(t) if a.kind == "rest" else [a.kind]:
             if a.kind == "rest" and a.make:
                 raise Problem("name the one you are making: %s" % ", ".join(DESIGN), USAGE)
             if picked.get(k, {}).get("owner") and not a.owner:
                 raise Problem("the owner decided about the %s. Only change it if they say so, with --owner" % k)
-            picked[k] = {"file": a.make or "", "why": a.skip or a.why, "owner": a.owner}
+            picked[k] = {"file": a.make or "", "why": a.skip or a.why, "owner": a.owner, **({"studied": a.studied} if a.studied else {"not_studied": a.not_studied} if a.not_studied else {})}
         save(task_file(), t)
     elif a.make or a.skip:
         raise Problem("say which: %s, or rest" % ", ".join(DESIGN), USAGE)
@@ -3753,7 +3758,7 @@ def cmd_recall(a):
     if shutil.which("funes"):
         print('Old chats too, word for word: funes recall "%s"' % " ".join(a.words).replace('"', "'"))
     elif "past chats" not in habits()["no"] and not team_here():
-        print("Old chats weren't searched. That takes Funes, a free program: references/memory.md. Offer it once.")
+        print("Old chats weren't searched. That takes Funes, a free program: references/old-chats.md. Offer it once.")
     print("A note says what was true then. Check the code before you rely on it.")
 
 
@@ -4507,6 +4512,7 @@ def parser():
     c.add_argument("--suggest", action="store_true", help="where to start, and links the git history hints at")
     c.add_argument("--code", action="store_true", help="map the code itself with graphify, or bring that map up to date")
     c = add("design", cmd_design, "decide which docs, diagram or mockup this change needs, if any")
+    c.add_argument("--studied", action="append", default=[], metavar="PRODUCT: WHAT", help="a real product you looked at, and what you take from it. Two or more for a mockup"); c.add_argument("--not-studied", metavar="WHY")
     c.add_argument("kind", nargs="?", choices=DESIGN + ("rest",)); c.add_argument("--make", metavar="FILE")
     c.add_argument("--why"); c.add_argument("--skip", metavar="REASON")
     c.add_argument("--owner", action="store_true", help="the owner chose this, so the agent can't change it back")

@@ -1,12 +1,11 @@
 # Making code simpler
 
-For code that works and is hard to read or change. What it does stays exactly the same: every result, error, order and side effect. The test is whether
-someone new would understand it sooner, not whether it's shorter.
+For code that works and is hard to read or change. What it does stays exactly the same: every result, error, order and side effect. Easier to understand, not just shorter.
 
 **Before you touch it**
 - Take what changed lately, or what they named. Not the whole project.
 - Know why it's like this. Read its callers, its tests and `git log -p` for the odd lines. Can't explain a line? Leave it, and ask.
-- No test covers it? Write one that records what it does now, odd parts too, and see it pass first.
+- Nobody calls it, and the history gives no reason? That can go without a test. Otherwise, no test covers it? Write one that records what it does now, odd parts too, and see it pass first.
 - Leave it alone if it's about to be replaced, or if the plain version would be slower where speed was measured to matter.
 
 **What to look for,** the ones that remove something first:
@@ -18,7 +17,7 @@ someone new would understand it sooner, not whether it's shorter.
 - comments that repeat the code. Keep the ones that say why
 
 **How**
-1. One change, run the tests, commit. A test went red? Undo it. You changed what the code does.
+1. One change, run the tests, commit. A test went red? Undo it.
 2. Never edit a test to make it pass. Never remove a check on outside data, an error that's handled, or anything for security or accessibility.
 3. Keep the project's own style, even where you'd choose another.
 4. Don't mix it with a new feature or a fix. That's a separate pull request.

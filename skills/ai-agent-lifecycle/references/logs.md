@@ -2,7 +2,7 @@
 
 Good logs let you find out what happened to one person at 14:03 without adding anything and waiting for it to happen again.
 
-**Write one event for each thing that finished,** with a fixed name and separate fields. A sentence with values baked in can't be counted.
+**Write one event for each thing that finished,** with a fixed name and separate fields.
 
 ```json
 {"time":"2026-01-12T14:03:22.481Z","level":"error","event":"payment_failed","request_id":"r_8f2c","release":"1.5.0","reason":"card_declined","provider":"stripe","took_ms":812,"attempt":2}
@@ -22,7 +22,7 @@ Good logs let you find out what happened to one person at 14:03 without adding a
 - `info`: the main things that finished: signed up, paid, exported.
 - `debug`: off when live, and can be switched on without a release.
 
-**Log an error once,** where it's handled, with its cause and the full trace. Not at every layer on the way up: one problem then looks like six. Nothing swallowed in silence.
+**Log an error once,** where it's handled, with its cause and the full trace. Not at every layer on the way up. Nothing swallowed in silence.
 
 **Never write down** passwords, keys, sign-in tokens, cookies, card numbers, or what people typed. Choose the fields to log, one by one. Don't log a whole request or object and take bits
 out: a new field gets through. A test that sends a made-up secret through and searches the logs for it catches the rest. An inner id for a person is usually enough, and it's still personal data,
@@ -31,7 +31,7 @@ so it needs an end date.
 **What to log at all.** The start and end of each request and job, every call to an outside service with its time and answer, sign-ins and changes of permission, and each fork you'd ask
 about later. Lots of traffic? Keep every error, and one in ten of the rest.
 
-**Clean what strangers send.** A line break in a name can fake a second log line. JSON takes care of that. Joining text doesn't.
+**Clean what strangers send.** A line break in a name can fake a second log line. JSON takes care of that.
 
 **Keep them somewhere else** than on the machine that might die: 14 to 30 days to search is plenty for most. Note who can read them.
 

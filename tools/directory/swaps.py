@@ -50,7 +50,7 @@ SWAPS = {
          "   narrow. None there? Offer [axe for Playwright](https://playwright.dev/docs/accessibility-testing) once, because it's a new package, and carry on with the steps below. Say which tool looked at which page, and never call a page\n   clean that no tool opened."),
     ],
     R + "architect.md": [
-        ("Log the choice with\n   `lifecycle decide`.", "Log the choice in\n   `decisions.md`: `references/tracking.md`."),
+        ('A task that covers several isn\'t ready until you split it or say why: `lifecycle whole "<why>"`.', "Before you call it ready, look at the whole change: did it swallow a second piece? Split it, or tell the user why it can't be."), ("Log the choice with\n   `lifecycle decide`.", "Log the choice in\n   `decisions.md`: `references/tracking.md`."),
         ("`lifecycle next` reads it, so a later session knows what's left. The names at the end are features on the map, if there is one, and\nlet it tell you which pieces",
          "A later session reads it to see what's left. The names at the end are features on the map, if there is one, and\nshow which pieces"),
         ("`lifecycle update` finds a line that nothing is for. ", ""),
@@ -94,7 +94,8 @@ SWAPS = {
     ],
     R + "git.md": [("The team does this by itself.", "How a team does it: `references/team.md`.")],
     R + "asking.md": [("- Opening a task? Keep their own words with it: `lifecycle start[...]not only against your version.", "- Keep their own words at the top of the spec, so the work is checked against what was asked and not only against your version.")],
-    R + "interview.md": [("`lifecycle ready` will say so.", "the report says so.")],
+    R + "playwright.md": [('The usual 30 makes `lifecycle bite` wait minutes for a button the old code never had.', 'With the usual 30, running new tests on the old code takes minutes.'), ("- `npx playwright test` belongs in `full` and `test` in `.ai-agent-lifecycle/config.json`. `lifecycle init` adds it if there's a Playwright config.", "- The Playwright tests belong in the project's full check."), ('- `lifecycle bite` runs the old code in another folder. With', '- Testing the old code in another folder? With'), ('`lifecycle guard` lists that, and it needs a reason like any other skip.', 'Look for that: it needs a reason like any other skip.')],
+    R + "interview.md": [('and `lifecycle ready`\nwill say so.', 'and the report says so.'), ("`lifecycle ready` will say so.", "the report says so.")],
     R + "map.md": [
         ("The map saves that. It has two layers:\n\n[...]\"The code itself\", below |\n", "The map saves that.\n"),
         ("`lifecycle map checkout` prints that feature, what it needs and what\nwould break with it. It also takes a file (`lifecycle map src/cart.ts`), a kind of data (`lifecycle map Order`) or a word people use.\n",
@@ -176,7 +177,7 @@ SWAPS = {
          "- Commands here run on this machine, so read the file before you run one from a pull request you don't know."),
     ],
     R + "stories.md": [
-        ("`lifecycle start`, `sprint` and `team` don't take an 8 without that line. It always gets separate reviewers.", "Without that line, don't start an 8. It always gets separate reviewers."),
+        ("A line under it says why, or `lifecycle start`, `sprint` and `team` won't take it:", "Without a line under it that says why, don't start it:"), ('`lifecycle start "<title>"` gives the\nbuilder its story, and `lifecycle brief` gives it to the reviewer.', 'Give the builder its story, and the reviewer the same one, word for word.'), ('for a small change: `lifecycle brief all`. Risky work and 5 points get one for each seat; the script decides.\nThe owner wants that every time? `"reviews": "separate"` in `.ai-agent-lifecycle/config.json`.', 'for a small change. Risky work and 5 points get one for each seat.'), ("`lifecycle start`, `sprint` and `team` don't take an 8 without that line. It always gets separate reviewers.", "Without that line, don't start an 8. It always gets separate reviewers."),
         ("`lifecycle start \"<title>\"` gives the builder its story and `lifecycle brief` gives it to the\nreviewer, so nobody has to repeat it. The board shows it on the card:",
          "Give the builder its story and the reviewer the same one, word for word. With a board, it goes on the card:"),
         ("`lifecycle board --change <piece> <type> --why \"<reason>\"`, with or without a board.", "Change the word in the plan, say why, and rewrite its lines."),
@@ -199,7 +200,7 @@ SWAPS = {
         ("`lifecycle guard` lists that, and it needs a reason like any other skip.", "Look for that: it needs a reason like any other skip."),
     ],
     R + "understand.md": [
-        ("`lifecycle map <feature or file>`, then `graphify outline` and `graphify callers` if there's a map of the code. They say where to look. None? Search.", "Search `.ai-agent-lifecycle/map/` for the feature or the file, if there is one. It says where to look."),
+        ("`lifecycle map <feature or file>`, then `graphify outline` and `graphify callers` if there's a map of the code.", 'Search `.ai-agent-lifecycle/map/` for the feature or the file, if there is one.'), ("`lifecycle map <feature or file>`, then `graphify outline` and `graphify callers` if there's a map of the code. They say where to look. None? Search.", "Search `.ai-agent-lifecycle/map/` for the feature or the file, if there is one. It says where to look."),
     ],
     R + "validate.md": [
         ("Then, for each file:\n   `reviews add <file> --app \"<name>\" --source \"<link or export name>\"`", "Give each review a number, and note which app and file it came from."),

@@ -1,6 +1,6 @@
 Look at this as a senior designer who uses it for the first time, in a hurry.
 
-1. Run it, with Playwright if it's in a browser (`references/testing.md`). Take screenshots narrow and wide, and light and dark if supported. Compare them with the mockup, if there
+1. Run it, with Playwright if it's in a browser (`references/playwright.md`). Take screenshots narrow and wide, and light and dark if supported. Compare them with the mockup, if there
    is one. If you can't run it, say so: reading the code isn't the same.
 2. Do the main task from start to finish. Where did you stop to think? Could you undo a mistake?
 3. Try the awkward states: empty, loading, one item, hundreds, long words, an error, no permission, offline.

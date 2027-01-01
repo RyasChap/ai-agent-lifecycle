@@ -1,19 +1,19 @@
 # How does this work, and why is it like that?
 
-Before you change code you don't know, or when someone asks. Read only. No source code, only the finished product? The full skill's `reverse` guide. Two different questions, with two different sources: the code says **how**, the history says **why**.
+Before you change code you don't know, or when someone asks. Read only. No source code, only the finished product? The full skill's `reverse` guide. The code says **how**, the history says **why**.
 
 ## How
 
-1. **Start from the map, if there is one.** Search `.ai-agent-lifecycle/map/` for the feature or the file, if there is one. It says where to look.
+1. **Start from the map, if there is one.** Search `.ai-agent-lifecycle/map/` for the feature or the file, if there is one.
 2. **Pick one real thing a person does,** such as pressing Pay. Follow it from the click to where it's stored and back. Write down each hop as `file:line` and what is handed over.
-3. **Find the owners.** For each piece of data on the way: who writes it, who only reads it, and where a copy is kept. Two writers is the first place to look for bugs.
+3. **Find the owners.** For each piece of data on the way: who writes it, who only reads it, and where a copy is kept.
 4. **Find when things run.** At start-up, on a timer, after a retry, when a window closes, in another process. A search for a name never shows this.
-5. **Run it once and check.** In a copy, put in a log line or use a debugger at the hop you're least sure of. If it surprises you, your picture was wrong, not the program.
+5. **Run it once and check.** In a copy, put in a log line or use a debugger at the hop you're least sure of.
 
 ## Why
 
 - `git log -S '<the odd text>' --oneline` finds the change that brought a line in. `git log -L <start>,<end>:<file>` shows how it grew. Then read that commit, its pull request and its issue.
-- Nothing there? The reason may be in a later commit that didn't touch the line: `git log --grep '<word>'`, or read the last fifty titles.
+- Nothing there? The reason may be in a later commit that didn't touch the line: `git log --grep '<word>'`, or read the last fifty.
 - Quote what they wrote, with a link. Mark your own guess as a guess. "The record doesn't say" is an honest answer.
 - A strange limit, wait or order often guards against something that happened. Look for the bug before you call it unneeded.
 

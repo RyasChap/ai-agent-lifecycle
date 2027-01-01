@@ -1,13 +1,12 @@
 # Automatic checks and deployments
 
 Two jobs, set up in this order. **Checks** run on every pull request, so a mistake is caught before it's merged. **Deployment** gets the
-merged version to people the same way every time, with a way back. Adding either changes the project's machinery, so show the plan first.
+merged version to people the same way every time, with a way back. Show the plan first.
 
 1. **Look before you add.** Is there a workflow already, a host that builds from git by itself (Vercel, Netlify, Cloudflare, Xcode Cloud), or
    a deploy command in the README? Improve what's there. Never run a second one beside it.
    Nothing yet? GitHub Actions for the checks, and Vercel for a website or web app, are good first picks: `references/tools.md`.
-2. **Read the current official docs** of the host and the CI service before you write a line. Commands, versions and what each plan
-   includes all change.
+2. **Read the current official docs** of the host and the CI service before you write a line.
 
 ## Checks on every pull request
 
@@ -35,9 +34,8 @@ jobs:
 
 - Pin every outside action to a full commit, and look the commit up. Never make one up.
 - No live keys here. Tests use fake services or a test account. Never put text from a stranger, such as a pull request title, into a script.
-- Slow? Cache downloads, then run independent jobs side by side. Don't drop a check to save time.
-- **Prove it works.** On a branch, break one test on purpose and see the check go red. Undo it and see green. A check nobody has seen fail
-  proves nothing.
+- Slow? Cache downloads, then run independent jobs side by side.
+- **Prove it works.** On a branch, break one test on purpose and see the check go red. Undo it and see green.
 - **Make it count.** The user turns on the rule that blocks merging while checks fail. Give them the steps. On GitHub, private repositories need
   a paid plan for that. If they don't have one, say that the check only warns.
 
@@ -45,9 +43,7 @@ jobs:
 
 - **Claude's Code Review:** hosted, for Team and Enterprise plans. An owner turns it on for each repository. [How it works](https://code.claude.com/docs/en/code-review)
 - **The agent's own action in CI:** such as Claude Code's [GitHub Action](https://code.claude.com/docs/en/github-actions). It needs a key in the secret store. Never run it with that key on a pull request from a stranger.
-- **By hand:** `/lifecycle:review` before each merge. Nothing to set up.
-
-The first one and Claude Code's `/code-review` read the same `REVIEW.md` as this plugin. An automatic review helps, but it doesn't replace the tests or a person's yes.
+- **By hand:** `/lifecycle:review` before each merge.
 
 A check fails later? Read its log, make it happen on this machine, and fix the cause. Don't rerun until it's green.
 
