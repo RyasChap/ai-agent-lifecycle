@@ -216,6 +216,10 @@ supplied, refuses a complaint with no review behind it, and says so when there a
 [Here's how to export them](../skills/ai-agent-lifecycle/references/exporting-reviews.md). Google Play Console only exports reviews of your own apps. It doesn't scrape the stores, because their terms restrict that.
 Without a file, you still get the rivals, their prices and a verdict.
 
+**People also talk outside the stores.** Your agent can search Hacker News, Stack Exchange and GitHub issues through their free APIs, and looks for people who'd prove the idea wrong too. The script
+counts those posts apart from the reviews, and every one keeps its link. Reddit, YouTube and the like don't let programs read them without permission, so there you open the thread and paste what matters:
+[what people say outside the stores](../skills/ai-agent-lifecycle/references/listening.md).
+
 To see it work on made-up reviews, from a copy of this repository:
 
 ```
@@ -251,6 +255,7 @@ Some work needs more than the step's own guide, so the agent opens one of these 
 | [APIs](../skills/ai-agent-lifecycle/references/api.md) | Other code will call yours | *"Design the API for bookings"* |
 | [Recommended tools](../skills/ai-agent-lifecycle/references/tools.md) | No host, database or design references yet | *"What should I use for a database?"* |
 | [Exporting reviews](../skills/ai-agent-lifecycle/references/exporting-reviews.md) | You want to read a rival's reviews, or your own | *"How do I get these reviews out?"* |
+| [Outside the stores](../skills/ai-agent-lifecycle/references/listening.md) | You want to know if anyone has this problem | *"Are people complaining about this anywhere?"* |
 | [Taking a product apart](../skills/ai-agent-lifecycle/references/reverse.md) | You bring a product, yours or a rival's, instead of an idea | *"How does this app work, and what should ours keep?"* |
 | [Shaping an idea](../skills/ai-agent-lifecycle/references/idea.md) | It's still vague | *"I have a rough idea for florists"* |
 | [Something broke](../skills/ai-agent-lifecycle/references/fix.md) | A bug, a red test, a crash | *"It worked yesterday. What changed?"* |

@@ -23,6 +23,7 @@ in it, and they're all worth reading. Versions are the ones studied on December 
 | [dequelabs/axe-core-npm](https://github.com/dequelabs/axe-core-npm) (4.14.1) | MPL 2.0 | The checks behind the accessibility script. It's fetched when you run it. Nothing is bundled. |
 | [usestrix/strix](https://github.com/usestrix/strix) (`0477eb6`) | Apache 2.0 | Attack a running copy and prove each hole. Name what rules a suspicion out, or call it unsettled. Follow one hole to the next. Repeat the attack after the fix. Our own words, and nothing is bundled. |
 | [huggingface/funes](https://github.com/huggingface/funes) (`5cdc424`) | Apache 2.0 | Keep the old answer when a new one replaces it. Show where every answer came from. Look back when there's a reason, not on every turn. The memory guide points to it for past chats. Nothing is bundled. |
+| [Panniantong/Agent-Reach](https://github.com/Panniantong/Agent-Reach) (v1.6.3, `6b0b283`) | MIT | That research stops too early when it ends at web search. The listening guide points to its web, GitHub and V2EX channels for agents that can't search, and says why not to use the others. Nothing is bundled. |
 | [Graphify-Labs/graphify](https://github.com/Graphify-Labs/graphify) (`422a14e`) | Apache 2.0 | The code map. `lifecycle map --code` runs it if it's installed. Nothing is bundled. |
 | [rtk-ai/rtk](https://github.com/rtk-ai/rtk) (`71ee889`) | Apache 2.0 and BUSL 1.1 | Optional shorter command output. The guide points to it. Nothing is bundled. |
 
