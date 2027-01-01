@@ -14,7 +14,7 @@ code, or when the user asks. Read only: report first, and fix only what the user
    scheduled job, CLI command, file/import and upload path, and server-side fetch — and give each one a verdict as you go
    (reviewed / partial / not reached). Read worst first: sign-in and permissions, anything that takes outside data, files and
    archives, queries built from input, payments, and deletion. Work through `references/security.md` for each, with the
-   checklists `lifecycle checklists` picks. Do not call an area clean without saying what you actually exercised there; an
+   checklists in `references/checks/` that fit each one. Do not call an area clean without saying what you actually exercised there; an
    entry point you never opened is "not reached", not clean. If time runs short, shrink what you claim, not the list: name the
    entry points you never reached. On a big codebase, split the read by area and give each area its own focused pass (a
    separate agent is fine) so breadth doesn't eat depth.
