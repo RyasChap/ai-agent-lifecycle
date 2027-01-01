@@ -5,7 +5,8 @@
     python3 tools/steps.py --check  fail if they're out of date, or one leans on something it doesn't have
 
 They're in steps/ and not in skills/, because Claude Code, Codex, Copilot and Gemini load everything in skills/: people with the full plugin
-would get every step twice. skills.sh.json tells `npx skills` to look here too.
+would get every step twice. skills.sh.json tells `npx skills` to look here too. They're marked internal, so the plain `npx skills add RyasChap/ai-agent-lifecycle`
+finds only the full skill, and a step installs when it's asked for by name.
 """
 import os
 import re
@@ -95,7 +96,7 @@ def files():
         if len(about) > 1024 or "'" in about and "\n" in about:
             sys.exit(name + ": the description is too long")
         names = "\n- `<this skill>` in a command means the folder this file is in." if any("<this skill>" in t for p, t in out.items() if p.startswith(name + "/")) else ""
-        out[name + "/SKILL.md"] = "---\nname: %s\ndescription: >\n  %s\nlicense: MIT\n---\n\n%s\n%s" % (
+        out[name + "/SKILL.md"] = "---\nname: %s\ndescription: >\n  %s\nlicense: MIT\nmetadata:\n  internal: true\n---\n\n%s\n%s" % (
             name, about, point(body, has, None).strip(), ALONE % {"step": step, "names": names})
         out[name + "/LICENSE"] = read(os.path.join(ROOT, "LICENSE"))
         for f in scripts:

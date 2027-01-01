@@ -33,7 +33,7 @@ You need git and Python 3.9 or later. It's free, there's no account, and its scr
 1. Install it. This works for more than 70 agents, needs [Node](https://nodejs.org), and asks which of yours to add it to:
 
    ```
-   npx skills add RyasChap/ai-agent-lifecycle --skill ai-agent-lifecycle
+   npx skills add RyasChap/ai-agent-lifecycle
    ```
 
    Only want one step? [Pick it here](#just-one-step).
@@ -514,7 +514,7 @@ It reads what you give it or have connected. It doesn't watch by itself, but [yo
 | Codex | `codex plugin marketplace add RyasChap/ai-agent-lifecycle`, then `codex plugin add lifecycle@ai-agent-lifecycle` | The skill |
 | Gemini CLI | `gemini extensions install https://github.com/RyasChap/ai-agent-lifecycle` | The skill and the slash commands |
 | Copilot CLI | `copilot plugin marketplace add RyasChap/ai-agent-lifecycle`, then `copilot plugin install lifecycle@ai-agent-lifecycle` | The skill |
-| Cursor, Windsurf, Cline, OpenCode, Kiro, Antigravity and [70 more](https://github.com/vercel-labs/skills/blob/main/docs/agents.md) | `npx skills add RyasChap/ai-agent-lifecycle --skill ai-agent-lifecycle` | The skill |
+| Cursor, Windsurf, Cline, OpenCode, Kiro, Antigravity and [70 more](https://github.com/vercel-labs/skills/blob/main/docs/agents.md) | `npx skills add RyasChap/ai-agent-lifecycle` | The skill |
 
 Claude Code before 2.1.275 needs two steps: `/plugin marketplace add RyasChap/ai-agent-lifecycle`, then
 `/plugin install lifecycle@ai-agent-lifecycle`.

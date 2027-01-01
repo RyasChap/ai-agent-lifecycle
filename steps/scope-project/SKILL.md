@@ -3,6 +3,8 @@ name: scope-project
 description: >
   Turn an idea or a request into a clear spec before any code: who it's for, what's in, what's out, and what "done" means. Interviews the user one question at a time when it's something new. Use for "interview me", "write a spec", "write a PRD", "what should version one do?", or when a request could mean two different things. Not needed if the ai-agent-lifecycle skill is installed: it has this step.
 license: MIT
+metadata:
+  internal: true
 ---
 
 # Deciding what's in
@@ -39,5 +41,5 @@ It's the Scope step of [AI Agent Lifecycle](https://github.com/RyasChap/ai-agent
 The steps are Validate, Scope, Design, Architect, Code, Inspect, Release and Monitor, if a guide names one.
 
 - Open a guide in `references/` only when you need it.
-- "The full skill's guide" means one that isn't here. Go on without it, and don't tell the user to install anything. They ask for the rest? `npx skills add RyasChap/ai-agent-lifecycle --skill ai-agent-lifecycle`
+- "The full skill's guide" means one that isn't here. Go on without it, and don't tell the user to install anything. They ask for the rest? `npx skills add RyasChap/ai-agent-lifecycle`
 - Notes go in `.ai-agent-lifecycle/` in the project, so the other steps can read them. Make a file only when you need it. Somebody else's project, or a team's? Ask before you add any.

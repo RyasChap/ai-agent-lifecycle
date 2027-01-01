@@ -3,6 +3,8 @@ name: inspect-changes
 description: >
   Prove a change works before it's merged. Runs the full check once, finds tests that were weakened or skipped to get a pass, runs the new tests on the old code to see if they prove anything, tries it by hand, then has fresh agents review it for correctness, security, UX and operations. Use for "review this PR", code review, security review, "is this ready to merge?", or checking an AI agent's work. Not needed if the ai-agent-lifecycle skill is installed: it has this step.
 license: MIT
+metadata:
+  internal: true
 ---
 
 # Is it really done?
@@ -60,6 +62,6 @@ It's the Inspect step of [AI Agent Lifecycle](https://github.com/RyasChap/ai-age
 The steps are Validate, Scope, Design, Architect, Code, Inspect, Release and Monitor, if a guide names one.
 
 - Open a guide in `references/` only when you need it.
-- "The full skill's guide" means one that isn't here. Go on without it, and don't tell the user to install anything. They ask for the rest? `npx skills add RyasChap/ai-agent-lifecycle --skill ai-agent-lifecycle`
+- "The full skill's guide" means one that isn't here. Go on without it, and don't tell the user to install anything. They ask for the rest? `npx skills add RyasChap/ai-agent-lifecycle`
 - Notes go in `.ai-agent-lifecycle/` in the project, so the other steps can read them. Make a file only when you need it. Somebody else's project, or a team's? Ask before you add any.
 - `<this skill>` in a command means the folder this file is in.

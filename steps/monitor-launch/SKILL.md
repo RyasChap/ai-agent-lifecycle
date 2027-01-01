@@ -3,6 +3,8 @@ name: monitor-launch
 description: >
   Find out how a launch really went and what to do next: what broke, what people say in reviews and support messages, and what they really do. Use after a release, for "did it work?", "what should I fix or build next?", reading user feedback or app reviews, setting up error tracking, logs, alerts or analytics, or when something is broken for users right now. Not needed if the ai-agent-lifecycle skill is installed: it has this step.
 license: MIT
+metadata:
+  internal: true
 ---
 
 # After launch: monitor
@@ -52,5 +54,5 @@ It's the Monitor step of [AI Agent Lifecycle](https://github.com/RyasChap/ai-age
 The steps are Validate, Scope, Design, Architect, Code, Inspect, Release and Monitor, if a guide names one.
 
 - Open a guide in `references/` only when you need it.
-- "The full skill's guide" means one that isn't here. Go on without it, and don't tell the user to install anything. They ask for the rest? `npx skills add RyasChap/ai-agent-lifecycle --skill ai-agent-lifecycle`
+- "The full skill's guide" means one that isn't here. Go on without it, and don't tell the user to install anything. They ask for the rest? `npx skills add RyasChap/ai-agent-lifecycle`
 - Notes go in `.ai-agent-lifecycle/` in the project, so the other steps can read them. Make a file only when you need it. Somebody else's project, or a team's? Ask before you add any.
