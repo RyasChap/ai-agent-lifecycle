@@ -6,7 +6,9 @@ Review this as someone who wants to break in, then as the person who has to clea
 2. **Follow outside data to where it's used:** file paths (`..`, absolute paths, links), queries, shell commands, HTML,
    deserialisers, archive extraction, addresses the server fetches, and text handed to an AI model that can act.
 3. **What was taken away?** A deleted permission, sign-in or input check is easy to miss. Read the removed lines too.
-4. **Who is allowed?** Is it enforced on the server for every route, and for this record, not just this type of record?
+4. **Who is allowed?** Is it enforced on the server for every route, for each role, and for this record, not just this type
+   of record? Prove it with two real accounts — open one account's thing as another, and call a higher role's route as a lower
+   one — rather than inferring it from one account or from reading the handler.
 5. **Limits.** Huge files, decompression bombs, endless loops, retries that charge twice, two requests at once.
 6. **What leaks?** Secrets in the code, the history or the logs. Personal data in errors. Temporary files left behind. New personal data? `references/checks/personal.md`.
 7. **What came with it?** New or changed packages: needed at all, pinned, from the real publisher, with known holes, or running a script while it installs? Did
