@@ -797,7 +797,7 @@ class Packaging(Repo):
     def test_the_short_install_command_finds_only_the_full_skill(self):
         for name in os.listdir(os.path.join(self.ROOT, "steps")):
             with open(os.path.join(self.ROOT, "steps", name, "SKILL.md"), encoding="utf-8") as f:
-                self.assertIn("\nmetadata:\n  internal: true\n", f.read().split("\n---\n")[0], name)
+                self.assertIn("\nmetadata:\n  internal: true", f.read().split("\n---\n")[0], name)
         with open(os.path.join(self.ROOT, "skills", "ai-agent-lifecycle", "SKILL.md"), encoding="utf-8") as f:
             self.assertNotIn("internal: true", f.read().split("\n---\n")[0])
 
