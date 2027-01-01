@@ -46,7 +46,7 @@ Report, and ask before you commit. Broken before this change? Report it, apart. 
   who sent it back looks again, unless the script names others. Before an extra test or another round, name the everyday problem it prevents. Can't? One line in
   `.ai-agent-lifecycle/later.md`, and move on. Damaged data and private information getting out always count. A note that asks for a feature goes in the plan. If a finding is wrong, show the case that proves it:
   `lifecycle answer <role> "<why>"`.
-- `lifecycle ready` prints the report, or what's missing. Open the pull request with it. The user merges.
+- `lifecycle ready` prints the report, or what's missing. Open the pull request with it. Once it's pushed: `lifecycle ci --wait 20`. Ask for a merge when that's green. The user merges.
   Then `lifecycle finish`, or `lifecycle finish --merged` if the main branch has moved on.
 - Merged the main branch into yours? `lifecycle sync`, so other people's work isn't counted as this task.
 

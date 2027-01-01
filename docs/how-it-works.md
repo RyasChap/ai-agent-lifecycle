@@ -350,7 +350,9 @@ or explained, and the explanations go in the pull request.
 **It knows when to stop.** After the same failure three times, or three rejections in a row, it stops and asks you.
 
 In Claude Code, a hook backs this up. While a task is open, opening a pull request or pushing to your main branch is
-refused until the checks and reviews are done.
+refused until the checks and reviews are done. A merge is refused while GitHub's own checks are failing or still running.
+
+**Skipping shows.** The report lists each step with what shows it was done, or why it was skipped. `lifecycle used --show` counts the commands, guides and agents that were really used. It notes names only, in your copy of the project, and sends nothing.
 
 **Check it without trusting the agent.** Reviews and approvals are recorded by the agent, so they're notes, not proof. Run
 `python3 skills/ai-agent-lifecycle/scripts/lifecycle.py audit origin/main` on the finished branch, yourself or in CI. It works out the

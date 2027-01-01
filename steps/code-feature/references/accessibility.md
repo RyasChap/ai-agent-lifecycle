@@ -4,7 +4,7 @@ For any screen people will really use. The usual target is WCAG 2.2, level AA. L
 
 ## Build it in
 
-- **Use the platform's own controls first.** A real button, link, field, list, switch or dialog already works with a keyboard and a screen reader.
+- **Use the platform's own controls first.** A real button, link, field, list, switch or dialog already works with a keyboard and a screen reader. Or take them all from one accessible library: the full skill's `controls` guide.
 - **A name for everything you can press or fill in,** the same as the words on it. An icon alone needs one that says what it does: "Delete note", not "trash".
 - **A label that stays.** Grey text inside a field isn't one.
 - **Headings and regions in order,** so people can jump around. One main heading, and no level skipped for looks.

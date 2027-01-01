@@ -6,7 +6,7 @@ The project's own habits win: read its last twenty commits, its open branches an
 - **One commit, one reason,** with its tests green. Tidying up goes in its own commit, apart from the change.
 - **One pull request, one story.** About 100 changed lines is easy to review. Past 400, split it.
 - **Look before you commit:** `git diff --staged`. No keys, no leftovers, no files you didn't mean to touch.
-- **Before you suggest a merge,** read the whole diff, changed tests included.
+- **Before you suggest a merge,** see GitHub's own checks green, and read the whole diff, changed tests included.
 - **Ask first** before you push to main, push over shared history, delete a branch that isn't merged, or throw away changes you didn't make.
 - **Two agents at once?** One folder each: `git worktree add ../<name> -b <branch>`. The team does this by itself.
 

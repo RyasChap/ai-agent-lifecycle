@@ -1,7 +1,6 @@
 # The committee
 
-For
-a choice that is close, costly or hard to undo, at any step. Not for something the project's docs already settle.
+For a choice that is close, costly or hard to undo, at any step. Not for something the project's docs already settle.
 
 1. Write the question in one sentence, with two or three real options. "Do nothing" is often one of them.
 2. Gather the facts all four need, with sources. About code? Try the worry in a copy: what you saw happen beats four opinions. Look up rivals only if the answer depends on them. Give the same page to four fresh agents, at the same time, each
@@ -28,6 +27,9 @@ The committee advises. The user decides anything that costs money, can't be undo
 `.ai-agent-lifecycle/config.json`, and four agreeing agents don't change that. It can't overrule a reviewer's rejection
 or loosen a test. For a routine choice that's easy to undo, go with the recommendation and log it, with the objection:
 
-    lifecycle decide "<question>" --choice "<x>" --why "<y>" --undo "<how>" --by committee --objection "<z>"
+    lifecycle decide "<question>" --choice "<x>" --why "<y>" --undo "<how>" --by committee --objection "<z>" \
+      --seat "product: <choice, why>" --seat "developer: ..." --seat "go-to-market: ..." --seat "support: ..."
+
+**The user wants the committee to decide while they're away?** `lifecycle used --decide-by committee`, once. The script then holds you to it.
 
 Still close, and costly to get wrong? Offer a model from another company as an extra reader: `references/second-opinion.md`.

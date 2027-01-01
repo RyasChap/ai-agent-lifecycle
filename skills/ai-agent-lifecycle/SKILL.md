@@ -27,8 +27,8 @@ something already merged at Release. Say which step you're starting at and why.
 | 2. Scope | `lifecycle init` once, when there is a test to run. Read the code, then `lifecycle start "<goal>" --done "<something you can watch happen>"`, a `--done` for each, `--feature <name>` for each on the map | `scope` if it's new or unclear, and `interview` before a stack or a database is chosen |
 | 3. Design | Docs, a diagram, a mockup or none, with a reason for each. A small fix: `lifecycle design rest --skip "<why>"` | `design` |
 | 4. Architect | Parts, data, risks, order. Touches money, sign-in, people's data, deletion or outside code? `lifecycle risk --raise high`, show the plan, and record their answer with `lifecycle approve "<their words>"` before writing code | `architect` for more than one small change, `api` if others call it, `moving` to replace, remove or change stored data |
-| 5. Code | The smallest change that fully works, every caller reached, and a test that would have caught the problem. Types and lint after each edit | `code`. Screens: `screens` and `accessibility`. Phone or Mac app: `apps`. AI inside: `evals`. Payments: `pricing` |
-| 6. Inspect | Use it, run the script's checks, then fresh reviewers. `lifecycle ready`, then a pull request. The user merges, then `lifecycle finish` | `inspect` |
+| 5. Code | The smallest change that fully works, every caller reached, and a test that would have caught the problem. Types and lint after each edit | `code`. Screens: `screens`, `controls` and `accessibility`. Phone or Mac app: `apps`. AI inside: `evals`. Payments: `pricing` |
+| 6. Inspect | Use it, run the script's checks, then fresh reviewers. `lifecycle ready`, then a pull request. GitHub's checks green too (`lifecycle ci`)? The user merges, then `lifecycle finish` | `inspect` |
 | 7. Release | Live with a way back, a few people at a time if it could hurt | `release`. No automatic checks or deployment: `pipeline` |
 | 8. Monitor | Bugs, feedback, what people really do. Did it work, and what's next? | `monitor` |
 
@@ -38,7 +38,7 @@ A name in a guide column, here and below, is a file: `references/<name>.md`.
 
 ## Any time
 
-- **A close, costly or hard-to-undo choice:** offer the committee, `committee`.
+- **A close, costly or hard-to-undo choice:** offer the committee, `committee`. They asked for it to decide? `lifecycle used --decide-by committee`.
 - **Support** starts before launch: what will people ask, and does the screen answer it? `support`. **Security** runs through every step. The whole project: `security-project`. Break into a copy the way an attacker would: `attack`.
 - **More than three pieces?** Spec, then plan (`stories`), then offer once a board (`board`, or `jira`, `linear`, `asana`, `clickup`) and dates: `lifecycle sprint --roadmap` (`sprints`). Split an 8 before anyone starts. What's new or missing: `lifecycle update` (`updates`).
 - **Keep going alone,** or build the whole plan: `loop`. Several agents at once: `team`. Nobody asked for that? Do one step, and say what's next.

@@ -31,6 +31,8 @@ something finished feels, such as "bolder" or "calmer": the full skill's `restyl
 
 - Name colours, sizes and spaces once and reuse the names. Reuse a part before you make a new one. If the design is in Figma or a similar
   tool, use its real values, parts and images, not a guess from a picture.
+- **One set of controls.** Buttons, fields, dropdowns, date and time pickers come from one place in the code and share a height, a corner, a text size and a focus ring. Not the browser's own, which differ on every device.
+  No set yet? Pick a library before the first form: the full skill's `controls` guide.
 - **Order.** One thing is clearly first. Related things sit close, others further apart. Lines of text stay under about 75 characters.
 - **Words.** Real content, never lorem ipsum, invented numbers or made-up quotes. A button says what it does and keeps that name: "Publish",
   then "Published". An error says what happened and how to fix it. An empty screen says how to start.
@@ -60,7 +62,7 @@ What separates a screen people would pay for from a drawing of one:
 
 ## Look at it
 
-`npx -y -p playwright@1.66.1 node <this skill>/scripts/looks.mjs <address>` points out the habits in step 4 and small layout faults. They're
+`npx -y -p playwright@1.66.1 node <this skill>/scripts/looks.mjs <address>` points out the habits in step 4, controls that don't match, and small layout faults. Give it every main screen at once. They're
 hints: keep one the user asked for. It can't tell you whether the screen is good, so look too.
 
 Run it and take screenshots at the sizes people use, narrow and wide, light and dark if supported. Then, in this order:

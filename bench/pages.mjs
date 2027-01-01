@@ -19,6 +19,8 @@ const css = text.match(/```css\n([\s\S]*?)```/)[1];
 
 const big = 'x'.repeat(200_000);
 const wait = 'const t = performance.now(); while (performance.now() - t < 60);';
+const SET = (css, more = '') => `<!doctype html><html lang="en"><title>Form</title><style>input,select,button{box-sizing:border-box;height:36px;border:1px solid #777;border-radius:6px;font:14px sans-serif}${css}</style><h1>Form</h1>
+  <label>Name <input></label><label>Email <input type="email"></label><button role="combobox" aria-haspopup="listbox" aria-expanded="false">Pick a list</button>${more}<button>Save</button>`;
 const PAGES = {
   '/parts': `<!doctype html><html lang="en"><title>Parts</title><style>${css}</style><main><h1>Settings</h1><button id="before">Before</button>
     <div role="tablist" aria-label="Settings">${['One', 'Two', 'Three'].map((n, i) => `<button role="tab" id="t${i}" aria-controls="p${i}" aria-selected="${i === 1}">${n}</button>`).join('')}</div>
@@ -28,6 +30,8 @@ const PAGES = {
   '/slow': `<!doctype html><html lang="en"><title>Slow</title><script src="/big.js"></script><div id="late"></div><h1>Hello</h1><button id="b" onclick="${wait}this.textContent=1">Go</button>
     <script>setTimeout(() => { late.style.height = '300px'; }, 100)</script>`,
   '/each': `<!doctype html><html lang="en"><title>Each</title><h1>Hello</h1><script>(async () => { for (let i = 0; i < 60; i++) await fetch('/item?' + i); })()</script>`,
+  '/one': SET(''),
+  '/mixed': SET('#day { height: 46px; border-radius: 10px }', '<label>Day <input type="date" id="day"></label><label>List <select><option>Home</select></label>'),
   '/big.js': `/*${big}*/`,
 };
 const server = createServer((q, a) => {
@@ -87,4 +91,10 @@ assert.equal((await speed(`${at}/gone`, '--runs', '1')).status, 2);
 assert.equal((await speed(`${at}/good`, '--tap', '#nope', '--runs', '1')).status, 2);
 assert.equal((await speed(`${at}/good`, '--max-main', 'fast')).status, 2);
 console.log(`speed.mjs: finds the planted problems, and none between a page and itself\n\n${over.out}`);
+const looks = (...args) => new Promise((ok) => { let out = ''; const p = spawn(process.execPath, [join(skill, 'scripts/looks.mjs'), ...args]); p.stdout.on('data', (d) => { out += d; }); p.on('close', () => ok(out)); });
+const apart = /Fields and pickers|Buttons:|different sets/;
+assert.doesNotMatch(await looks(`${at}/one`), apart);
+const mixed = await looks(`${at}/one`, `${at}/mixed`);
+for (const x of [/2 different heights/, /2 different corners/, /different sets/]) assert.match(mixed, x);
+console.log('looks.mjs: finds controls that are not one set, and none in a set');
 server.close();

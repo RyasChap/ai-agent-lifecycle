@@ -11,8 +11,8 @@ Make something only if a person will use it to decide, build or run this change.
 
 **The user's word wins.** If they ask for one or say to leave one out, do that and record it with `--owner`.
 
-**Mockup.** Read `references/screens.md` first. **Look at real products before you draw,** two to five that do this well: "Looking at other products" in `references/tools.md`. Name them to the user, with what you take from each. The script asks for it too. One self-contained HTML file, or the project's own design tool. Use the project's real colours, type and
-parts. A new product with no look yet? Offer two or three directions. Show the normal state, plus empty and error if they differ. Show it to the user and wait for a yes before
+**Mockup.** Read `references/screens.md` first. **Look at real products before you draw,** two to five that do this well: "Looking at other products" in `references/tools.md`. Name them to the user, with what you take from each. One self-contained HTML file, or the project's own design tool. Use the project's real colours, type and
+parts. Buttons, fields and pickers come from one library: `references/controls.md`. A new product with no look yet? Offer two or three directions. Show the normal state, plus empty and error if they differ. Show it to the user and wait for a yes before
 building a new screen: changing a picture is cheaper than changing an app. Never present it as the working app.
 
 **Product picture or demo.** Read `references/showcase.md`.
@@ -28,7 +28,7 @@ example you ran. Write it after the code works, so it describes what was built.
 
 Keep files where the project keeps such things, or in `docs/design/`. Record each one:
 
-    lifecycle design mockup --make docs/design/settings.html --why "new settings screen" --studied "<product>: <what you take>" --studied "<another>: <what>"
+    lifecycle design mockup --make docs/design/settings.html --why "new settings screen" --studied "<product>: <what you take>" --studied "<another>: <what>" --controls "<the library, or the project's own folder>"
     lifecycle design diagram --skip "one screen talking to one file"
     lifecycle design rest --skip "nothing changes for people who run it"
 

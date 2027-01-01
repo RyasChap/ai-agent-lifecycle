@@ -340,7 +340,7 @@ and the answers aren't in it.
 
 | | 0.48.0 | 0.50.0, first version | 0.50.0 |
 |---|---|---|---|
-| All 43 commands, once each | 225,302 | 133,655 | 66,590 |
+| All 43 commands, once each | 225,302 | 133,655 | 66,873 |
 | Fix a bug | 4,424 | 1,361 | 991 |
 | Review a change | 4,808 | 1,733 | 1,308 |
 | What's next? | 3,851 | 779 | 409 |
@@ -384,3 +384,27 @@ should find before the first run.
 
 **What this doesn't show.** It's one run of each, on one small app, by the same model that wrote the guides, and I planted the mistakes and marked the answers. Few commands were run again after the last fixes. Loop was used only inside the team. Nothing was released, and no outside service
 was connected.
+
+## 17. What four real builds showed, and what changed
+
+On January 1, 2027, the records of four real builds with earlier versions were gone through. Nothing in them shows that the same AI does worse without AI Agent Lifecycle. They did show five gaps:
+
+| Gap | Now |
+|---|---|
+| A step could be skipped and nobody noticed | The report says what shows each step, and says so when one was skipped without a reason. The script ticks the plan. When you ask for the committee, the script refuses a decision it didn't sit for |
+| It asked to go live while GitHub's own checks failed | `lifecycle ci` asks GitHub. A release is refused while those checks fail, and in Claude Code so is a merge |
+| Buttons, dropdowns and date pickers didn't match | A mockup has to name the library they come from. The browser script compares them across your screens |
+| The security check called unsafe screens safe | A script opens every screen as every user. An approval has to say what was sent. Better, not solved: see below |
+| Nobody could tell which commands were used | `lifecycle used --show` counts commands, guides and agents. Guides and agents only where the hook runs, such as Claude Code |
+
+**The security check,** tried six more times on Wagtail 7.0.6, with a fresh agent and no internet each time. Another agent scored the reports against the holes that were published later. Eight of those can be reached in a new project.
+
+| | Found, of 8 |
+|---|---|
+| The model on its own, three runs | 2, 4, 0 |
+| 0.48.0's guide, two runs | 0, 1 |
+| New guide, and a script for the requests you write down, four runs | 2, 0, 2, 0 |
+| And the script opens every screen as every user, two runs | 2, 4 |
+
+The last version finds more than our old guide did. It isn't shown to beat the model on its own: there are too few runs, and the script was improved between runs on this same app, so a new app would be the fair test. Every one of the six reports still called at least
+one screen with a hole fine, and most holes stay unfound. It doesn't replace a specialist.

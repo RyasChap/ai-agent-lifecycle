@@ -18,6 +18,7 @@
     {"ask": "Ask me questions until you know what I want, then write the spec.", "guide": ["interview", "scope"]},
     {"ask": "How do I get my own App Store reviews out into a file?", "guide": ["exporting-reviews"]},
     {"ask": "Add a CSV export to the orders page.", "guide": ["scope", "code"]},
+    {"ask": "Our dropdowns and date pickers all look different. Which component library should we use?", "guide": ["controls"]},
     {"ask": "Mock up the settings screen before we build it.", "guide": ["design", "screens"]},
     {"ask": "This page looks like every other AI-made site. Give it some character.", "guide": ["restyle", "screens", "design"]},
     {"ask": "How should we structure the booking system? Tables, services, what goes first.", "guide": ["architect"]},

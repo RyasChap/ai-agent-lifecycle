@@ -680,7 +680,8 @@ def design_rows(t):
         if d:
             rows.append((k, "%s: %s" % ("made `%s`" % d["file"] if d["file"] else "skipped", d["why"])
                          + (" (the owner's choice)" if d["owner"] else "")
-                         + (". Studied: " + "; ".join(d["studied"]) if d.get("studied") else ". Nobody looked at other products: " + d["not_studied"] if d.get("not_studied") else "")))
+                         + (". Studied: " + "; ".join(d["studied"]) if d.get("studied") else ". Nobody looked at other products: " + d["not_studied"] if d.get("not_studied") else "")
+                         + (". Controls: " + d["controls"] if d.get("controls") else "")))
     return rows
 
 
@@ -1595,6 +1596,18 @@ def card_body(c):
         rows += ["**How to build it**\n" + "\n".join("- " + x for x in notes)]
     size = "%d point%s. " % (c["points"], "" if c["points"] == 1 else "s") if c["points"] else ""
     return "\n\n".join(rows + [size + "From `%s`." % PLAN]).replace("@", "@\u200b")
+
+
+def tick(c):
+    """The script ticks a piece when it's proven, because agents forget to."""
+    if not c or c["ticked"]:
+        return False
+    with open(PLAN, encoding="utf-8") as f:
+        lines = f.read().split("\n")
+    lines[c["line"]] = lines[c["line"]].replace("[ ]", "[x]", 1)
+    with open(PLAN, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines))
+    return True
 
 
 def put(line, words):
@@ -3287,12 +3300,16 @@ def cmd_design(a):
             raise Problem("a mockup starts with how good products do it: references/tools.md, \"Looking at other products\". Name two or more, with what you take from each:\n"
                           '  --studied "<product>: <what it does well that this screen will do too>"\n'
                           'A kind of screen this project has already? --not-studied "<which one it follows>"', USAGE)
+        if a.kind == "mockup" and a.make and not a.owner and not (a.controls or "").strip():
+            raise Problem("where do this screen's buttons, fields, dropdowns and date pickers come from? One library or one folder for all of them: references/controls.md\n"
+                          '  --controls "<the library and why, or the folder the project has already>"\n'
+                          'Nothing to press or fill in? --controls "none on this screen"', USAGE)
         for k in undecided(t) if a.kind == "rest" else [a.kind]:
             if a.kind == "rest" and a.make:
                 raise Problem("name the one you are making: %s" % ", ".join(DESIGN), USAGE)
             if picked.get(k, {}).get("owner") and not a.owner:
                 raise Problem("the owner decided about the %s. Only change it if they say so, with --owner" % k)
-            picked[k] = {"file": a.make or "", "why": a.skip or a.why, "owner": a.owner, **({"studied": a.studied} if a.studied else {"not_studied": a.not_studied} if a.not_studied else {})}
+            picked[k] = {"file": a.make or "", "why": a.skip or a.why, "owner": a.owner, **({"studied": a.studied} if a.studied else {"not_studied": a.not_studied} if a.not_studied else {}), **({"controls": a.controls} if a.controls else {})}
         save(task_file(), t)
     elif a.make or a.skip:
         raise Problem("say which: %s, or rest" % ", ".join(DESIGN), USAGE)
@@ -3647,7 +3664,8 @@ def cmd_brief(a):
         print_checklists(cfg)
     for role in roles:
         print("\nWhen you finish%s, run exactly one of these from the project folder:" % (" as the " + ROLES[role] if len(roles) > 1 else ""))
-        print('  %s verdict %s approve --tree %s --notes "<what you checked, and what you could not>"' % (me, role, short(tree)))
+        print('  %s verdict %s approve --tree %s %s--notes "<what you checked, and what you could not>"' % (
+            me, role, short(tree), '--attacked "<what you sent, as whom, and what came back>" ' if role == "security" else ""))
         print('  %s verdict %s reject --tree %s --notes "<numbered findings>"' % (me, role, short(tree)))
 
 
@@ -3657,6 +3675,10 @@ def cmd_review(a):
     if not tree.startswith(a.tree) or len(a.tree) < 7:
         raise Problem("the code changed since %s was handed out for review (now %s). Get a new brief."
                       % (a.tree, short(tree)))
+    if a.role == "security" and a.verdict == "approve" and not a.attacked and not (a.only_read or "").strip():
+        raise Problem('"it looks safe" isn\'t a result. Say what you did to it, once for each try:\n  --attacked "<what you sent, as whom, and what came back>"\n'
+                      'Nothing here could be attacked? --only-read "<why>", and the report says so', USAGE)
+    a.notes += "".join("\nAttacked, and it held: " + x for x in a.attacked) + ("\nOnly read, never attacked: " + a.only_read if a.only_read else "")
     last = last_review(t, a.role)
     if last and last["tree"] == tree and last["verdict"] == a.verdict and not last.get("answer"):
         t["reviews"].remove(last)  # the same reviewer correcting their notes, not another round
@@ -3686,8 +3708,18 @@ def cmd_approve(a):
     print("Recorded the owner's approval.")
 
 
+SEATS = ("product", "developer", "go-to-market", "support")
+
+
 def cmd_decide(a):
-    config()
+    cfg = config()
+    seats = dict(x.split(":", 1) for x in a.seat if ":" in x and x.split(":", 1)[1].strip())
+    if a.by == "committee" and set(seats) != set(SEATS):
+        raise Problem("a committee is four people who each said something. Missing: %s. See references/committee.md\n  --seat \"product: <their choice, and the strongest reason>\"" % ", ".join(
+            x for x in SEATS if x not in seats), USAGE)
+    if cfg.get("decide_by") == "committee" and a.by == "agent" and not (a.routine or "").strip():
+        raise Problem("the user wants the committee to settle choices here: references/committee.md, then --by committee with what each seat said.\n"
+                      '  Easy to undo, and nobody would notice? --routine "<why>"', USAGE)
     text = open(DECISIONS, encoding="utf-8").read() if os.path.exists(DECISIONS) else "# Decisions\n"
     seen = [text]  # other agents may be logging theirs in other worktrees
     for path in re.findall(r"^worktree (.+)$", git("worktree", "list", "--porcelain"), re.M):
@@ -3706,6 +3738,10 @@ def cmd_decide(a):
         text = text[:found.end()] + "\n- Replaced by: D-%03d on %s" % (number, time.strftime("%Y-%m-%d")) + text[found.end():]
     entry = "## D-%03d: %s\n\n- Date: %s\n- Chose: %s\n- Why: %s\n- Decided by: %s\n- To undo: %s\n" % (
         number, a.question, time.strftime("%Y-%m-%d"), a.choice, a.why, a.by + (", with " + me() if shared() and a.by == "agent" else ""), a.undo)
+    for x in SEATS:
+        entry += "- %s: %s\n" % (x.capitalize(), " ".join(seats[x].split())) if x in seats else ""
+    if a.routine:
+        entry += "- Not put to the committee: %s\n" % a.routine
     if a.objection:
         entry += "- Objection: %s\n" % a.objection
     if a.replaces:
@@ -3793,10 +3829,14 @@ def cmd_release(a):
         by = said_by(a.by)
         if git("status", "--porcelain", "--", ".", ":(exclude).ai-agent-lifecycle"):
             raise Problem("there are uncommitted changes, so this isn't the version you'd be releasing")
+        state, lines = github_checks(on_github(), git("rev-parse", "HEAD")) if on_github() else ("none", [])
+        if state in ("red", "running", "unknown") and not flat(a.despite):
+            raise Problem("GitHub's checks aren't green for this version:\n  %s\nFix that first. The owner wants it out anyway? --despite \"<their reason>\"" % "\n  ".join(lines))
         number = max([int(n) for n in re.findall(r"^## R-(\d+)", text, re.M)] or [0]) + 1
         entry = "## R-%03d: %s\n\n- Date: %s\n- Commit: %s\n- To undo: %s\n%s\n- Owner said: %s\n" % (
             number, flat(a.what), time.strftime("%Y-%m-%d"), git("rev-parse", "--short=12", "HEAD"), flat(a.undo),
             "\n".join("- Watch: " + flat(w) for w in a.watch), (by + ": " if by else "") + flat(a.go))
+        entry += "- GitHub's checks: %s\n" % (state + (". Released anyway: " + flat(a.despite) if state != "green" and flat(a.despite) else "")) if on_github() else ""
         first = re.search(r"^## ", text, re.M)
         text = text[:first.start()] + entry + "\n" + text[first.start():] if first else text.rstrip() + "\n\n" + entry
         said = "Logged R-%03d. Release it, then watch what you listed." % number
@@ -3833,16 +3873,33 @@ def habit_lines(h):
     return rows
 
 
+def show_used():
+    """For "what did we really use?", answered from notes and not from memory."""
+    used = trail()
+    for k, title in (("command", "Commands"), ("guide", "Guides opened"), ("script", "Script"), ("agent", "Other agents started")):
+        print("%s: %s" % (title, ", ".join("%s %d" % x for x in sorted(used[k].items(), key=lambda x: (-x[1], x[0]))) or "none noted"))
+    print("Noted since this copy was made. Guides and agents are only seen where the plugin's hook runs, such as Claude Code.")
+
+
 def cmd_used(a):
     """Notice how someone works, so that nobody who needs three commands hears about all the others every time."""
     try:
         go_to_root()
     except Problem:  # an idea with no project yet
         return
+    if a.show:
+        return show_used()
+    if a.decide_by:
+        cfg = config()
+        cfg["decide_by"] = a.decide_by
+        save(CONFIG, cfg)
+        print("Every decision goes to the %s from now on, and the script refuses one that didn't." % a.decide_by)
+        return
     h, path = habits(), os.path.join(os.path.dirname(team_file()), "used.json")
     if a.no:
         h["no"] = sorted(set(h["no"]) | {a.no.strip().lower()})
     if a.name:
+        leave_trail("command", a.name)
         h["used"][a.name] = h["used"].get(a.name, 0) + 1
         h["no"] = [x for x in h["no"] if x != a.name]  # they changed their mind
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -3905,6 +3962,9 @@ def cmd_next(a):
             print("Ready, and nothing has changed since. Next: %s%s. Once it's merged: lifecycle finish" % (
                 "commit, then " if left else "", "ask the user to merge %s, as there's no remote" % t["branch"] if git("remote", check=False).stdout.strip() == ""
                 else "push and open the pull request, if that isn't done yet"))
+            if on_github() and not left:
+                state, lines = github_checks(on_github(), git("rev-parse", "HEAD"))
+                print("GitHub's checks: %s. %s" % (state, "; ".join(lines[:3])))
     else:
         for what, _ in todo:
             print("  missing: %s" % what)
@@ -4324,6 +4384,124 @@ def features_row(base, tree):
         ["", "Worth trying too, because they depend on these: %s." % ", ".join(m[s]["name"] for s in also)] if also else [])
 
 
+# ---------- what was really used ----------
+
+GUIDE = re.compile(r"ai-agent-lifecycle/(?:[\w.-]+/)*?references/((?:checks/)?[\w-]+)\.md")
+PLANNING = {"architect", "shaping", "api", "moving", "stories"}
+
+
+def trail_file():
+    return os.path.join(os.path.dirname(team_file()), "trail.jsonl")
+
+
+def leave_trail(kind, name):
+    """What was used, noted by the script and the hook, so that nobody has to remember. Names only, in this copy, never sent."""
+    with contextlib.suppress(OSError, Problem):  # a note must never stop the work
+        os.makedirs(os.path.dirname(trail_file()), exist_ok=True)
+        with open(trail_file(), "a", encoding="utf-8") as f:
+            f.write(json.dumps({"at": int(time.time()), "branch": git("rev-parse", "--abbrev-ref", "HEAD", check=False).stdout.strip(), "kind": kind, "name": name}) + "\n")
+
+
+def trail(since=0, branch=None):
+    """{kind: {name: times}}"""
+    out = {"command": {}, "guide": {}, "agent": {}, "script": {}}
+    if os.path.exists(trail_file()):
+        with open(trail_file(), encoding="utf-8") as f:
+            for line in f:
+                with contextlib.suppress(ValueError, KeyError):
+                    x = json.loads(line)
+                    if x["at"] >= since and branch in (None, x["branch"]):
+                        out[x["kind"]][x["name"]] = out[x["kind"]].get(x["name"], 0) + 1
+    return out
+
+
+def steps(t, cfg, tree):
+    """[(step, whether it happened, what shows it)]. Worked out from what's there, never from what an agent says it did."""
+    used, skipped, story = trail(t.get("started", 0), t["branch"]), t.get("skipped", {}), story_of(t["goal"])
+    read = sorted(PLANNING & set(used["guide"]))
+    plan = "the owner approved the plan" if t.get("approved") else "the plan says how to build it" if story and any(x.startswith("Build: ") for x in story["story"]) else \
+        "read " + ", ".join(read) if read else ""
+    looked = [ROLES[x] for x in roles_for(t, cfg, tree) if approval(t, cfg, x, tree)]
+    rows = [("Scope", bool(t["done"]), "%d thing%s to see working" % (len(t["done"]), "" if len(t["done"]) == 1 else "s")),
+            ("Design", bool(t.get("design")) and not undecided(t), "; ".join("%s %s" % (k, text.split(":")[0]) for k, text in design_rows(t))),
+            ("Architect", bool(plan), plan),
+            ("Inspect", bool(looked), "approved by the " + ", ".join(looked))]
+    return [(name, ok, shows if ok else skipped.get(name.lower(), "")) for name, ok, shows in rows]
+
+
+def steps_rows(t, cfg, tree):
+    low = tier_of(t, cfg, tree)[0] == "low"
+    rows = ["| %s | %s |" % (name, (shows if ok else "Skipped: " + shows if shows else "Not needed for a change this small" if low else "**Skipped, and nobody said why**").replace("|", "\\|"))
+            for name, ok, shows in steps(t, cfg, tree)]
+    used = trail(t.get("started", 0), t["branch"])
+    told = ["%s: %s" % (title, ", ".join(sorted(used[k]))) for k, title in (("command", "Commands"), ("guide", "Guides opened")) if used[k]]
+    if used["agent"]:
+        told.append("Other agents started: %d" % sum(used["agent"].values()))
+    return ["", "## Steps", "", "| Step | What shows it |", "|---|---|"] + rows + (["", ". ".join(told) + "."] if told else [])
+
+
+def cmd_skip(a):
+    """Skipping is fine. Skipping without a word isn't."""
+    config()
+    t = task()
+    if not a.why.strip():
+        raise Problem("say why, in words the user would accept", USAGE)
+    t.setdefault("skipped", {})[a.step] = " ".join(a.why.split())
+    save(task_file(), t)
+    print("The report will say it.")
+
+
+# ---------- GitHub's own checks ----------
+
+def on_github():
+    """owner/name of this project on GitHub, or None."""
+    for args in (("remote", "get-url", "origin"), ("config", "remote.origin.url")):
+        found = re.search(r"github\.com[:/]+([\w.-]+/[\w.-]+?)(?:\.git)?/?$", git(*args, check=False).stdout.strip())
+        if found:
+            return found.group(1)
+    return None
+
+
+def github_checks(repo, commit):
+    """(state, lines): green, red, running, none or unknown. Green means every check GitHub knows of for this commit has passed."""
+    try:
+        runs = json.loads(gh("api", "repos/%s/commits/%s/check-runs?per_page=100" % (repo, commit)))["check_runs"]
+        old = json.loads(gh("api", "repos/%s/commits/%s/status" % (repo, commit))).get("statuses", [])
+    except (Problem, ValueError, KeyError) as e:
+        if re.search(r"No commit found|HTTP 422|HTTP 404", str(e)):
+            return "unknown", ["GitHub doesn't have this version, or you can't see it there. Push it first"]
+        return "unknown", ["couldn't ask GitHub: %s" % str(e).split("\n")[0][:200]]
+    red = ["%s: %s" % (r["name"], r["conclusion"]) for r in runs if r["status"] == "completed" and r["conclusion"] not in ("success", "neutral", "skipped")]
+    red += ["%s: %s" % (x["context"], x["state"]) for x in old if x["state"] in ("failure", "error")]
+    wait = ["%s: still running" % r["name"] for r in runs if r["status"] != "completed"] + ["%s: still running" % x["context"] for x in old if x["state"] == "pending"]
+    if red or wait:
+        return ("red", red + wait) if red else ("running", wait)
+    if runs or old:
+        return "green", ["%d passed" % (len(runs) + len(old))]
+    if git("ls-tree", "--name-only", commit + ":.github/workflows", check=False).stdout.strip():
+        return "running", ["this project has checks on GitHub, and none has reported yet"]
+    return "none", ["nothing checks this on GitHub"]
+
+
+def cmd_ci(a):
+    """Passing here isn't passing there. Ask GitHub before anyone is told that it's ready."""
+    repo = on_github()
+    if not repo:
+        raise Problem("this project isn't on GitHub, so nothing runs there", USAGE)
+    commit, until = git("rev-parse", (a.commit or "HEAD") + "^{commit}"), time.time() + a.wait * 60
+    while True:
+        state, lines = github_checks(repo, commit)
+        if state != "running" or time.time() >= until:
+            break
+        time.sleep(min(a.every, max(0.0, until - time.time())))
+    print({"green": "GREEN", "red": "FAILING", "running": "NOT DONE", "none": "NO CHECKS", "unknown": "DON'T KNOW"}[state] + " on GitHub, for %s" % short(commit))
+    for line in lines:
+        print("  " + line)
+    if state in ("red", "running", "unknown"):
+        print("Don't call it ready, and don't ask for a merge or a release yet." + (" Read why it fails, and fix the cause." if state == "red" else " Wait without looking: lifecycle ci --wait 20" if state == "running" else ""))
+        return FAIL
+
+
 def report(t, cfg, tree):
     tier, reasons = tier_of(t, cfg, tree)
     full, bit = passing(t, "full", tree), passing(t, "bite", tree)
@@ -4350,6 +4528,7 @@ def report(t, cfg, tree):
         rows.append("| Owner's approval of the plan | %s |" % t["approved"].replace("|", "\\|"))
     if design_rows(t):
         rows += ["", "## Docs and drawings", ""] + ["- %s %s" % (k.capitalize(), text) for k, text in design_rows(t)]
+    rows += steps_rows(t, cfg, tree)
     rows += features_row(t["base"], tree)
     live = {w["id"] for w in weakened(cfg, t["base"], tree)}
     loosened = [v for k, v in t["allowed"].items() if k in live]
@@ -4393,7 +4572,14 @@ def cmd_ready(a):
     t["ready"] = tree
     save(task_file(), t)
     print(text)
+    if not team_here() and tick(story_of(t["goal"])):
+        print("Ticked in the plan, so the tick is merged together with the work.")
     print("READY. Use %s as the pull request body. Merging is the owner's call." % path)
+    loose = [name for name, ok, why in steps(t, cfg, tree) if not ok and not why]
+    if loose and tier_of(t, cfg, tree)[0] != "low":
+        print('The report says these were skipped without a reason: %s. Do them, or: lifecycle skip %s "<why>"' % (", ".join(loose), loose[0].lower()))
+    if on_github():
+        print("Once it's pushed: lifecycle ci --wait 20. It passed here. GitHub runs its own checks, and only those count before you ask for a merge.")
     if shared():
         fresh()
         for line in overlaps([p for _, p in changed(t["base"], tree)]):
@@ -4443,8 +4629,18 @@ def gated(command):
         if name == "gh" and words[1:2] == ["pr"]:
             if words[2:3] == ["create"] and "--draft" not in words and "-d" not in words:
                 return "opens a pull request"
-            if words[2:3] in (["merge"], ["ready"]):
-                return "marks a pull request ready or merges it"
+            if words[2:3] == ["merge"]:
+                return "merges a pull request"
+            if words[2:3] == ["ready"]:
+                return "marks a pull request ready"
+        if name == "gh" and words[1:2] == ["api"]:
+            path = next((w for w in words[2:] if re.match(r"/?repos/[^/]+/[^/]+/pulls", w)), "")
+            sends = any(w in ("-f", "-F", "--input", "--field", "--raw-field") or w.startswith(("-f", "-F", "--input=", "--field=", "--raw-field=")) for w in words[2:])
+            method = next((w[len(k):].lstrip("=") or words[i + 1:i + 2][0] for i, w in enumerate(words) for k in ("-X", "--method") if w.startswith(k) and (w != k or words[i + 1:])), "POST" if sends else "GET").upper()
+            if re.search(r"/pulls/\d+/merge$", path) and method == "PUT":
+                return "merges a pull request"
+            if re.search(r"/pulls$", path) and method == "POST" and not re.search(r"\bdraft=true\b", part):
+                return "opens a pull request"
         if name == "git":
             rest = words[1:]
             while rest and rest[0].startswith("-"):
@@ -4461,31 +4657,74 @@ def gated(command):
     return None
 
 
+def merge_head(command, given):
+    """The commit that a merge would merge: that of the pull request it names, or the one here."""
+    found = re.search(r"/pulls/(\d+)/merge|\bpr\s+merge\s+(?:-\S+\s+)*(?:\S*/pull/)?(\d+)", command)
+    number = given.get("pullNumber") or given.get("pull_number") or (found and (found.group(1) or found.group(2)))
+    return json.loads(gh("api", "repos/%s/pulls/%s" % (on_github(), number)))["head"]["sha"] if number else git("rev-parse", "HEAD")
+
+
+def just_finished():
+    """The branch of the last task that was closed."""
+    done = os.path.join(state_dir(), "done")
+    names = sorted(os.listdir(done)) if os.path.isdir(done) else []
+    return load(os.path.join(done, names[-1]), {}).get("branch") if names else None
+
+
+def note_use(event, given):
+    """Which guides were opened and how many agents were started. The names, never what was said."""
+    tool = event.get("tool_name", "Bash")
+    for name in sorted(set(GUIDE.findall(given.get("file_path") or given.get("command") or ""))):
+        leave_trail("guide", name)
+    if tool in ("Agent", "Task"):
+        leave_trail("agent", "agent")
+
+
+def deny(reason):
+    print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": reason}}))
+    return OK
+
+
 def cmd_hook(a):
-    """Claude Code PreToolUse hook. Only acts in projects that use AI Agent Lifecycle, and only while a task is open."""
+    """Claude Code PreToolUse hook. Only acts in projects that use AI Agent Lifecycle."""
     try:
         event = json.load(sys.stdin)
+        if event.get("tool_name") == "Read" and not GUIDE.search((event.get("tool_input") or {}).get("file_path") or ""):
+            return OK  # this runs on every file an agent opens, so it has to be quick
         os.chdir(event.get("cwd") or ".")
         go_to_root()
-        t = task(required=False)
-        if not t or not os.path.exists(CONFIG):
+        if not os.path.exists(CONFIG):
             return OK
-        given = event.get("tool_input") or {}
-        if event.get("tool_name", "Bash") == "Bash":
+        t, given, tool = task(required=False), event.get("tool_input") or {}, event.get("tool_name", "Bash")
+        note_use(event, given)
+        if tool == "Bash":
             why = gated(given.get("command") or "")
-        else:  # a GitHub MCP tool named in hooks.json
-            why = None if given.get("draft") else "publishes a pull request"
+        elif tool.startswith("mcp__"):  # a GitHub MCP tool named in hooks.json
+            why = None if given.get("draft") else "merges a pull request" if "merge" in tool else "publishes a pull request"
+        else:
+            why = None
         if not why:
             return OK
-        todo = missing(t, config(), tree_now())
+        todo = missing(t, config(), tree_now()) if t else []
     except Exception as e:  # a broken guard must not block work, but it must say so
         print(json.dumps({"systemMessage": "ai-agent-lifecycle could not check this command: %s" % e}))
         return OK
     if todo:
-        reason = "This %s, but AI Agent Lifecycle is still waiting on: %s. Next step: %s" % (
-            why, "; ".join(w for w, _ in todo), todo[0][1])
-        print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
-                                                 "permissionDecisionReason": reason}}))
+        return deny("This %s, but AI Agent Lifecycle is still waiting on: %s. Next step: %s" % (why, "; ".join(w for w, _ in todo), todo[0][1]))
+    says = []
+    if why == "merges a pull request" and on_github():
+        try:
+            state, lines = github_checks(on_github(), merge_head(given.get("command") or "", given))
+        except (Problem, ValueError, KeyError) as e:
+            state, lines = "unknown", [str(e).split("\n")[0][:200]]
+        if state in ("red", "running"):
+            return deny("This %s, but GitHub's own checks aren't green: %s. Next step: lifecycle ci --wait 20" % (why, "; ".join(lines[:5])))
+        if state == "unknown":
+            says.append("nobody could see whether GitHub's checks passed: " + "; ".join(lines))
+    if not t and just_finished() != git("rev-parse", "--abbrev-ref", "HEAD", check=False).stdout.strip() and "They only use" not in "".join(habit_lines(habits())):
+        says.append("no task was open for this work, so none of the lifecycle's steps, checks or reviews are on record for it")
+    if says:
+        print(json.dumps({"systemMessage": "AI Agent Lifecycle: this %s, but %s." % (why, "; and ".join(says))}))
     return OK
 
 
@@ -4513,12 +4752,15 @@ def parser():
     c.add_argument("--code", action="store_true", help="map the code itself with graphify, or bring that map up to date")
     c = add("design", cmd_design, "decide which docs, diagram or mockup this change needs, if any")
     c.add_argument("--studied", action="append", default=[], metavar="PRODUCT: WHAT", help="a real product you looked at, and what you take from it. Two or more for a mockup"); c.add_argument("--not-studied", metavar="WHY")
+    c.add_argument("--controls", metavar="WHICH", help="mockup: the library or folder that every button, field, dropdown and picker comes from")
     c.add_argument("kind", nargs="?", choices=DESIGN + ("rest",)); c.add_argument("--make", metavar="FILE")
     c.add_argument("--why"); c.add_argument("--skip", metavar="REASON")
     c.add_argument("--owner", action="store_true", help="the owner chose this, so the agent can't change it back")
     add("next", cmd_next, "where things stand and what to do next")
     c = add("used", cmd_used, "remember which commands this person uses here, and what they said no to")
     c.add_argument("name", nargs="?"); c.add_argument("--no", metavar="WHAT", help="something they turned down, such as board")
+    c.add_argument("--show", action="store_true", help="what was really used here: commands, guides and other agents")
+    c.add_argument("--decide-by", choices=("committee", "agent"), help="who settles choices here, when the user has said so")
     c = add("loop", cmd_loop, "say whether to go round again: once to start, then at the end of every round")
     c.add_argument("--start", action="store_true"); c.add_argument("--rounds", type=int, default=20, help="stop after this many")
     c = add("team", cmd_team, "several builders at once: hand out pieces that don't touch each other, and show who needs what")
@@ -4578,6 +4820,7 @@ def parser():
     c = add("verdict", cmd_review, "record a reviewer's verdict")
     c.add_argument("role", choices=ROLES); c.add_argument("verdict", choices=("approve", "reject"))
     c.add_argument("--tree", required=True); c.add_argument("--notes", required=True)
+    c.add_argument("--attacked", action="append", default=[], metavar="WHAT", help="security: what you sent, as whom, and what came back"); c.add_argument("--only-read", metavar="WHY")
     c = add("answer", cmd_answer, "tell the next reviewer why a finding was turned down")
     c.add_argument("role", choices=ROLES); c.add_argument("text")
     c = add("approve", cmd_approve, "record the owner's approval of a high-risk plan")
@@ -4585,14 +4828,20 @@ def parser():
     c = add("decide", cmd_decide, "log a decision with a number and a way to undo it")
     c.add_argument("question"); c.add_argument("--choice", required=True); c.add_argument("--why", required=True)
     c.add_argument("--undo", required=True); c.add_argument("--by", default="agent"); c.add_argument("--objection")
+    c.add_argument("--seat", action="append", default=[], metavar="WHO: WHAT", help="with --by committee, one for each of: product, developer, go-to-market, support"); c.add_argument("--routine", metavar="WHY")
     c.add_argument("--replaces", help="the number of an older decision this one takes over from, such as D-004")
     c = add("recall", cmd_recall, "find why something is the way it is, in the notes, the decisions and the history")
     c.add_argument("words", nargs="+"); c.add_argument("--most", type=int, default=6)
+    c = add("skip", cmd_skip, "say why a step isn't needed for this task. The report shows it")
+    c.add_argument("step", choices=("architect",)); c.add_argument("why")
+    c = add("ci", cmd_ci, "ask GitHub whether its own checks passed on this version")
+    c.add_argument("commit", nargs="?"); c.add_argument("--wait", type=float, default=0, metavar="MINUTES", help="wait for them without an agent looking"); c.add_argument("--every", type=float, default=20, help=argparse.SUPPRESS)
     add("ready", cmd_ready, "print the report, or what is missing")
     c = add("audit", cmd_audit, "work out risk, reviewers and weakened checks for a branch, ignoring the agent's records")
     c.add_argument("base", help="what the branch will be merged into, such as origin/main")
     c = add("release", cmd_release, "log a release with its way back, or close one with how it went")
     c.add_argument("what", nargs="?"); c.add_argument("--undo"); c.add_argument("--watch", action="append", default=[])
+    c.add_argument("--despite", metavar="WHY", help="the owner's reason to release while GitHub's checks aren't green")
     c.add_argument("--go"); c.add_argument("--by", metavar="NAME", help="who said go, if that isn't the person here"); c.add_argument("--close", type=int, metavar="NUMBER"); c.add_argument("--result")
     c = add("finish", cmd_finish, "close the task")
     c.add_argument("--drop", action="store_true"); c.add_argument("--merged", action="store_true")
@@ -4613,6 +4862,8 @@ def main(argv=None):
         tests = a.cmd in ("check", "bite", "tried", "verdict", "approve", "ready")
         before = load(task_file(), None) if tests else None
         code = a.fn(a) or OK
+        if a.cmd not in ("help", "hook", "used") and os.path.exists(CONFIG):
+            leave_trail("script", a.cmd)
         if tests and os.path.exists(BOARD) and load(task_file(), None) != before:
             follow_board(config(), quiet=True)
         return code

@@ -54,6 +54,7 @@ rules: {
     selector: "CallExpression[callee.name='fetch']",
     message: 'Use request() from src/lib/request.ts. It adds the timeout and the sign-in, and turns a failure into a result.',
   }],
+  // for src/** without src/ui/**, selector: "JSXOpeningElement[name.name=/^(button|input|select|textarea)$/]", message: 'Use the one from src/ui.'
   'no-restricted-imports': ['error', { patterns: [{
     group: ['**/server/**'],
     message: 'Screens can not import server code: it holds keys. Call the route in src/api/ instead.',

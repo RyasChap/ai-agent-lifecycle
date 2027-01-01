@@ -29,6 +29,7 @@ NAMES = {
     "speed.mjs": r"speed\.mjs",
     "looks.mjs": r"looks\.mjs",
     "accessibility.mjs": r"accessibility\.mjs",
+    "doors.py": r"doors\.py",
 }
 
 

@@ -15,6 +15,7 @@ Merging, deploying, submitting to a store and announcing are the user's call, ea
 - **What's in it?** List what changed for people since the last version: the tag, the change list, or the date it went out. Open each one in the build and reach it the way a user would. Nothing in it, or something nobody can
   get to? Say so and stop here, but first look at the version that's out for a secret in the code and for private pages and files open while signed out.
 - The whole check passed on the exact version you'll release. It already did, and nothing changed since? Then it's done. If anything changed, run all of it.
+- GitHub's own checks are green on that version: `gh pr checks`. Until then, don't ask the user to go live.
 - Checks run by themselves on every pull request, and going live is one repeatable step. If not, offer `references/pipeline.md`.
 - Test the build people will get, not the one on your machine: installed fresh, and updated from the last version.
 - Settings, keys and permissions exist where it will run.
@@ -67,3 +68,4 @@ The steps are Validate, Scope, Design, Architect, Code, Inspect, Release and Mon
 - Open a guide in `references/` only when you need it.
 - "The full skill's guide" means one that isn't here. Go on without it, and don't tell the user to install anything. They ask for the rest? `npx skills add RyasChap/ai-agent-lifecycle`
 - Notes go in `.ai-agent-lifecycle/` in the project, so the other steps can read them. Make a file only when you need it. Somebody else's project, or a team's? Ask before you add any.
+- `<this skill>` in a command means the folder this file is in.

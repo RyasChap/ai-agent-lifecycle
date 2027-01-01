@@ -1,7 +1,6 @@
 # The committee
 
-For
-a choice that is close, costly or hard to undo, at any step. Not for something the project's docs already settle.
+For a choice that is close, costly or hard to undo, at any step. Not for something the project's docs already settle.
 
 1. Write the question in one sentence, with two or three real options. "Do nothing" is often one of them.
 2. Gather the facts all four need, with sources. About code? Try the worry in a copy: what you saw happen beats four opinions. Look up rivals only if the answer depends on them. Give the same page to four fresh agents, at the same time, each
@@ -27,6 +26,9 @@ a choice that is close, costly or hard to undo, at any step. Not for something t
 The committee advises. The user decides anything that costs money, can't be undone, or touches
 money, sign-in, personal data or deleting things, and four agreeing agents don't change that. It can't overrule a reviewer's rejection
 or loosen a test. For a routine choice that's easy to undo, go with the recommendation and log it in
-`decisions.md`, with "Decided by: committee" and the strongest objection: `references/tracking.md`.
+`decisions.md`, with "Decided by: committee" and the strongest objection: `references/tracking.md`. \
+      --seat "product: <choice, why>" --seat "developer: ..." --seat "go-to-market: ..." --seat "support: ..."
+
+**The user wants the committee to decide while they're away?** Then it sits for every choice that isn't routine, and you write down what each seat said.
 
 Still close, and costly to get wrong? Offer a model from another company as an extra reader: the full skill's `second-opinion` guide.

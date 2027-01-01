@@ -23,6 +23,7 @@ Send the requests yourself, without the page. Take what fits this app, the worst
 
 - **Someone else's things.** As B, open, change, export and delete what A made. Try the list, the search, the file link and the
   background job too, since they're often forgotten.
+- **Every door, as everyone.** `python3 <this skill>/scripts/doors.py` sends each request as each person and says who got in.
 - **More power.** Call every admin route as an ordinary account, and with no account. Add `role`, `owner` and `price` to a request that
   shouldn't take them.
 - **Steps out of order.** Finish without paying. Use a link twice. Refund twice. Go back and change the amount after it was approved.

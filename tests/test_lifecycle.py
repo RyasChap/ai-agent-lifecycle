@@ -85,7 +85,7 @@ class Repo(unittest.TestCase):
         return out.split("Version: ")[1].split(",")[0]
 
     def approve(self, role="reviewer"):
-        self.pt("verdict", role, "approve", "--tree", self.tree(), "--notes", "ran it")
+        self.pt("verdict", role, "approve", "--tree", self.tree(), "--notes", "ran it", *(("--attacked", "read order 2 as ana: 403") if role == "security" else ()))
 
     def good_change(self):
         self.write("shop.py", NEW_APP)
@@ -294,7 +294,7 @@ class Design(Repo):
 
     def test_a_mockup_starts_with_real_products(self):
         self.begin()
-        make = ("design", "mockup", "--make", "m.html", "--why", "a new screen")
+        make = ("design", "mockup", "--make", "m.html", "--why", "a new screen", "--controls", "shadcn/ui: it has a calendar")
         self.assertIn("Looking at other products", self.pt(*make, code=2))
         self.pt(*make, "--studied", "Things: one line a task", code=2)
         self.assertIn("Studied: Things: one line a task; Todoist: dates in plain words",
@@ -1656,7 +1656,10 @@ if s.get("break") == two:
     s["break"] = None
     json.dump(s, open(path, "w"))
     sys.exit(s.get("error", "HTTP 502"))
-if two == ["repo", "view"]: out({"nameWithOwner": "me/shop", "visibility": s["visibility"]})
+if two[0] == "api" and "/check-runs" in a[1]: out({"check_runs": [{"name": n, "status": "completed" if c else "in_progress", "conclusion": c} for n, c in s.get("runs", {}).items()]})
+elif two[0] == "api" and a[1].endswith("/status"): out({"statuses": []})
+elif two[0] == "api" and "/pulls/" in a[1]: out({"head": {"sha": "abc"}})
+elif two == ["repo", "view"]: out({"nameWithOwner": "me/shop", "visibility": s["visibility"]})
 elif two in (["project", "create"], ["project", "view"]): out({"id": "P", "number": 7, "url": "https://github.com/users/me/projects/7"})
 elif two == ["project", "link"]: pass
 elif two == ["api", "graphql"] and "StatusUpdate" in " ".join(a): s.setdefault("posts", []).append([x for x in a if x[:2] in ("s=", "b=")])
@@ -1738,6 +1741,223 @@ class Hub(Repo):
 
     def columns(self):
         return {i["title"]: i.get("status") for i in self.github()["issues"].values()}
+
+
+@unittest.skipIf(os.name == "nt", "the stand-in for gh is a script")
+class GithubChecks(Hub):
+    """Passing here isn't passing there."""
+    GO = Release.GO
+
+    def setUp(self):
+        super().setUp()
+        self.git("remote", "add", "origin", "https://github.com/me/shop.git")
+        self.commit("plan")
+
+    def test_ci_says_what_github_says(self):
+        for runs, code, says in (({"test": "success"}, 0, "GREEN"), ({"test": "success", "lint": "failure"}, 1, "lint: failure"), ({"test": None}, 1, "NOT DONE"), ({}, 0, "NO CHECKS")):
+            self.github(runs=runs)
+            self.assertIn(says, self.pt("ci", code=code))
+        self.write(".github/workflows/test.yml", "on: push\n")
+        self.commit("checks")
+        self.assertIn("none has reported yet", self.pt("ci", code=1))
+        self.github(**{"break": ["api", "repos/me/shop/commits/%s/check-runs?per_page=100" % self.git("rev-parse", "HEAD").strip()]})
+        self.assertIn("DON'T KNOW", self.pt("ci", code=1))
+
+    def test_no_release_while_github_is_red(self):
+        self.github(runs={"test": "failure"})
+        self.assertIn("aren't green", self.pt(*self.GO, code=1))
+        self.pt(*self.GO, "--despite", "the owner: the site is down")
+        self.github(runs={"test": "success"})
+        self.pt("release", "Second", *self.GO[2:])
+        with open(os.path.join(self.dir, ".ai-agent-lifecycle/releases.md"), encoding="utf-8") as f:
+            text = f.read()
+        self.assertIn("GitHub's checks: green", text)
+        self.assertIn("GitHub's checks: red. Released anyway: the owner: the site is down", text)
+
+    def test_no_merge_while_github_is_red(self):
+        self.github(runs={"test": "failure"})
+        for c in ("gh pr merge 3 --squash", "gh api -X PUT repos/me/shop/pulls/3/merge", "gh api --method=PUT repos/me/shop/pulls/3/merge -f merge_method=squash"):
+            self.assertEqual("deny", self.hook(c), c)
+        self.assertEqual("deny", self.hook("", tool_name="mcp__github__merge_pull_request", tool_input={"pullNumber": 3}))
+        self.assertEqual("allow", self.hook("gh api repos/me/shop/pulls/3/merge"))  # only asks
+        self.github(runs={"test": "success"})
+        self.assertEqual("allow", self.hook("gh pr merge 3"))
+        out = self.pt("hook", stdin=json.dumps({"cwd": self.dir, "tool_name": "Bash", "tool_input": {"command": "gh pr merge 3"}}))
+        self.assertIn("no task was open for this work", out)
+
+
+class Trail(Repo):
+    """What was used and what was skipped, from notes and not from memory."""
+
+    def report(self, code=0):
+        self.pt("ready", code=code)
+        with open(os.path.join(self.dir, ".git/ai-agent-lifecycle/report.md"), encoding="utf-8") as f:
+            return f.read()
+
+    def see(self, tool, **given):
+        self.pt("hook", stdin=json.dumps({"cwd": self.dir, "tool_name": tool, "tool_input": given}))
+
+    def test_what_was_used_is_noted(self):
+        self.pt("used", "code")
+        self.see("Read", file_path="/x/ai-agent-lifecycle/0.50.0/skills/ai-agent-lifecycle/references/architect.md")
+        self.see("Read", file_path="/x/shop/references/other.md")
+        self.see("Bash", command="cat ~/.claude/skills/ai-agent-lifecycle/references/checks/web.md")
+        self.see("Agent", prompt="a secret plan")
+        out = self.pt("used", "--show")
+        for x in ("code 1", "architect 1", "checks/web 1", "agent 1"):
+            self.assertIn(x, out)
+        self.assertNotIn("other", out)
+        with open(os.path.join(self.dir, ".git/ai-agent-lifecycle/trail.jsonl"), encoding="utf-8") as f:
+            self.assertNotIn("secret", f.read())
+
+    def test_a_skipped_step_shows_until_someone_says_why(self):
+        self.start("--risk", "medium")
+        self.good_change()
+        self.pt("check"); self.pt("bite"); self.approve()
+        self.assertIn("skipped without a reason: Architect", self.pt("ready"))
+        self.assertIn("| Architect | **Skipped, and nobody said why** |", self.report())
+        self.pt("skip", "architect", "one function, nothing to plan")
+        self.assertIn("| Architect | Skipped: one function, nothing to plan |", self.report())
+        self.assertNotIn("without a reason", self.pt("ready"))
+
+    def test_ready_ticks_the_plan(self):
+        self.write(OnePiece.PLAN, OnePiece.TWO)
+        self.commit("plan")
+        self.pt("start", "Pay by card")
+        self.pt("design", "rest", "--skip", "no screen")
+        self.good_change()
+        self.pt("check"); self.pt("bite"); self.approve()
+        self.assertIn("READY", self.pt("ready"))
+        with open(os.path.join(self.dir, OnePiece.PLAN), encoding="utf-8") as f:
+            self.assertEqual(self.TICKED, f.read())
+        self.assertIn("READY", self.pt("ready"))  # the tick doesn't undo the proof
+
+    TICKED = OnePiece.TWO.replace("[ ] Pay", "[x] Pay")
+
+    def test_a_committee_that_was_asked_for_really_sits(self):
+        ask = ("decide", "Which store?", "--choice", "a", "--why", "b", "--undo", "c")
+        seats = [x for who in ("product", "developer", "go-to-market", "support") for x in ("--seat", who + ": a, it's simple")]
+        self.pt(*ask)
+        self.pt("used", "--decide-by", "committee")
+        self.assertIn("wants the committee", self.pt(*ask, code=2))
+        self.assertIn("Missing: support", self.pt(*ask, "--by", "committee", "--objection", "slow", *seats[:-2], code=2))
+        self.pt(*ask, "--by", "committee", "--objection", "slow", *seats)
+        self.pt(*ask, "--routine", "a name nobody sees")
+        with open(os.path.join(self.dir, ".ai-agent-lifecycle/decisions.md"), encoding="utf-8") as f:
+            text = f.read()
+        self.assertIn("- Go-to-market: a, it's simple", text)
+        self.assertIn("Not put to the committee: a name nobody sees", text)
+
+    def test_it_looks_safe_is_no_approval(self):
+        self.start()
+        self.good_change()
+        self.pt("check")
+        say = ("verdict", "security", "approve", "--tree", self.tree(), "--notes", "looks safe")
+        self.assertIn("isn't a result", self.pt(*say, code=2))
+        self.pt(*say, "--only-read", "nothing here runs")
+        with open(os.path.join(self.dir, ".git/ai-agent-lifecycle/task.json"), encoding="utf-8") as f:
+            self.assertIn("never attacked: nothing here runs", json.load(f)["reviews"][-1]["notes"])
+
+
+class Doors(unittest.TestCase):
+    """A small shop with one lock missing, and the sign-in form and token that Django has."""
+
+    def setUp(self):
+        import http.server
+        import threading
+        notes = self.notes = {"1": "ana's secret", "2": "sam's secret"}
+
+        class Shop(http.server.BaseHTTPRequestHandler):
+            def answer(self, status, text="", *headers):
+                self.send_response(status)
+                for h in headers:
+                    self.send_header(*h)
+                self.end_headers()
+                self.wfile.write(text.encode())
+
+            def do_GET(self):
+                who = next((w for w in ("ana", "sam") if "user=" + w in self.headers.get("Cookie", "")), None)
+                if self.path == "/login":
+                    return self.answer(200, '<input type="hidden" name="token" value="t&amp;1">', ("Set-Cookie", "csrftoken=c1; Path=/"))
+                if self.path.startswith("/search"):  # the missing lock
+                    return self.answer(200, str(notes)) if who else self.answer(302)
+                if self.path == "/broken":
+                    return self.answer(500, str(notes))
+                if self.path == "/edit":
+                    return self.answer(200, '<input type="hidden" name="version" value="7"><input type="hidden" name="csrfmiddlewaretoken" value="hers">' if who == "sam" else "")
+                n = self.path.rsplit("/", 1)[1]
+                return self.answer(200, notes.get(n, "")) if who == {"1": "ana", "2": "sam"}.get(n, who) and who else self.answer(403)
+
+            def do_POST(self):
+                body = self.rfile.read(int(self.headers.get("Content-Length", 0))).decode()
+                if self.path == "/login":
+                    fields = dict(__import__("urllib.parse", fromlist=["x"]).parse_qsl(body))
+                    good = fields.get("token") == "t&1" and fields.get("password") == "pw" and "csrftoken=c1" in self.headers.get("Cookie", "")
+                    return self.answer(302, "", ("Set-Cookie", "user=%s; Path=/" % fields["username"])) if good else self.answer(200)
+                if self.headers.get("X-CSRFToken") != "c1" or "user=" not in self.headers.get("Cookie", ""):
+                    return self.answer(403)
+                if self.path == "/edit":
+                    fields = dict(__import__("urllib.parse", fromlist=["x"]).parse_qsl(body))
+                    if fields.get("version") == "7" and "csrfmiddlewaretoken" not in fields:
+                        notes["2"] = fields["text"]
+                    return self.answer(200)
+                notes[self.path.rsplit("/", 1)[1]] = json.loads(body)["text"]  # the other one
+                self.answer(200)
+
+            def log_message(self, *a):
+                pass
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Shop)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        form = lambda who, pw="pw": {"sign in": "/login", "username": who, "password": pw}
+        self.given = {"at": "http://127.0.0.1:%d" % server.server_port, "people": {"nobody": {}, "ana": form("ana"), "sam": form("sam")}}
+        self.form = form
+
+    def run_doors(self, code, *doors, **more):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "doors.json")
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump({**self.given, "doors": doors, **more}, f)
+            p = subprocess.run([sys.executable, os.path.join(os.path.dirname(SCRIPT), "doors.py"), path], capture_output=True, text=True)
+        self.assertEqual(code, p.returncode, p.stdout + p.stderr)
+        return p.stdout + p.stderr
+
+    SAM = {"do": "GET /notes/2", "may": ["sam"], "see": "sam's secret"}
+
+    def test_who_got_in(self):
+        self.assertRegex(self.run_doors(0, self.SAM), r"HELD .*\n.*nobody \(403\); ana \(403\)")
+        out = self.run_doors(1, self.SAM, {"do": "GET /search?q=s", "may": ["sam"], "see": "sam's secret"}, all=["GET /notes/:id", "GET /search", "POST /notes/:id"])
+        self.assertRegex(out, r"OPEN .*search.*\n +ana got in")
+        self.assertIn("NEVER TRIED POST /notes/:id", out)
+        self.assertNotIn("NEVER TRIED GET", out)
+        self.assertIn("No door here changes anything", out)
+
+    def test_changing_someone_elses_things(self):
+        out = self.run_doors(1, {"do": "POST /notes/2", "may": ["sam"], "body": {"text": "MARK"}, "look": "GET /notes/2", "mark": "MARK"})
+        self.assertIn("ana got in: 200, and the data changed", out)
+        self.assertEqual("MARK", self.notes["2"])
+
+    def test_a_long_form_and_an_error_page(self):
+        self.assertIn("ana got in", self.run_doors(1, {"do": "POST /edit", "form": "/edit", "may": ["sam"], "body": {"text": "MARK"}, "look": "GET /notes/2", "mark": "MARK"}))
+        self.assertIn("it broke", self.run_doors(2, {**self.SAM, "do": "GET /broken"}))
+
+    def test_every_address_is_opened_as_everyone(self):
+        out = self.run_doors(1, things=[{"ids": {"id": 2}, "secret": "sam's secret", "may": ["sam"]}],
+                             all=["GET /notes/<int:id>", "GET /notes/(?P<id>[0-9]+)$", "GET /search", "GET /logout", "GET /other/{slug}", "GET /login", "DELETE /notes/<int:id>"])
+        self.assertRegex(out, r"OPEN .*GET /search\n +ana got in")
+        self.assertRegex(out, r"HELD +GET /notes/<int:id>")
+        self.assertIn("GET /notes/(?P<id>[0-9]+)$", out.split("NEVER")[0])
+        self.assertRegex(out, r"NOT SHOWN +GET /login")
+        for x in ("GET /logout", "GET /other/{slug}", "DELETE /notes/<int:id>"):
+            self.assertIn("NEVER TRIED " + x, out)
+
+    def test_a_refusal_proves_nothing_when_nobody_gets_in(self):
+        self.assertIn("NOT SHOWN", self.run_doors(2, {**self.SAM, "see": "words that aren't there"}))
+        self.given["people"]["ana"] = self.form("ana", "wrong")
+        self.assertIn("couldn't sign in ana", self.run_doors(2, self.SAM))
+        self.given["at"] = "https://example.com"
+        self.assertIn("only a copy on this machine", self.run_doors(2, self.SAM))
 
 
 @unittest.skipIf(os.name == "nt", "the stand-in for gh is a script")

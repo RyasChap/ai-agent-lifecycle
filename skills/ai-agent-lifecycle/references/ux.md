@@ -7,7 +7,8 @@ Look at this as a senior designer who uses it for the first time, in a hurry.
 4. Go through "Check it, in this order" in `references/accessibility.md`: a tool, only the keyboard, bigger text, contrast, size, names.
 5. Look at it for two seconds. Is the first thing you notice the right one? Does it follow `docs/design/look.md` or `DESIGN.md`, if there is
    one? Could it belong to any other product?
-6. Read every word on the screen. Is it plain, true and consistent with the rest of the product?
+6. Do the controls belong together? `looks.mjs` beside this skill compares them across every screen you give it. A mix of sets is a finding, not taste.
+7. Read every word on the screen. Is it plain, true and consistent with the rest of the product?
 
 A finding says what a person would try, what happens, and where. Taste isn't a finding. "It looks generic" is only one if the look was agreed and
 the screen ignores it. Otherwise put it in the notes.

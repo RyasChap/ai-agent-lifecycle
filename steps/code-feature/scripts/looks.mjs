@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Points out the habits that make a page look like every other page an agent made, and small layout faults.
+// Points out the habits that make a page look like every other page an agent made, small layout faults, and controls that aren't one set.
 //
 //   npx -y -p playwright@1.66.1 node looks.mjs <address> [more addresses]      add --json for JSON
 //
@@ -58,20 +58,37 @@ const look = () => {
     const w = c.map((x) => Math.round(x.getBoundingClientRect().width));
     if (Math.max(...w) - Math.min(...w) < 3) say('Three matching cards, each an icon, a heading and a line', p);
   }
+  const controls = [];
+  for (const e of all) {
+    const s = getComputedStyle(e), r = e.getBoundingClientRect(), role = e.getAttribute('role'), type = e.localName === 'input' ? e.type : e.localName;
+    if (e.parentElement?.closest('button,[role=button],[role=combobox]')) continue;
+    const kind = ['checkbox', 'radio', 'range', 'file', 'hidden', 'image', 'color'].includes(type) || role === 'switch' ? null
+      : type === 'select' || role === 'combobox' || ['listbox', 'dialog', 'grid'].includes(e.getAttribute('aria-haspopup')) || ['date', 'time', 'datetime-local', 'month', 'week'].includes(type) ? 'picker'
+        : type === 'input' || (e.localName === 'input' && !['submit', 'button', 'reset'].includes(type)) ? 'field'
+          : type === 'button' || role === 'button' || ['submit', 'reset'].includes(type) ? 'button' : null;
+    if (!kind) continue;
+    const own = ['date', 'time', 'datetime-local', 'month', 'week'].includes(type) ? `the browser's own ${type} picker` : type === 'select' ? "the browser's own dropdown" : kind === 'picker' ? 'the project\'s own picker' : '';
+    const name = (e.getAttribute('aria-label') || e.labels?.[0]?.innerText || e.innerText || e.placeholder || e.name || '').trim().replace(/\s+/g, ' ').slice(0, 30);
+    const edge = Math.min(px(s.borderTopLeftRadius) || 0, Math.round(r.height / 2));
+    const seen = px(s.borderTopWidth) > 0 || !clear(s.backgroundColor); // a button that is only words or an icon has no corners to match
+    controls.push({ kind, own, where: `<${e.localName}> "${name}"`, height: Math.round(r.height), corner: seen ? Math.round(edge) : null, text: px(s.fontSize) });
+  }
   const over = document.documentElement.scrollWidth - innerWidth;
   if (over > 1) out.push({ what: `The page scrolls sideways by ${over} pixels`, where: 'the whole page' });
-  return out;
+  return { out, controls };
 };
 
 const browser = await playwright.chromium.launch().catch(() => playwright.chromium.launch({ channel: 'chrome' })).catch((e) => stop(`no browser would start. ${String(e.message).split('\n')[0]}`));
-const found = new Map(), failed = [];
+const found = new Map(), failed = [], sets = { 1280: [], 390: [] };
 for (const url of args) for (const width of [1280, 390]) {
   const page = await browser.newPage({ viewport: { width, height: 800 }, reducedMotion: 'reduce' });
   try {
     const answer = await page.goto(url, { waitUntil: 'load', timeout: 30000 });
     if (answer && !answer.ok()) throw new Error(`the page answered ${answer.status()}`);
     await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {});  // some pages never go quiet
-    for (const x of await page.evaluate(look)) {
+    const { out, controls } = await page.evaluate(look);
+    for (const c of controls) sets[width].push({ ...c, page: url });
+    for (const x of out) {
       const key = [url, x.what, x.where].join('\n'), old = found.get(key) ?? { page: url, ...x, widths: [] };
       if (!old.widths.includes(width)) old.widths.push(width);
       found.set(key, old);
@@ -79,6 +96,27 @@ for (const url of args) for (const width of [1280, 390]) {
   } catch (e) { failed.push({ page: url, width, why: String(e.message).split('\n')[0] }); } finally { await page.close(); }
 }
 await browser.close();
+
+// One set of controls: things people fill in share a height, a corner and a text size, on every page. Buttons may come in three sizes, with one corner.
+const apart = [];
+for (const width of [1280, 390]) {
+  const compare = (list, what, name, most) => {
+    const by = new Map();
+    for (const c of list) if (c[what] !== null) by.set(c[what], [...(by.get(c[what]) ?? []), c]);
+    const near = [...by.keys()].sort((a, b) => a - b).filter((n, i, l) => !i || n - l[i - 1] > 1); // half a pixel isn't a difference
+    if (near.length > most) apart.push({ what: `${name}: ${near.length} different ${{ height: 'heights', corner: 'corners', text: 'text sizes' }[what]}`, where: near.map((n) => `${n} ${by.get(n)[0].where}`).join(', '), width });
+  };
+  const fill = sets[width].filter((c) => c.kind !== 'button'), press = sets[width].filter((c) => c.kind === 'button');
+  for (const [what, most] of [['height', 1], ['corner', 1], ['text', 1]]) compare(fill, what, 'Fields and pickers', most);
+  for (const [what, most] of [['height', 3], ['corner', 2]]) compare(press, what, 'Buttons', most);
+  const own = [...new Set(fill.map((c) => c.own).filter(Boolean))].sort();
+  if (own.length > 1 && own.some((x) => x.startsWith('the browser'))) apart.push({ what: 'Pickers from different sets, and the browser draws its own differently on every device', where: own.join(', '), width });
+}
+for (const x of apart) {
+  const old = found.get(x.what + x.where) ?? { page: 'all of them together', what: x.what, where: x.where, widths: [] };
+  old.widths.push(x.width);
+  found.set(x.what + x.where, old);
+}
 const all = [...found.values()];
 if (json) console.log(JSON.stringify({ checked: args, notChecked: failed, hints: all }, null, 2));
 else {
