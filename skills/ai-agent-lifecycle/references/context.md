@@ -18,7 +18,7 @@ things. `lifecycle next` picks up the rest.
 
 **Two sources disagree,** such as the spec and the code? Don't pick quietly. Say both, say which you'd follow, and ask if it matters.
 
-**The same mistake every session?** Put it in the project's `AGENTS.md` or `CLAUDE.md`: `references/docs.md`.
+**The same mistake every session?** Let a type, a lint rule or a test refuse it: `references/guardrails.md`. A line in `AGENTS.md` is read, and paid for, in every session, so it comes last.
 
 One outside program can help. It's optional, and nothing here needs it. Use it if it's installed. If not, offer it once, when output is long
 enough to matter, and say what it changes. The user decides.

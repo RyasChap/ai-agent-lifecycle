@@ -13,7 +13,7 @@ STEPS = {
         about="Turn an idea or a request into a clear spec before any code: who it's for, what's in, what's out, and what \"done\" means. Interviews the user one question at a time when it's something new. "
               "Use for \"interview me\", \"write a spec\", \"write a PRD\", \"what should version one do?\", or when a request could mean two different things.",
         start="Read the code first, if there is any. End by showing the goal, two to four \"done\" lines, and what's out. Then stop and wait for a yes.",
-        guides="interview reverse map understand"),
+        guides="asking interview reverse map understand"),
     "design-screens": dict(
         guide="design",
         about="Decide what to draw or write down before building, then make it: a mockup to open in the browser, a diagram, docs, or none. Also restyles a screen, removes the AI-made look and makes "

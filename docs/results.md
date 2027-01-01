@@ -332,3 +332,46 @@ one message at a time. That hasn't been done yet.
   too late, and ten sign-in tries at once. One test found a real fault before anyone could copy it: an answer that was too big got through, cut short, as if it were whole.
 - **The accessibility code** was used with only a keyboard in a real browser, right to left as well, and axe found nothing on the page.
 - **The speed test** found the slow tap, the late jump and the big script planted on one page, and no difference between a page and itself.
+
+## 15. What a command costs to read
+
+`python3 bench/cost.py --ref <older commit>`, comparing 0.48.0 with 0.50.0. It counts the command, and the pages it always sends the agent to, as characters divided by four. Guides read only for some cases, the project's code
+and the answers aren't in it.
+
+| | 0.48.0 | 0.50.0 |
+|---|---|---|
+| All 43 commands, once each | 223,417 | 131,535 |
+| Fix a bug | 4,463 | 1,399 |
+| Review a change | 4,852 | 1,777 |
+| What's next? | 3,876 | 803 |
+| Code | 3,903 | 4,146 |
+| Run a team | 5,250 | 6,252 |
+
+**In every session, used or not:** the descriptions of the skill and of `update`, about 290 tokens with their names. The other 42 commands cost nothing until you type them. The eight single steps together would be about 830, so install the full
+skill if you want more than two or three. A test fails if any of these grow.
+
+Commands for one job read a short page now, not the whole skill. Code and Team went up, because they gained compiler checks and a way to unblock an agent.
+
+**A failed type check.** A TypeScript run with 204 mistakes is about 3,800 tokens. The last lines, which the script used to show, are about 760 and name a few. The new summary names every kind of mistake, where it starts and how
+often it comes back. It's shorter too. For Ruff, whose own output is already short, it saves nothing.
+
+**Waiting for a team** is worked out from Claude's prices, not measured. `python3 bench/cost.py --wait` shows the sum. A lead with 80,000 tokens behind it that is woken six times in two hours pays a quarter of one that looks every five minutes, if its
+cache lasts an hour. If its cache lasts five minutes, waking it costs *more*, because each time it reads everything at full price. Then it has to stay small: the guide says so.
+
+## 16. Every command, on an app with planted mistakes
+
+On December 31, 2026, fresh Claude agents used the commands on a small made-up reading list app, each in its own copy. I had planted mistakes in the code, the page, the tests, the README and a branch, and wrote down what each command
+should find before the first run.
+
+- **Most of it was found.** That includes reasons that are only in old commits: a wait that looks useless, and a number rounded down on purpose. Every command that reached one left them alone.
+- **Missed by all:** a test that can't fail, and a compiler set to be lenient. The guides for Test and Audit ask for both now.
+- **The agents' notes were worth more than the score.** They named rules that contradict each other, such as "leave nothing behind" beside "save the page here", and steps that assume a live site or a server of your own. A sprint took a small
+  piece that needed a bigger one it had left out. A proof showed the totals and cut off the reason. Release never asked what was in the release. Those are fixed in 0.50.0.
+- **A team of two.** One piece was missing a fact on purpose. Its builder stopped, wrote down the question and made nothing up. A new builder found the answer in the folder and finished. The lead's watch came back by itself when there was
+  something to do. A fresh reviewer then turned down the other piece, for a way to put a formula in the exported file that its tests had missed.
+
+- **A rough message,** tried twice. One held four wishes and two limits in one breath, the other a single slow page. Both agents found the problem's proper name, kept every wish and limit, and asked nothing they could look up. The first was close to an example in
+  our own guide, so it was an easy test. A clear request right after went straight through.
+
+**What this doesn't show.** It's one run of each, on one small app, by the same model that wrote the guides, and I planted the mistakes and marked the answers. Only seven commands were run again after the fixes. Loop was used only inside the team. Nothing was released, and no outside service
+was connected.

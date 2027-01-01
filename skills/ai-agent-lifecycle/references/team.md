@@ -16,6 +16,7 @@ cheaper and just as fast.
         Build: a new route in src/export.js that uses store.all()
 
 - Shared groundwork first. If two pieces need the same new table, screen or helper, that's its own piece, built and merged before the team starts.
+- **Read each piece once as its builder would.** Does it lean on a name, an address, a key or a rule that isn't written down? Get it now. A builder that stops to ask costs a whole session.
 - Everything committed on the main branch. A builder only gets what's committed.
 - Tell the user what will be built at the same time, and that each builder and reviewer uses their plan or credits like a session of its own. Then:
 
@@ -28,7 +29,7 @@ cheaper and just as fast.
 **Start one fresh agent per folder,** all at the same time. Give each one this:
 
     You build one piece: <title>. Work only in <folder>. Read SKILL.md in <skill folder> and references/code.md, then run `lifecycle next` there.
-    Install what the project needs first: a new folder has no installed packages and no .env file. Let the system pick a free port, and use your own test data.
+    Install what the project needs first: a new folder has no installed packages and no .env file. Commit your work here, but nothing the install made. Pick a free port, and use your own test data.
     Other agents are building <the other titles> right now. If you have to change a file outside your features, keep it to the few lines you need and say so.
     Go round with `lifecycle loop --start`, then `lifecycle loop` after each round. Stop when it says STOP or DONE. Can't go on, and the spec, the map and
     `lifecycle recall` don't say? `lifecycle blocked "<what stops you>" --tried "<what you did>"`, and stop: the lead answers. Don't guess, and don't wait. Don't start

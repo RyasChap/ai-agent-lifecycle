@@ -30,7 +30,7 @@ REPLACED = {SKILL + "references/board.md", SKILL + "references/team.md", SKILL +
 # Pages the directory's checks would refuse: one sends code to another company, the other is mostly code for secrets, private addresses and deleting files.
 # The guides for Jira, Linear, Asana and ClickUp are all about the script, which isn't in that version.
 # alone.md is the short opening for commands that do one job, and nearly all of it is about the script. guardrails.md is mostly code and settings.
-LEFT_OUT = {SKILL + "references/second-opinion.md", SKILL + "references/security-fixes.md", SKILL + "references/alone.md", SKILL + "references/guardrails.md",
+LEFT_OUT = {SKILL + "references/second-opinion.md", SKILL + "references/security-fixes.md", SKILL + "references/alone.md", SKILL + "references/guardrails.md", SKILL + "references/asking.md",
             SKILL + "references/jira.md", SKILL + "references/linear.md", SKILL + "references/asana.md",
             SKILL + "references/clickup.md"}
 ADDED = {SKILL + "references/tracking.md": "references/tracking.md", "README.md": "README.md"}

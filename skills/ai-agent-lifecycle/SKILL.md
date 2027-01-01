@@ -16,6 +16,8 @@ Eight steps, each with its own guide. **Read only the guide for the step you're 
 product starts at Validate, a feature or fix at Scope, something already merged at Release. Say which step you're
 starting at and why.
 
+**Put every rule as high as it will go:** the code's own shape, then types, lint rules and tests, then showing that it works, then a written rule, then a person. Each one down costs more: `references/guardrails.md`.
+
 `lifecycle` below means `python3 <this skill's folder>/scripts/lifecycle.py`, and `reviews` means `scripts/reviews.py`
 beside it. `lifecycle` needs a git repository. **Lost, resumed or compacted? Run `lifecycle next`.**
 
@@ -23,6 +25,8 @@ beside it. `lifecycle` needs a git repository. **Lost, resumed or compacted? Run
 in `.ai-agent-lifecycle/map/`. Before you change anything, run `lifecycle map <feature or file>`: it prints that feature's code, data and rules, and
 what else could break. No map yet? Write the file for the feature you're about to change, and add the rest as you reach them. Tell the user in one line.
 `lifecycle map --code` does the same for the code itself: what's in a file, and who calls what. Both: `references/map.md`.
+
+**A rough or messy request?** Before the first step, turn it into a clear one without losing what they meant: `references/asking.md`. Already clear? Go straight on.
 
 ## Before the code
 
@@ -175,7 +179,7 @@ needs their yes, and tests still have to pass.
    recommendation. Carry on with whatever doesn't depend on the answer.
 3. Anything else: decide, and log it with `lifecycle decide`.
 
-Exit code 3 means stop: the same failure three times, or three rejections in a row. Tell the user what you tried, what
+Exit code 3 means stop: the same failure three times, three rejections in a row, or a loop that's finished its part. Tell the user what you tried, what
 you think the cause is, and what you need. Never weaken a test, waive a check or record an approval just to get
 past one. If a check is wrong, say so and let the user decide.
 

@@ -762,6 +762,18 @@ class Reviews(Repo):
 
 
 class Packaging(Repo):
+    def test_what_every_session_pays_for_stays_small(self):
+        """A description sits in the context of every session, used or not. A command that only a person types doesn't have to."""
+        front = lambda path: open(os.path.join(self.ROOT, path), encoding="utf-8").read().split("---")[1]
+        said = lambda path: len(re.search(r"description:\s*(.*?)(?=\n[\w-]+:|\Z)", front(path), re.S)[1])
+        names = [f for f in os.listdir(os.path.join(self.ROOT, "commands")) if f.endswith(".md")]
+        loaded = [f for f in names if "disable-model-invocation: true" not in front("commands/" + f)]
+        self.assertEqual(["update.md"], loaded)  # an agent runs this one on a timer
+        self.assertLess(said("skills/ai-agent-lifecycle/SKILL.md") + said("commands/update.md"), 1200)
+        for step in os.listdir(os.path.join(self.ROOT, "steps")):
+            if os.path.exists(os.path.join(self.ROOT, "steps", step, "SKILL.md")):
+                self.assertLess(said("steps/%s/SKILL.md" % step), 500, step)
+
     ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 
     def test_files_for_other_agents_are_up_to_date(self):
@@ -992,6 +1004,13 @@ class Risk(Repo):
 
 
 class Review(Repo):
+    def test_reviewers_see_what_the_user_wrote(self):
+        self.start("--said", "make it cheaper for regulars,  never below zero!!")
+        self.assertIn('they said: "make it cheaper for regulars, never below zero!!"', self.pt("next"))
+        self.good_change()
+        self.pt("check")
+        self.assertIn('word for word: "make it cheaper for regulars, never below zero!!"', self.pt("brief", "reviewer"))
+
     def ready(self):
         self.start()
         self.good_change()
@@ -1417,6 +1436,20 @@ class Team(Repo):
         self.pt("blocked", "which logo?")
         self.visit("main")
         self.assertIn("Nobody is building now", self.watch())
+
+    def test_a_question_stays_open_until_the_lead_answers(self):
+        self.grow()
+        self.pt("team", "--start", "--go", "yes")
+        self.visit("cap-the-discount")
+        self.pt("loop", "--start")
+        self.pt("blocked", "which service?")
+        self.assertIn("there's no answer yet: which service?", self.pt("loop", code=3))
+        self.pt("check")  # the tests that were there pass, and that says nothing about the question
+        self.visit("main")
+        self.assertIn("BLOCKED", self.pt("team"))
+        self.pt("team", "--answer", "Cap", "the one in config.py")
+        self.visit("cap-the-discount")
+        self.assertIn("LOOP: CONTINUE", self.pt("loop", "--start"))
 
     def test_the_watch_waits_and_wakes_up(self):
         self.grow()
@@ -3098,7 +3131,7 @@ class Shown(Repo):
         self.assertIn("didn't work", self.pt("next"))
         self.assertIn("it printed: pays 180", self.pt("tried", "pay 200 with 10% off", "--run", self.SAY, "--expect", "pays 180"))
         self.pt("tried", "the receipt looks right", "--saw", "a line with 180")
-        self.assertIn("Nothing to run again", self.pt("tried", "--again"))
+        self.assertIn("the answers still count", self.pt("tried", "--again"))
         self.write("shop.py", NEW_APP + "\n\nX = 1\n")
         out = self.pt("tried", "--again")
         self.assertIn("WORKS  pay 200 with 10% off: it printed: pays 180", out)
@@ -3134,6 +3167,11 @@ class Shown(Repo):
 
 
 class Machines(Repo):
+    def test_a_longer_agents_file_gets_a_hint_and_no_more(self):
+        self.start()
+        self.write("AGENTS.md", "Never call fetch.\nUse request().\n")
+        self.assertIn("AGENTS.md grew by 2 lines", self.pt("guard"))
+
     def test_a_file_already_full_of_any_isnt_flagged_line_by_line(self):
         self.git("checkout", "-q", "main")
         self.write("old.ts", "export const a = (x: any) => x\n")

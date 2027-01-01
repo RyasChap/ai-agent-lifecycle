@@ -63,4 +63,4 @@ Checked December 2026.
 
 Write down today's numbers first. In Search Console: searches seen, clicks and which words. In a store: views and installs. Change one thing at a time, wait a few weeks, and compare. No numbers yet? Say so, and set a date to look.
 
-Fix what's in the project yourself. Anything that changes a live site or a listing waits for a yes.
+Once they've picked, fix what's in the project yourself. Anything that changes a live site or a listing waits for a yes.

@@ -93,6 +93,7 @@ SWAPS = {
          "came from and the date. Then go on with step 4 in `references/validate.md`."),
     ],
     R + "git.md": [("The team does this by itself.", "How a team does it: `references/team.md`.")],
+    R + "asking.md": [("- Opening a task? Keep their own words with it: `lifecycle start[...]not only against your version.", "- Keep their own words at the top of the spec, so the work is checked against what was asked and not only against your version.")],
     R + "interview.md": [("`lifecycle ready` will say so.", "the report says so.")],
     R + "map.md": [
         ("The map saves that. It has two layers:\n\n[...]\"The code itself\", below |\n", "The map saves that.\n"),

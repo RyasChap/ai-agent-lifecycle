@@ -3,16 +3,17 @@
 An agent learns a project from the few files it opens, and copies the nearest example. So the code itself is the memory every agent reads, whether or not it reads anything you wrote. A bad
 pattern left in one file turns up in ten. And the cheapest reviewer is a machine: a compiler or a linter reads everything, every time, for no tokens, and says the line.
 
-**The order, cheapest first.** Don't use a dearer one for something a cheaper one can catch.
+**The pyramid, cheapest first.** Put every rule and every lesson as high as it will go. Only what can't be held there moves down one.
 
-| | Catches | Costs |
+| | Holds | Costs |
 |---|---|---|
-| 1. Shape | Mistakes that can't be written down any more: `references/shaping.md` | Nothing |
-| 2. Types and the compiler | Wrong values, a forgotten case, callers left behind | Seconds |
-| 3. Lint rules | A way of doing it that this project has given up, a border between parts | Seconds |
-| 4. Tests | Wrong behaviour | Minutes |
-| 5. A reviewer | Judgement: is it the right thing? | Tokens, every time |
-| 6. A sentence in `AGENTS.md` | Only what someone remembers to follow | Tokens, in every session |
+| 1. The code itself: clear borders, good names, one way to do each job | Mistakes that can't be written down any more: `references/shaping.md` | Nothing |
+| 2. Checks that run by themselves: types, compiler, lint rules, tests, the checks on a pull request | Wrong values, a forgotten case, a way of doing it that was given up, wrong behaviour | Seconds, and no tokens until one fails |
+| 3. Showing that it works: the real thing, used, with the result kept | What only shows when it runs: `references/testing.md` | Minutes |
+| 4. Written rules: `AGENTS.md`, skills, guides | What nothing above can hold, such as a reason or a taste | Tokens in every session, and someone has to remember |
+| 5. A reviewer, then a person | Judgement: is it the right thing? | The most, every time |
+
+Going down a level? Say in a few words why the one above can't hold it.
 
 ## Work with the compiler, not around it
 
@@ -65,8 +66,18 @@ rules: {
 }
 ```
 
-Elsewhere: `ruff` has `banned-api` with a message, `swiftlint` has `custom_rules`, Go has `depguard` and `forbidigo`, and Rust has `disallowed-methods` in `clippy.toml`. None of these? A test that searches
-the source and fails with the same kind of message.
+Elsewhere: `ruff` has `banned-api` with a message, `swiftlint` has `custom_rules`, Go has `depguard` and `forbidigo`, and Rust has `disallowed-methods` in `clippy.toml`. No linter here,
+and only this one rule? A test that reads the source does it, with no new package:
+
+```js
+test('outside calls go through request()', () => {
+  const files = readdirSync('src', { recursive: true }).filter((f) => /\.[jt]s$/.test(f) && f !== 'http.ts')
+  const bad = files.filter((f) => /\bfetch\(|['"](node:)?https?['"]/.test(readFileSync(`src/${f}`, 'utf8')))
+  assert.deepEqual(bad, [], `${bad} calls a service directly. Use request() from src/http.ts: it gives up after 5 seconds.`)
+})
+```
+
+Files with a good reason, such as the server itself, go on the list beside `http.ts`.
 
 1. **See it catch the old mistake.** Put it back, run the rule, see red, take it out.
 2. **Fix or hold the old cases,** and take the bad example out of the code. An agent copies what it sees, not what the rule says.

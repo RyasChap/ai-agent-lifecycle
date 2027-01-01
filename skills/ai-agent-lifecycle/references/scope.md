@@ -1,5 +1,7 @@
 # Deciding what's in
 
+**A rough or messy request?** Turn it into a clear one first, without losing what they meant: `references/asking.md`.
+
 **Find the real goal.** For a new product or a new part of one, interview the user first: `references/interview.md`. The stack, the
 database and the budget are theirs to choose. For anything smaller, ask only when two readings would lead to different work.
 Otherwise pick the likely one and say which you picked.

@@ -15,7 +15,7 @@ Write for the person who wasn't here: a new teammate, a user, or the next agent.
 choices go in `lifecycle decide`.
 
 **`AGENTS.md` or `CLAUDE.md`.** Everything in it is read every time, so keep it to a page: the commands that really work, the layout in a few lines, one short example of the style you want, what
-to ask about first, and what never to do. Leave out what the code already shows. Agents keep making the same mistake? Add one line. A line nobody needs any more? Remove it.
+to ask about first, and what never to do. Leave out what the code already shows. Agents keep making the same mistake? Let a type, a lint rule or a test refuse it: `references/guardrails.md`. Only if none can, add one line. A line nobody needs any more? Remove it.
 
 ## Is it still true?
 

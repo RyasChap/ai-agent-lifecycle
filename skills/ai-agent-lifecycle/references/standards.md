@@ -46,7 +46,7 @@ own tests, but it can't argue with those.
 - **A number it can't read is a fail,** never a pass. A tool that quietly broke looks just like a clean result.
 - **It compares with the main branch.** A lower number, a rule taken out or a longer warning is shown as LOWERED and fails. Only the user agrees to that: `--agreed "<their words>"`.
 - Commands here run on this machine, so read the file before you run one from a pull request you don't know.
-- Add `lifecycle standards` to `full` in `.ai-agent-lifecycle/config.json`, so `lifecycle check` runs it, and the commands to the pull request checks: `references/pipeline.md`.
+- Add `lifecycle standards` to `full` in `.ai-agent-lifecycle/config.json`, so `lifecycle check` runs it. No such file? Put the checks in the project's own test command. Add the commands to the pull request checks: `references/pipeline.md`.
 - **See each one fail once.** Break the rule on purpose, watch it go red, undo it. Some tools find a problem and still say everything went fine.
 - An exception has a reason, an owner and a date when it ends. Ninety days is plenty.
 - Point to the file from `AGENTS.md` or `CLAUDE.md`: "Read STANDARDS.md. Never change it to make a check pass."

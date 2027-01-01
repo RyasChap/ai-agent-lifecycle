@@ -22,7 +22,7 @@ These numbers are a place to begin. Read a normal week first, then set each line
 
 ## Every alert has a card
 
-Next to the rule, or in `.ai-agent-lifecycle/alerts.md`:
+Next to the rule, or where the project keeps its docs:
 
     ## Payments are failing
     Fires when: over 2% of payments fail for 5 minutes, at least 20 failures

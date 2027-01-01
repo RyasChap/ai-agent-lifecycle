@@ -26,6 +26,11 @@ software development lifecycle (SDLC), before and after the code.
 | Any time | `/lifecycle:recall` | What was decided before and why, with where it was written |
 | Any time | `/lifecycle:next` | Where you are and what comes next |
 
+## It turns a rough request into a clear one
+
+Type the way you think. A messy message is written again in a few lines: what you want, what it's called, when it's done, what was assumed and what it isn't. You see that before the work starts. Your own words stay with the task, and every
+reviewer checks the work against them. A clear request skips this.
+
 ## It asks before it builds
 
 For something new, Scope starts with an interview. You get one question at a time, in plain words, with two or three options, the one the
@@ -140,6 +145,8 @@ One agent builds one piece at a time. A team is several at once, with one of the
 - **Each builder gets its own folder and branch,** so they can't overwrite each other.
 - **The script says who needs what:** building, needs a review, needs you, next in line or ready to merge. It reads that from the tests and reviews in each folder, not from
   what the agents report.
+- **Nobody pays to wait.** `lifecycle team --watch` looks at the folders without an agent, and wakes the lead when a builder is blocked, has gone quiet or is done.
+- **A stuck builder asks, and stops.** The lead answers from what's written down, and a new agent in the same folder finds the answer. You're only asked what nobody else can say.
 - **You merge one at a time.** Two pieces that both work can still break each other, so the next one takes in what was merged and is checked again.
 
 Three is the default, and you can ask for as many as your computer and plan can take. [Addy Osmani suggests 3 to 5](https://addyosmani.com/blog/code-agent-orchestra/), because checking the work is the slow part, not writing it.
@@ -344,6 +351,18 @@ refused until the checks and reviews are done.
 `python3 skills/ai-agent-lifecycle/scripts/lifecycle.py audit origin/main` on the finished branch, yourself or in CI. It works out the
 risk, the reviewers and the weakened tests from the code alone. On GitHub, also protect your main branch and require a person's approval. That's the real lock.
 
+## Let the code hold the rules
+
+Every rule goes as high on this list as it can, because each step down costs more. It's Lauren Tan's pyramid, from [pstack](../CREDITS.md).
+
+1. **The code itself.** Clear borders and one way to do each job. Agents copy what they see.
+2. **Checks that run by themselves.** Types, lint rules, tests. They cost no tokens until one fails, and the message says what to do instead.
+3. **Showing that it works.** The script uses the real thing and keeps the answer.
+4. **Written rules.** Every session pays to read them, so the script says so when `AGENTS.md` grows.
+5. **A reviewer, then you.**
+
+[How it's done](../skills/ai-agent-lifecycle/references/guardrails.md), for eight kinds of project.
+
 ## Test it like a person would
 
 Testing is part of Code and Inspect, not a step of its own, because it has to happen while each piece is built and again before review.
@@ -358,6 +377,9 @@ codex mcp add playwright -- npx -y @playwright/mcp@0.0.88 --isolated
 
 The agent does the main task as a new user, tries to break it, and turns what it finds into Playwright tests. Without the server, it writes a short
 Playwright script instead, or says nobody has tried it in a browser. If your project has a Playwright config, `init` adds those tests to the checks.
+
+**It shows, and doesn't only say.** `lifecycle tried "<what>" --run "<command>" --expect "<text>"` lets the script do the trying and keep the answer. After a fix, `--again` repeats them all without an agent. Once a project has written down how to
+start and use it, a bigger change isn't ready until each "done" point was shown on that exact version.
 
 **It tries what goes wrong halfway.** A full disk, a dropped connection, a double press, a file cut in half, a number with twenty digits, the
 same thing open in two tabs, on two devices, or by a second person on the same computer. One
@@ -422,6 +444,7 @@ Most of this runs without a model, so you can repeat it. Details are in [docs/re
 - **The feature map:** I wrote maps for four real projects in Go, Kotlin, Dart and Python, then replayed 791 later commits. Seven would have needed a map
   edit. Starting from one changed file, the map led to 68% to 100% of the others, against 23% to 41% for looking in the same folder. It does that by
   pointing at more files, and in the smallest project it pointed at most of them.
+- **What a command costs to read:** run once each, the 43 commands went from about 223,000 tokens of instructions to 132,000. Finding a bug went from 4,463 to 1,399. Code and Team cost a little more than before.
 - **What it loads:** about 9,600 tokens of instructions to take an ordinary change from Scope to Release, and about 1,000 more to make or change a feature map.
 
 ## What it can't do

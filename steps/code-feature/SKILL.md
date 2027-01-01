@@ -44,7 +44,7 @@ something the project already has; the standard library or the platform; a packa
 
 **Does it save, move, delete or send something, or take a number or a file from a person?** Go through `references/halfway.md`.
 
-**Is there a feature map?** Set the feature to `live` when it works, and add its new code and tests to its file.
+**Is there a feature map?** Set the feature to `live` when it works, and add the paths of its new code and tests to its file.
 
 **Which tests, and trying it for real:** `references/testing.md`.
 

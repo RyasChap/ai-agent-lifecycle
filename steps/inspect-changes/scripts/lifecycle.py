@@ -381,7 +381,10 @@ def mistakes(output, most=12):
     return "\n".join(rows)
 
 
-BROKE = re.compile(r"^\s*(not ok \d+|✖|✗|✘|×|●|FAILED|FAIL:?|ERROR:?|--- FAIL)\s+\S|^\s*(E\s{2,}|[\w.]*(Error|Exception)\b( \[\w+\])?:|error:)\s*\S|\b(panicked at|XCTAssert\w* failed)\b")
+BROKE = re.compile(r"^\s*(not ok \d+|✖|✗|✘|×|●|FAILED|FAIL:?|ERROR:?|--- FAIL)\s+\S|^\s*(#\s)?(E\s{2,}|[\w.]*(Error|Exception)\b( \[\w+\])?:|error:)\s*\S|\b(panicked at|XCTAssert\w* failed)\b")
+
+
+NOT_THERE = re.compile(r"(does not provide an export|Cannot find module|ERR_MODULE_NOT_FOUND|ImportError|ModuleNotFoundError|AttributeError: module|is not a function|undefined: \w|cannot find .* in scope)")
 
 
 def what_failed(output, lines=12):
@@ -1044,7 +1047,7 @@ def cmd_map(a):
     if a.suggest:
         return map_suggest(m, cfg, files)
     if not m:
-        if a.what and not os.path.isdir(".ai-agent-lifecycle"):  # one job in a project that never asked for a map
+        if a.what and not os.path.exists(CONFIG):  # one job in a project that never asked for a map
             return print("This project has no feature map, and this job doesn't need one. Search the code instead.")
         raise Problem("there is no feature map yet. Read references/map.md, and run: lifecycle map --suggest", USAGE)
     if a.check:
@@ -3196,7 +3199,7 @@ def cmd_start(a):
             raise Problem("%s isn't on the map. `lifecycle map` lists every feature" % name, USAGE)
     branch = git("rev-parse", "--abbrev-ref", "HEAD")
     same = {"design": t["design"]} if t and t.get("design") and t["goal"] == a.goal else {}  # started again, not a new piece
-    save(task_file(), {**same, "goal": a.goal, "done": a.done, "base": base, "branch": branch, "raise": risk, "asked": asked, "points": story["points"] if story else 0, "story": story["story"] if story else [],
+    save(task_file(), {**same, **({"said": " ".join(a.said.split())} if a.said else {}), "goal": a.goal, "done": a.done, "base": base, "branch": branch, "raise": risk, "asked": asked, "points": story["points"] if story else 0, "story": story["story"] if story else [],
                        "receipts": [], "reviews": [], "allowed": {}, "streak": 0, "sig": "",
                        "started": int(time.time())})
     print("Started: %s\nBase: %s" % (a.goal, short(base)))
@@ -3337,7 +3340,7 @@ def cmd_check(a):
         t["streak"], t["sig"] = 0, ""
         save(task_file(), t)
         b = load(blocked_file(), None)
-        if b and b.get("open"):  # it got out by itself
+        if b and b.get("open") and not b.get("asked"):  # it got out by itself
             save(blocked_file(), dict(b, open=False))
         print("PASS %s in %ss for %s" % (kind, seconds, short(tree)))
         return OK
@@ -3435,7 +3438,7 @@ def try_again(t, tree):
     for what in eyes:
         print("LOOK   %s: that was seen by eye, on an older version. Does the change since then touch it? Try it again" % what)
     if not fresh_ones and not eyes:
-        print("Nothing to run again." if latest else "Nothing was tried yet.")
+        print("Nothing in the project changed since they ran, so the answers still count. Run one anyway with the same words as before." if latest else "Nothing was tried yet.")
     return FAIL if any(not y["ok"] for y in fresh_ones) else OK
 
 
@@ -3469,6 +3472,13 @@ def cmd_risk(a):
     print("Reviewers: %s" % (", ".join("%s (%s)" % (r, ROLES[r]) for r in roles_for(t, cfg, tree_now())) or "none"))
 
 
+def prose(base, tree):
+    """Files every session reads that got longer: [(path, lines)]. A hint, never a failure: some things only words can hold."""
+    grew = {p: len([x for x in added if x.strip()]) - len([x for x in removed if x.strip()]) for p, (added, removed) in diff_lines(base, tree).items()
+            if os.path.basename(p) in ("AGENTS.md", "CLAUDE.md", "GEMINI.md")}
+    return [(p, n) for p, n in sorted(grew.items()) if n > 0]
+
+
 def cmd_guard(a):
     cfg, t = config(), task()
     items = weakened(cfg, t["base"], tree_now())
@@ -3491,6 +3501,8 @@ def cmd_guard(a):
               "Reasons are printed in the report.")
         return FAIL
     print("No unexplained weakening." if items else "No check was weakened.")
+    for path, n in prose(t["base"], tree_now()):
+        print("%s grew by %d line%s, and every session pays to read it. Could a type, a lint rule or a test hold that instead? references/guardrails.md" % (path, n, "" if n == 1 else "s"))
 
 
 def cmd_bite(a):
@@ -3517,8 +3529,8 @@ def cmd_bite(a):
     if ok:
         print("On the old code, this is what fails. Is that the right reason?\n%s\n" % what_failed(out))
         print("PASS: %s." % why)
-        if all(s == "A" for s, p in changed(t["base"], tree) if is_code(p, cfg)):
-            print("\nAll of this code is new, so its tests had to fail on the old version. That proves little. In a scratch copy, break the main "
+        if NOT_THERE.search(out) or all(s == "A" for s, p in changed(t["base"], tree) if is_code(p, cfg)):
+            print("\nThe code they test is new, so they had to fail on the old version. That proves little. In a scratch copy, break the main "
                   "line behind each \"done\" point, and see a test catch it.")
         return OK
     if verdict == "unclear":
@@ -3546,6 +3558,8 @@ def cmd_brief(a):
     if len(roles) > 1:
         print("This change is small, so you review it alone, as each of these in turn: %s. Finish one before you begin the next, and give each its own "
               "verdict. Use the app once, and use what you saw for all of them.\n" % ", ".join(ROLES[r] for r in roles))
+    if t.get("said"):
+        print("What the user asked for, word for word: \"%s\"\nThe goal below is the builder's version of it. Is anything lost, added or softened?\n" % t["said"])
     print("Project: %s\nGoal: %s\nDone means:" % (os.getcwd(), t["goal"]))
     for d in t["done"]:
         print("  - " + d)
@@ -3596,6 +3610,8 @@ def cmd_brief(a):
     if proof and proof.get("tail"):
         print("\nThe new tests fail on the old code like this. Is it because the behaviour was missing, or only because "
               "something couldn't be imported?\n" + "\n".join("  | " + x for x in proof["tail"].split("\n")))
+    if DECISIONS in [p for _, p in changed(t["base"], tree)]:
+        print("\nThe builder wrote down choices made on the way, which the diff leaves out: git diff %s %s -- %s" % (short(t["base"]), short(tree), DECISIONS))
     if os.path.exists(SPEC):
         print("\nWhat the owner decided before the work began is in %s. Does the change go against any of it?" % SPEC)
     m = load_map(t["base"]) or load_map()  # as it was before the change, so a change can't drop its own rules
@@ -3727,8 +3743,8 @@ def cmd_recall(a):
     found.sort(key=lambda f: f[:2])  # the sort keeps newest first, because both sources already are
     for _, _, where, text in found[:a.most]:
         lines = [line for line in text.splitlines() if line.strip()]
-        if where.startswith(MAP):  # a map page covers a lot. The lines that answer are enough
-            lines = lines[:1] + [line for line in lines[1:] if any(re.search(r"\b" + re.escape(w), line.lower()) for w in words)][:3]
+        if where.endswith(".md") and where != DECISIONS:  # a map page or a plan covers a lot. The lines that answer are enough
+            lines = lines[:1] + [line for line in lines[1:] if any(re.search(r"\b" + re.escape(w), line.lower()) for w in words)][:5]
         print("%s\n  %s%s\n" % (where, "\n  ".join(line[:240] for line in lines[:10]), "\n  ..." if len(lines) > 10 else ""))
     if len(found) > a.most:
         print("%d more. Add a word to narrow it down." % (len(found) - a.most))
@@ -3736,7 +3752,7 @@ def cmd_recall(a):
         print("Nothing written down about that. It may still have been talked about, so don't say it never was.")
     if shutil.which("funes"):
         print('Old chats too, word for word: funes recall "%s"' % " ".join(a.words).replace('"', "'"))
-    elif "past chats" not in habits()["no"]:
+    elif "past chats" not in habits()["no"] and not team_here():
         print("Old chats weren't searched. That takes Funes, a free program: references/memory.md. Offer it once.")
     print("A note says what was true then. Check the code before you rely on it.")
 
@@ -3865,6 +3881,8 @@ def cmd_next(a):
         print("This task belongs to the branch %s, and you're on %s. Going on with this branch instead? lifecycle finish --drop, then lifecycle start "
               "\"<what this branch is for>\" --base origin/%s" % (t["branch"], here, default_branch()))
     print("Goal: %s" % t["goal"])
+    if t.get("said"):
+        print("  they said: \"%s\"" % t["said"])
     for d in t["done"]:
         print("  done means: %s" % d)
     for line in answers()[-3:]:
@@ -3899,6 +3917,9 @@ def loop_step(cfg, t):
     if t:
         todo = missing(t, cfg, tree_now())
         if team_here():  # one builder, one piece. Reviews, merging and what comes next are the lead's job
+            b = load(blocked_file(), None) or {}
+            if b.get("open") and b.get("asked"):
+                return "STOP", "you asked the lead, and there's no answer yet: %s" % b["why"]
             if todo and all("hasn't approved this version" in what for what, _ in todo) and not git("status", "--porcelain"):
                 return "STOP", "it's built, and it needs a review. Report back: the lead gets fresh agents for that"
             if todo and "hasn't approved this version" in todo[0][0] and git("status", "--porcelain"):
@@ -3956,13 +3977,14 @@ def blocked_file():
     return os.path.join(state_dir(), "blocked.json")
 
 
-def say_blocked(why, tried=""):
+def say_blocked(why, tried="", asked=False):
     """Put down that this builder is stuck, where the lead's `lifecycle team` finds it. The answers it had before stay."""
     b = load(blocked_file(), {"times": 0, "answers": []})
     if b.get("open"):
         b.update(why=why, tried=tried or b.get("tried", ""))
     else:
         b.update(open=True, why=why, tried=tried, times=b["times"] + 1, at=int(time.time()))
+    b["asked"] = asked or bool(b.get("open") and b.get("asked"))  # a question stays open until the lead answers. A passing check can't know
     save(blocked_file(), b)
 
 
@@ -4245,8 +4267,8 @@ def cmd_blocked(a):
     config()
     if not team_here():
         raise Problem("this is for a builder on a team. Working alone? Tell the user what you tried, and what you need", USAGE)
-    say_blocked(" ".join(a.why.split()), " ".join((a.tried or "").split()))
-    print("The lead can see it. Commit what works, report back in one line and stop.")
+    say_blocked(" ".join(a.why.split()), " ".join((a.tried or "").split()), asked=True)
+    print("The lead can see it, and your loop is over. Commit what works, say in a few lines what you need, and stop.")
 
 
 def cmd_loop(a):
@@ -4476,7 +4498,7 @@ def parser():
     c = add("init", cmd_init, "work out how this project is checked")
     c.add_argument("--fast"); c.add_argument("--full"); c.add_argument("--test"); c.add_argument("--force", action="store_true")
     c = add("start", cmd_start, "open a task")
-    c.add_argument("goal"); c.add_argument("--done", action="append", default=[]); c.add_argument("--risk", choices=TIERS)
+    c.add_argument("goal"); c.add_argument("--done", action="append", default=[]); c.add_argument("--said", metavar="WORDS", help="what the user asked for, word for word. Reviewers check against it"); c.add_argument("--risk", choices=TIERS)
     c.add_argument("--base", help="compare with where this branch left <ref>, for work already begun")
     c.add_argument("--force", action="store_true"); c.add_argument("--take-over", action="store_true", help="someone else had this piece, and handed it to you")
     c.add_argument("--feature", action="append", default=[], help="a feature on the map that this changes. Prints what it needs and what needs it")

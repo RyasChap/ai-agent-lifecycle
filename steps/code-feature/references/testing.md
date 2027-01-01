@@ -11,6 +11,8 @@ what nobody thought to write a test for.
 - A path people can't live without, such as signing in or paying: one test from start to finish. Keep these few.
 - Test what someone would notice, not how it's built inside. Include the empty, the wrong and the not-allowed case.
 - **Found a bug they haven't asked you to fix?** Keep its test, marked as a known failure (`todo`, `xfail`), so the run stays green and the bug stays on record. Name each one in your answer.
+- **Read the tests that are there too.** One that works out its answer the way the code does, checks something that's always true or loops over an empty list stays green whatever happens. Break the line it's
+  about, in a copy. Still green? It counts as no test.
 - **It works already?** Break the line in a copy and see the new test catch it.
 - **See it fail first.** A test that was green from the start may be testing nothing. Write it, watch it go red for the right reason, then make it pass.
 - **Take the right answer from somewhere else:** the spec, a worked example, a number you did by hand. A test that works the answer out the way the code does agrees with every mistake in it.
