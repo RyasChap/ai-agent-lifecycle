@@ -45,6 +45,7 @@ Strongest first. Say which of these you found, with the link:
 4. They complained once.
 5. They'd "love" an app like that. It costs nothing to say.
 
+Someone announcing their own app isn't asking for one. Hacker News is full of them: put them with the rivals, not in a complaint.
 Nothing found isn't proof that nobody cares. Say where you looked and which words you used.
 
 ## No search of your own? Agent Reach
