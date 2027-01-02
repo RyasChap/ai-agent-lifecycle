@@ -36,7 +36,7 @@ user wants first, then how to build it, with points.
         - [ ] Reject empty uploads with a message (S1) (1 point) [uploads]
 
 `(S1)` is the line in the spec it's for, and the names at the end are features on the map. Check it against the spec: every line under "In" has
-a piece, and no piece is something they didn't ask for. Offer a board: `references/board.md`. Tick a piece in the same pull request that builds it. Each piece is its own
+a piece, and no piece is something they didn't ask for. Offer a board: `references/board.md`. Tick a piece only once it's proven, in the same pull request that builds it. The script does that, if you have it. Each piece is its own
 task: reopen the task for the first one with `lifecycle start --force "<piece>"`, which takes its Done lines from the plan, then
 `lifecycle design` again. High risk carries over to the next piece, and each high-risk piece needs its own yes.
 Finish one before you start another. A task that covers several isn't ready until you split it or say why: `lifecycle whole "<why>"`. "It was quicker" isn't a reason.

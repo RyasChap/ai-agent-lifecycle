@@ -1,7 +1,7 @@
 # Updates
 
 `lifecycle update` says what's new since the last one, what's waiting for the user, what's stuck, and what was **promised or called done, but isn't
-there**: a line of the spec with no piece, a card in Done that nobody merged, a ticked piece with no code behind it, a planned feature nobody planned the work for.
+there**: a line of the spec with no piece, a card in Done that nobody merged, a ticked piece with no proof or no code behind it, a planned feature nobody planned the work for.
 It needs numbers to do that: `S1:` in front of each line under In, and `(S1)` in the pieces for it.
 
 - **Offer it when the work takes more than a sitting,** and ask how often. Every half hour suits a team or a loop. Once a day suits everything else.

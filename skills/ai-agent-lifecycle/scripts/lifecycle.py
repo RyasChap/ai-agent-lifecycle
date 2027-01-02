@@ -5,6 +5,7 @@ Standard library only, Python 3.9+. Run `lifecycle.py help` for the commands.
 State lives inside .git, so it never dirties the project. Only the board and, on a shared project, `git fetch` use the network.
 """
 import argparse
+import base64
 import contextlib
 import fnmatch
 import functools
@@ -449,7 +450,7 @@ def assess(cfg, base, tree):
     for p in files:
         if p == CONFIG:
             # Setting up for the first time loosens nothing, as long as it only holds what `lifecycle init` writes
-            if status[p] != "A" or set(cfg) - {"fast", "full", "test", "max_rounds", "ask_owner"}:
+            if status[p] != "A" or set(cfg) - {"fast", "full", "test", "max_rounds", "ask_owner", "ticked_before"}:
                 reasons.append("%s: the checks themselves changed" % p)
         elif status[p] != "D" and SECRET_FILES.search(p):
             reasons.append("%s: this kind of file usually holds a secret and shouldn't be committed" % p)
@@ -621,13 +622,9 @@ def weakened(cfg, base, tree):
 
 # ---------- does the test bite ----------
 
-def bite(cfg, t, tree):
-    """Run the new tests against the old code. They must fail there, or they prove nothing."""
-    command = cfg.get("test") or cfg["full"]
-    names = [(s, p) for s, p in changed(t["base"], tree) if is_test(p, cfg)]
-    if not names:
-        return "none", "no test file changed%s" % ("" if any(is_code(p, cfg) for _, p in changed(t["base"], tree)) else
-                                                   ". For a workflow or a setting, this does instead: lifecycle tried \"<what you did>\" --run \"<command>\" --expect \"<text>\""), ""
+@contextlib.contextmanager
+def old_code(cfg, t):
+    """A folder with the code as it was before this task, gone again afterwards."""
     where = tempfile.mkdtemp(prefix="lifecycle-")
     old = os.path.join(where, "old")
     try:
@@ -635,6 +632,21 @@ def bite(cfg, t, tree):
         for name in cfg.get("link", ["node_modules", ".venv", "venv"]):
             if os.path.exists(name) and not os.path.exists(os.path.join(old, name)):
                 os.symlink(os.path.abspath(name), os.path.join(old, name))
+        yield old
+    finally:
+        git("worktree", "remove", "--force", old, check=False)
+        shutil.rmtree(where, ignore_errors=True)
+        git("worktree", "prune", check=False)
+
+
+def bite(cfg, t, tree):
+    """Run the new tests against the old code. They must fail there, or they prove nothing."""
+    command = cfg.get("test") or cfg["full"]
+    names = [(s, p) for s, p in changed(t["base"], tree) if is_test(p, cfg)]
+    if not names:
+        return "none", "no test file changed%s" % ("" if any(is_code(p, cfg) for _, p in changed(t["base"], tree)) else
+                                                   ". For a workflow or a setting, this does instead: lifecycle tried \"<what you did>\" --run \"<command>\" --expect \"<text>\""), ""
+    with old_code(cfg, t) as old:
         had_tests = any(is_test(p, cfg) for p in git("ls-tree", "-r", "--name-only", t["base"]).split("\n"))
         if had_tests and t.get("old_passed") != [t["base"], command]:  # the old code doesn't change, so once is enough
             code, out, _ = run(command, cwd=old, timeout=cfg.get("timeout", 1800))
@@ -655,10 +667,6 @@ def bite(cfg, t, tree):
         if code:
             return "yes", "the new tests fail on the old code", out
         return "no", "the new tests also pass on the old code, so they don't test this change", out
-    finally:
-        git("worktree", "remove", "--force", old, check=False)
-        shutil.rmtree(where, ignore_errors=True)
-        git("worktree", "prune", check=False)
 
 
 # ---------- what to draw or write down ----------
@@ -1310,6 +1318,9 @@ def missing(t, cfg, tree):
             ("nothing has changed yet", "make the change")]
     if tier != "low" and swallowed(t, cfg, tree):
         todo.append(swallowed(t, cfg, tree))
+    for c in hand_ticked(t):
+        todo.append(("%s is ticked in the plan, and nothing shows it was checked" % c["title"],
+                     "untick it. `lifecycle ready` ticks a piece once it's proven"))
     if tier == "high" and not t.get("approved"):
         todo.append(("high-risk change: the owner hasn't approved the plan",
                      'show the owner the plan, then: lifecycle approve "<their words>"'))
@@ -1336,6 +1347,9 @@ def missing(t, cfg, tree):
         todo.append(("nobody has shown that this works, on this version: %s%s" % (d, " (and %d more)" % (len(unshown(t, tree)) - 1) if len(unshown(t, tree)) > 1 else ""),
                      "follow %s, then: lifecycle tried%s" % (DRIVING, " --again" if any(x.get("run") and n in x.get("done", []) for x in t.get("tried", [])) else
                                                             ' "<what you did>" --run "<command>" --expect "<text>" --done %d' % n)))
+    if tier != "low" and not t.get("skipped", {}).get("pictures") and screens(cfg, [f for _, f in changed(t["base"], tree)]) and not pictures(t, cfg, tree):
+        todo.append(("a screen changed, and there's no picture of it before and after",
+                     'lifecycle tried "<the screen, and its state>" --saw "<what changed>" --before <picture> --after <picture>. Nothing to photograph? lifecycle skip pictures "<why>"'))
     open_items = [w for w in weakened(cfg, t["base"], tree) if w["id"] not in t["allowed"]]
     if open_items:
         todo.append(("%d weakened check%s without a reason" % (len(open_items), "" if len(open_items) == 1 else "s"),
@@ -1467,6 +1481,8 @@ def cmd_init(a):
     os.makedirs(".ai-agent-lifecycle", exist_ok=True)
     if a.force:  # new commands, same people and same rules
         cfg = {**load(CONFIG, {}), **cfg}
+    if "ticked_before" not in cfg:  # from here on a tick needs proof. What's ticked already keeps counting
+        cfg["ticked_before"] = [c["title"] for c in plan_cards() if c["ticked"]]
     save(CONFIG, cfg)
     if not os.path.exists(DECISIONS):
         with open(DECISIONS, "w", encoding="utf-8") as f:
@@ -1538,6 +1554,9 @@ def key_pattern():
     return s.get("prefix", re.escape(b.get("project", "")) + "-") + s.get("number", r"\d+") if s else None
 
 
+MARKS = r"proven [0-9a-f]{7,}|by hand: [^)]+"  # what a tick needs to count: the version the script saw proven, or the user's own word
+
+
 def cards(text):
     """Every piece in a plan, ticked or not."""
     out, key = [], key_pattern()
@@ -1547,13 +1566,13 @@ def cards(text):
             words = found.group(2)
             number = re.search(r"\((%s)\)" % (key or r"#\d+"), words)
             title = re.sub(r"\s*\[[^\]]+\]\s*$", "", words)
-            title = re.sub(r"\s*\((?:#\d+|%s|waiting[^)]*|taken by [^)]*|\d+ points?|bug|chore|feature|sprint \d+|%s)\)" % (key or r"#\d+", PROMISES), "", title)
+            title = re.sub(r"\s*\((?:#\d+|%s|waiting[^)]*|taken by [^)]*|\d+ points?|bug|chore|feature|sprint \d+|%s|%s)\)" % (key or r"#\d+", MARKS, PROMISES), "", title)
             title, _, done = title.partition(" Done: ")
             tag = re.search(r"\[([^\]]+)\]\s*$", words)
             out.append({"line": i, "promises": [x for group in re.findall(r"\((%s)\)" % PROMISES, words) for x in re.findall(r"S\d+", group)],
                         "features": [x.strip().lower() for x in tag.group(1).split(",")] if tag else [],
                         "points": int((re.search(r"\((\d+) points?\)", words) or [0, 0])[1]), "kind": (re.search(r"\((bug|chore|feature)\)", words) or [0, "feature"])[1],
-                        "sprint": int((re.search(r"\(sprint (\d+)\)", words) or [0, 0])[1]), "story": [], "ticked": found.group(1) != " ", "waiting": "(waiting" in words, "who": (re.search(r"\(taken by ([^)]*)\)", words) or [0, ""])[1], "title": title.strip().rstrip(".")[:200],
+                        "sprint": int((re.search(r"\(sprint (\d+)\)", words) or [0, 0])[1]), "story": [], "ticked": found.group(1) != " ", "proof": (re.search(r"\((%s)\)" % MARKS, words) or [0, ""])[1], "waiting": "(waiting" in words, "who": (re.search(r"\(taken by ([^)]*)\)", words) or [0, ""])[1], "title": title.strip().rstrip(".")[:200],
                         "done": done.strip(), "number": None if not number else number.group(1) if key else int(number.group(1)[1:])})
         elif out and re.match(r"\s+[-*]? *[A-Z][a-z]+: \S", line):  # the story under it: "Story: ...", "Done: ...", "Build: ..."
             out[-1]["story"].append(line.strip(" \t-*"))
@@ -1598,13 +1617,13 @@ def card_body(c):
     return "\n\n".join(rows + [size + "From `%s`." % PLAN]).replace("@", "@\u200b")
 
 
-def tick(c):
-    """The script ticks a piece when it's proven, because agents forget to."""
-    if not c or c["ticked"]:
+def tick(c, mark):
+    """The script ticks a piece when it's proven, and says on which version. A tick without that is only somebody's word."""
+    if not c or c["ticked"] and c["proof"]:
         return False
     with open(PLAN, encoding="utf-8") as f:
         lines = f.read().split("\n")
-    lines[c["line"]] = lines[c["line"]].replace("[ ]", "[x]", 1)
+    lines[c["line"]] = put(lines[c["line"]].replace("[ ]", "[x]", 1), mark)
     with open(PLAN, "w", encoding="utf-8") as f:
         f.write("\n".join(lines))
     return True
@@ -1641,21 +1660,49 @@ def misfit(c):
         c["kind"], ". Missing: " + ", ".join(n + ":" for n in lacks) if lacks else "", c["title"]) if lacks else ""
 
 
-def merged_cards():
-    """(numbers, titles) ticked on the main branch. A tick anywhere else is a pull request nobody has merged yet."""
+def ticked_on_main():
     main = default_branch()
     for ref in ("origin/" + main, main):
         p = git("show", "%s:%s" % (ref, PLAN), check=False)
         if p.returncode == 0:
-            done = [c for c in cards(p.stdout) if c["ticked"]]
-            return {c["number"] for c in done if c["number"]}, {c["title"] for c in done}
-    return set(), set()
+            return [c for c in cards(p.stdout) if c["ticked"]]
+    return []
+
+
+def merged_cards():
+    """(numbers, titles) ticked on the main branch, with proof. A tick anywhere else is a pull request nobody has merged yet."""
+    done = [c for c in ticked_on_main() if proven(c)]
+    return {c["number"] for c in done if c["number"]}, {c["title"] for c in done}
+
+
+def proven(c):
+    """Does this tick count? Ticks from before the script wrote down their proof do. A project that never said which those are is left alone."""
+    before = next((x["ticked_before"] for x in (load(CONFIG, {}), load(BOARD, {})) if "ticked_before" in x), None)
+    return bool(c["proof"]) or before is None or c["title"] in before
+
+
+def count_from_here():
+    """A project from before ticks needed proof: what's on its main branch keeps counting, and the next tick needs it."""
+    b = load(BOARD, None)
+    if b and not any("ticked_before" in x for x in (load(CONFIG, {}), b)):
+        b["ticked_before"] = [c["title"] for c in ticked_on_main()]
+        save(BOARD, b)
+        print("From now on a card only reaches In review or Done with proof. What was ticked on %s before keeps counting." % default_branch())
+
+
+def hand_ticked(t=None):
+    """Pieces that were ticked here, not on the main branch, with nothing to show that they work. The open task's own tick gets its proof from `ready`."""
+    pieces = [c for c in plan_cards() if c["ticked"] and not proven(c) and not (t and is_task(c, t))]
+    old = {c["title"] for c in ticked_on_main()} if pieces else ()
+    return [c for c in pieces if c["title"] not in old]
 
 
 def belongs(c, t, todo, merged, titles):
     """The column a piece should be in, from the plan and the work."""
-    if c["ticked"]:
-        return DONE if c["number"] in merged or c["title"] in titles else REVIEW
+    if c["ticked"] and (c["number"] in merged or c["title"] in titles):
+        return DONE
+    if c["ticked"] and proven(c) and not (todo and t and is_task(c, t)):  # changed again since its tick? Then it isn't ready to review
+        return REVIEW
     if t and is_task(c, t):
         return REVIEW if not todo else WAITING if any("owner" in how for _, how in todo) else BUILDING
     return WAITING if c["waiting"] else TODO
@@ -1846,7 +1893,7 @@ def sync_board(cfg, create, drift=None, asks=None, why="", dropped=None):
         was_done = now == column[DONE][0] and want != DONE
         reopen = was_done and undone(c)
         if was_done and not reopen:
-            said.append("  #%d is in %s on the board, but it isn't merged: %s" % (c["number"], now, c["title"]))
+            said.append("  #%d is in %s on the board, but %s: %s" % (c["number"], now, "nothing shows it was checked" if c["ticked"] and not proven(c) else "it isn't merged", c["title"]))
             if drift is not None:
                 drift.append(c)
         # Another branch may have moved it on, so a card only goes back when we know why
@@ -1863,6 +1910,8 @@ def sync_board(cfg, create, drift=None, asks=None, why="", dropped=None):
         said.append("  #%d is now in %s%s: %s" % (c["number"], column[want][0], ", because it was taken back out of the main branch" if reopen else "", c["title"]))
     said += ["  " + x for x in asks]
     said += ["  %d points, so split it, or say why it can't be with a Whole: line: %s" % (c["points"], c["title"]) for c in pieces if create and too_big(c)]
+    said += ["  Ticked by hand, so its card stays put: %s. Nothing shows it was checked. Untick it and prove it, or the user vouches for it: lifecycle vouch" % c["title"]
+             for c in pieces if c["ticked"] and c["number"] and not proven(c) and not (t and is_task(c, t))]
     if unmade:
         said.append("  %d in the plan with no card yet. Add them with: lifecycle board" % unmade)
     extra = [(n, i) for n, i in sorted(here.items()) if n not in used and i.get("status") != column[DONE][0]]
@@ -2041,6 +2090,7 @@ def cmd_board(a):
         if why:
             keep_note(c["number"], "change %d" % time.time(), public("Changed from %s to %s. %s" % (old, a.change[1], why)), True) if c["number"] else None
         with one_at_a_time():
+            count_from_here()
             return show_carry(cfg, a)
     if a.seen or a.did:
         raise Problem("--seen and --did are for a board that isn't on GitHub", USAGE)
@@ -2071,6 +2121,7 @@ def cmd_board(a):
     elif not os.path.exists(BOARD):
         raise Problem('no board yet. Start one with: lifecycle board --start --go "<the user\'s yes>"', USAGE)
     with one_at_a_time():
+        count_from_here()
         print("\n".join(sync_board(cfg, create=True, why=why)))
         follow_roadmap(forecast())
 
@@ -2656,7 +2707,7 @@ def merge_dates():
         return when
     for line in git("log", "--first-parent", "--reverse", "--format=%H %ct", ref, "--", PLAN).splitlines():
         commit, at = line.split()
-        ticked = {c["title"] for c in cards(git("show", "%s:%s" % (commit, PLAN), check=False).stdout) if c["ticked"]}
+        ticked = {c["title"] for c in cards(git("show", "%s:%s" % (commit, PLAN), check=False).stdout) if c["ticked"] and proven(c)}
         when = {**{t: x for t, x in when.items() if t in ticked}, **{t: int(at) for t in ticked if t not in when}}
     return when
 
@@ -3066,7 +3117,7 @@ def standing(cfg):
             state, mark = "building", taken()[c["title"]]["when"]
             c["other"] = taken()[c["title"]]["who"]
         elif c["ticked"]:
-            state = "in review"
+            state = "in review" if proven(c) else "unproven"
         elif c["waiting"]:
             state = "waiting for you"
         rows.append((c, state, mark))
@@ -3077,6 +3128,8 @@ def gaps(rows, m, files):
     """What was promised, or called done, with nothing to show for it. Facts only: whether it works is for someone who tries it."""
     found = ["%s has no piece in the plan: %s" % x for x in unplanned()]
     for c, state, _ in rows:
+        if state == "unproven":
+            found.append("%s is ticked, but nothing shows it was checked. Prove it, or the user vouches for it: lifecycle vouch" % c["title"])
         if state == "missing":
             found.append("%s: its folder is gone, and it was never merged" % c["title"])
         if state == "merged":
@@ -3400,6 +3453,8 @@ def cmd_tried(a):
     t, tree = task(), tree_now()
     if a.again:
         return try_again(t, tree)
+    if (a.before or a.new) and not a.after or a.after and a.run or a.old and not a.run:
+        raise Problem("--before and --new go with --after and --saw, and --old goes with --run", USAGE)
     if not a.what or not (a.run or a.saw):
         raise Problem('say what was tried, and either --run "<command>" --expect "<text it has to print>", or --saw "<what you saw>"', USAGE)
     if a.expect and not a.run:
@@ -3410,25 +3465,49 @@ def cmd_tried(a):
     lost = [f for f in a.proof or [] if not os.path.isfile(f) or not os.path.getsize(f)]
     if lost:
         raise Problem("no such file, or it's empty: %s" % ", ".join(lost), USAGE)
+    for f in (a.before, a.after):
+        if f and not picture(f):
+            raise Problem("%s isn't a picture this can show: a PNG, JPEG, WebP or GIF" % f, USAGE)
+    earlier = next((y for y in reversed(t.get("tried", [])) if y["what"] == " ".join(a.what.split()) and "after" in y), {})
+    if a.after and not a.before and not a.new and "before" not in earlier:
+        raise Problem("--after needs --before, a picture of the same screen on the old version. This screen didn't exist? Add --new", USAGE)
     x = {"what": " ".join(a.what.split()), "saw": " ".join((a.saw or "").split()), "ok": not a.failed, "tree": tree, "at": int(time.time()),
          "done": a.done or ([1] if len(t["done"]) == 1 else [])}
     if a.run:
         x.update(run=a.run, expect=a.expect or "")
         run_try(x)
-    if a.proof:  # kept outside the project, so cleaning up can't take it along. A loose screenshot would also make this a new version, so that one moves
-        keep = os.path.join(state_dir(), "proof", str(time.time_ns()))
-        os.makedirs(keep, exist_ok=True)
-        x["proof"] = []
-        for f in a.proof:
-            loose = git("ls-files", "--others", "--exclude-standard", "--", f, check=False)
-            x["proof"].append((shutil.move if loose.returncode == 0 and loose.stdout.strip() else shutil.copy2)(f, os.path.join(keep, os.path.basename(f))))
+        if a.old:
+            with old_code(config(), t) as old:
+                code, out, _ = run(a.run, cwd=old, timeout=600)
+            x["was"] = "exit %d. It ended with: %s" % (code, next((r.strip() for r in reversed(out.split("\n")) if r.strip()), "nothing")[-200:])
+            print("On the old version: " + x["was"])
+    if a.after:  # the old version doesn't change, so its picture is taken once
+        x["before"] = None if a.new else keep_file(a.before) if a.before else earlier["before"]
+        x["after"] = keep_file(a.after)
         x["tree"] = tree_now()
-        print("Kept in %s" % keep)
+        if x["before"] and same_file(x["before"], x["after"]):
+            print("These two pictures are exactly the same. The page will say so. Is the first one really from the old version?")
+    if a.proof:  # kept outside the project, so cleaning up can't take it along. A loose screenshot would also make this a new version, so that one moves
+        x["proof"] = [keep_file(f) for f in a.proof]
+        x["tree"] = tree_now()
+        print("Kept in %s" % os.path.join(state_dir(), "proof"))
     t = task()
+    if a.after and x["tree"] != tree:  # only the pictures left the project, so what passed a moment ago still counts
+        t["receipts"] += [{**r, "tree": x["tree"]} for r in t["receipts"] if r["tree"] == tree]
+        t["tried"] = t.get("tried", []) + [{**y, "tree": x["tree"]} for y in t.get("tried", []) if y["tree"] == tree]
     t.setdefault("tried", []).append(x)
     save(task_file(), t)
+    if a.after:
+        print("The page with every before and after: %s" % proof_page(t, config(), x["tree"]))
     print("Recorded: %s. %s" % ("it worked" if x["ok"] else "it didn't work, so it isn't ready", x["saw"]))
     return OK if x["ok"] or not a.run else FAIL
+
+
+def keep_file(f):
+    keep = os.path.join(state_dir(), "proof", str(time.time_ns()))
+    os.makedirs(keep, exist_ok=True)
+    loose = git("ls-files", "--others", "--exclude-standard", "--", f, check=False)
+    return (shutil.move if loose.returncode == 0 and loose.stdout.strip() else shutil.copy2)(f, os.path.join(keep, os.path.basename(f)))
 
 
 def run_try(x):
@@ -3473,6 +3552,122 @@ def unshown(t, tree):
     """The done points that nobody has shown working on this version."""
     shown = {n for x in tries(t, tree) if x["ok"] for n in x.get("done", [])}
     return [(n, d) for n, d in enumerate(t["done"], 1) if n not in shown]
+
+
+# ---------- before and after, on one page ----------
+
+def picture(path):
+    """What kind of picture this is, from its first bytes. SVG is left out, because it can hold a program."""
+    with open(path, "rb") as f:
+        head = f.read(12)
+    return next((kind for start, kind in ((b"\x89PNG", "image/png"), (b"\xff\xd8\xff", "image/jpeg"), (b"GIF8", "image/gif")) if head.startswith(start)),
+                "image/webp" if head[:4] == b"RIFF" and head[8:] == b"WEBP" else None)
+
+
+def same_file(one, two):
+    with open(one, "rb") as a, open(two, "rb") as b:
+        return a.read() == b.read()
+
+
+def pictures(t, cfg, tree):
+    """The newest before and after of each screen or state. They count until a screen changes again."""
+    latest = {x["what"]: x for x in t.get("tried", []) if "after" in x}
+    return [x for x in latest.values() if x["ok"] and (x["tree"] == tree or not screens(cfg, [p for _, p in changed(x["tree"], tree)]))]
+
+
+def proof_page(t, cfg, tree):
+    """One file the user can open: every done point with what shows it, before beside after. Returns its path."""
+    e = lambda text: html.escape(public(" ".join(str(text).split())))
+    main = os.path.dirname(os.path.abspath(git("rev-parse", "--git-common-dir")))  # a builder's own folder is cleared away after the merge
+    folder = os.path.join(main if os.path.exists(os.path.join(main, ".git")) else os.path.abspath("."), ".ai-agent-lifecycle", "proof")
+    os.makedirs(folder, exist_ok=True)
+    with open(os.path.join(folder, ".gitignore"), "w", encoding="utf-8") as f:
+        f.write("*\n")  # pictures can show private data, and they don't belong to the change
+    shots, now = pictures(t, cfg, tree), tries(t, tree)
+
+    def img(path, title):
+        if not path:
+            return "<figure><figcaption>%s</figcaption><p class=none>This screen didn't exist</p></figure>" % title
+        if not os.path.exists(path):
+            return "<figure><figcaption>%s</figcaption><p class=none>The picture is gone</p></figure>" % title
+        with open(path, "rb") as f:
+            data = base64.b64encode(f.read()).decode()
+        return '<figure><figcaption>%s</figcaption><img alt="%s" src="data:%s;base64,%s"></figure>' % (title, title, picture(path), data)
+
+    def shown(x):
+        if "after" in x:
+            same = x["before"] and os.path.exists(x["before"]) and os.path.exists(x["after"]) and same_file(x["before"], x["after"])
+            return "<article><h3>%s</h3><p>%s%s</p><div class=pair>%s%s</div></article>" % (
+                e(x["what"]), e(x["saw"]), " <b>The two pictures are exactly the same.</b>" if same else "", img(x["before"], "Before"), img(x["after"], "After"))
+        if x.get("run"):
+            return "<article><h3>%s</h3><p><code>%s</code></p><dl>%s<dt>After</dt><dd>%s</dd></dl></article>" % (
+                e(x["what"]), e(x["run"]), "<dt>Before</dt><dd>%s</dd>" % e(x["was"]) if x.get("was") else "", e(x["saw"]))
+        return "<article><h3>%s</h3><p>%s</p><p class=none>%s</p></article>" % (
+            e(x["what"]), e(x["saw"]), "Kept with it: " + ", ".join(e(os.path.basename(f)) for f in x["proof"]) if x.get("proof") else "This is the agent's word. Nothing is attached.")
+
+    every = [x for x in now if x["ok"] and "after" not in x] + shots
+    parts = []
+    for n, d in enumerate(t["done"], 1):
+        mine = [x for x in every if n in x.get("done", [])]
+        parts.append("<section><h2>%s</h2>%s</section>" % (e(d[:1].upper() + d[1:]), "".join(map(shown, mine)) or "<p class=none>Nobody has shown this yet.</p>"))
+    rest = [x for x in every if not x.get("done")]
+    if rest:
+        parts.append("<section><h2>Also shown</h2>%s</section>" % "".join(map(shown, rest)))
+    rows = [("Full check", "Passed" if passing(t, "full", tree) else "Hasn't passed on this version"),
+            ("New tests on the old code", "They fail there and pass now" if passing(t, "bite", tree) else "Not run: " + t["bite_waived"] if t.get("bite_waived") else "Nothing shows this yet")]
+    rows += [("Didn't work", x["what"] + ": " + x["saw"]) for x in now if not x["ok"]]
+    touched = screens(cfg, [p for _, p in changed(t["base"], tree)])
+    if touched:
+        rows.append(("Screen files that changed", ", ".join(touched)))
+    if t.get("skipped", {}).get("pictures"):
+        rows.append(("Why there are no pictures", t["skipped"]["pictures"]))
+    for role in roles_for(t, cfg, tree):
+        r = approval(t, cfg, role, tree)
+        rows.append((ROLES[role].capitalize(), "Hasn't approved this version" if not r else "Approved" + (". The details are in the report" if role == "security" else ": " + r["notes"])))
+    parts.append("<section><h2>Checks</h2><table>%s</table></section>" % "".join("<tr><th>%s</th><td>%s</td></tr>" % (e(a), e(b)) for a, b in rows))
+    name = re.sub(r"[^a-z0-9]+", "-", t["goal"].lower()).strip("-")[:50].strip("-") or "task"
+    path = os.path.join(folder, "%s-%d.html" % (name, t["started"]))
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(PAGE % (e(t["goal"]), e(t["goal"]), short(tree), time.strftime("%b %d, %H:%M"), "\n".join(parts)))
+    return path
+
+
+PAGE = """<!doctype html>
+<html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>%s</title>
+<style>
+:root{color-scheme:light dark;--line:light-dark(#d9dce1,#3a3d43);--soft:light-dark(#5b616b,#a6abb4);--card:light-dark(#fff,#1d1f23)}
+body{margin:0 auto;max-width:1120px;padding:40px 24px 80px;font:16px/1.5 system-ui,sans-serif;background:light-dark(#f6f7f8,#141518);overflow-wrap:anywhere}
+h1{font-size:30px;line-height:1.2;margin:0 0 4px}h2{font-size:21px;line-height:1.3;margin:44px 0 12px}h3{font-size:16px;margin:0}
+p{margin:4px 0}header p,.none,figcaption,dt,th{color:var(--soft)}
+article{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin:0 0 14px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}figure{margin:0;min-width:0}figcaption{font-weight:600;margin-bottom:6px}
+img{display:block;max-width:100%%;border:1px solid var(--line);border-radius:6px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:10px 0 0}dd{margin:0}code{font-size:14px}
+table{border-collapse:collapse;width:100%%}th,td{text-align:left;vertical-align:top;padding:9px 16px 9px 0;border-bottom:1px solid var(--line)}th{font-weight:400;width:230px}
+@media(max-width:640px){.pair{grid-template-columns:1fr}th{width:38%%}}
+</style>
+<header><h1>%s</h1><p>Version %s, made %s</p></header>
+%s
+</html>
+"""
+
+
+def cmd_proof(a):
+    t = task()
+    print(proof_page(t, config(), tree_now()))
+
+
+def cmd_vouch(a):
+    """The user says a piece is done, though the script never saw it proven: a person built it, or it was done elsewhere."""
+    words = re.sub(r"[()\[\]\s]+", " ", a.go).strip()[:120]
+    if not words:
+        raise Problem("--go needs the user's own words", USAGE)
+    hit = [c for c in plan_cards() if is_task(c, {"goal": "#" + a.piece if a.piece.isdigit() else a.piece})]
+    if len(hit) != 1:
+        raise Problem("%s piece in the plan is called that" % ("more than one" if hit else "no"), USAGE)
+    if not tick(hit[0], "by hand: " + words):
+        raise Problem("that one already has its proof: %s" % hit[0]["proof"], USAGE)
+    print("Ticked, with their words beside it: %s" % hit[0]["title"])
 
 
 def cmd_risk(a):
@@ -3605,6 +3800,10 @@ def cmd_brief(a):
         print("How to start it, use it and clean up: %s" % DRIVING)
         if unshown(t, tree):
             print("Nobody has shown these yet, so begin with them: " + "; ".join(d for _, d in unshown(t, tree)))
+    if pictures(t, cfg, tree):
+        print("Before and after of each screen: %s\nWhich screen or state did this change that isn't in there? Say so. Is anything worse than before?" % proof_page(t, cfg, tree))
+    elif t.get("skipped", {}).get("pictures"):
+        print("A screen changed, and there are no pictures of it. The builder says: %s. Judge that reason." % t["skipped"]["pictures"])
     done = [r for r in roles_for(t, cfg, tree) if r not in roles and (approval(t, cfg, r, tree) or {}).get("tree", tree) != tree]
     if done:
         print("The %s approved the version before this fix and won't look again. Say so if the fix breaks something they'd care about." % " and the ".join(ROLES[r] for r in done))
@@ -3996,7 +4195,7 @@ def loop_step(cfg, t):
                 return "CONTINUE", "it's checked. Commit it"
             return "DONE", "this piece is checked and committed. Leave its task open, don't tick the plan, and report back"
         if not todo:
-            return "CONTINUE", "ready: commit it, open its pull request with `lifecycle ready`, tick it in the plan, then `lifecycle finish`"
+            return "CONTINUE", "ready: `lifecycle ready` ticks it in the plan. Commit that too, open its pull request, then `lifecycle finish`"
         for what, how in todo:
             if "owner" in how:
                 if len(free) > 1:  # this one and at least one more
@@ -4131,7 +4330,7 @@ def team_state(p, main):
             return "BUILDING", "it's checked, but not committed", files
         if git("merge-base", "--is-ancestor", main, "HEAD", check=False).returncode:
             return "CHECKED", "behind", files
-        ticked = any(c["ticked"] and c["title"] == p["title"] for c in cards(open(PLAN, encoding="utf-8").read()))
+        ticked = any(c["ticked"] and proven(c) and c["title"] == p["title"] for c in cards(open(PLAN, encoding="utf-8").read()))
         return "CHECKED", "" if ticked else "untick", files
 
 
@@ -4262,7 +4461,7 @@ def team_rows(team, main, quiet):
             if say == "behind":
                 state, say = "NEXT IN LINE", "%s moved on. In its folder: git merge %s, lifecycle sync, then check and review it again" % (main, main)
             elif say == "untick":
-                state, say = "NEXT IN LINE", "in its folder: tick its line in the plan, commit, then lifecycle ready"
+                state, say = "NEXT IN LINE", "in its folder: lifecycle ready --tick, then commit the plan"
             else:
                 state, say = "READY TO MERGE", "the user merges %s. One at a time" % p["branch"]
         rows[i] = (p, state, say, files)
@@ -4514,7 +4713,7 @@ def report(t, cfg, tree):
         rows.append("| New tests on the old code | fail, as they should |")
     elif t.get("bite_waived"):
         rows.append("| New tests on the old code | not run: %s |" % t["bite_waived"].replace("|", "\\|"))
-    rows += ["| %s: %s | %s |" % ("Run by the script" if x.get("run") else "Tried by hand", x["what"].replace("|", "\\|"), x["saw"].replace("|", "\\|")) for x in tries(t, tree)]
+    rows += ["| %s: %s | %s |" % ("Run by the script" if x.get("run") else "Tried by hand", x["what"].replace("|", "\\|"), x["saw"].replace("|", "\\|")) for x in tries(t, tree) if "after" not in x]
     if tier != "low" and t.get("tried") and unshown(t, tree):
         rows.append("| Not shown working by anyone but the reviewers | %s |" % "; ".join(d for _, d in unshown(t, tree)).replace("|", "\\|"))
     for role in roles_for(t, cfg, tree):
@@ -4528,6 +4727,10 @@ def report(t, cfg, tree):
         rows.append("| Owner's approval of the plan | %s |" % t["approved"].replace("|", "\\|"))
     if design_rows(t):
         rows += ["", "## Docs and drawings", ""] + ["- %s %s" % (k.capitalize(), text) for k, text in design_rows(t)]
+    shots, why = pictures(t, cfg, tree), t.get("skipped", {}).get("pictures")
+    if shots or why:
+        rows += ["", "## Before and after", ""] + ["- %s: %s%s" % (x["what"], x["saw"], "" if x["before"] else " (a new screen)") for x in shots]
+        rows += ["", "The pictures are on one page, on the computer this was built on: `.ai-agent-lifecycle/proof/%s`" % os.path.basename(proof_page(t, cfg, tree))] if shots else ["No pictures: " + why]
     rows += steps_rows(t, cfg, tree)
     rows += features_row(t["base"], tree)
     live = {w["id"] for w in weakened(cfg, t["base"], tree)}
@@ -4572,8 +4775,9 @@ def cmd_ready(a):
     t["ready"] = tree
     save(task_file(), t)
     print(text)
-    if not team_here() and tick(story_of(t["goal"])):
-        print("Ticked in the plan, so the tick is merged together with the work.")
+    if (a.tick or not team_here()) and tick(story_of(t["goal"]), "proven " + short(tree)):
+        print("Ticked in the plan, with this version beside it. Commit that, so it's merged together with the work.")
+    print("What to show the user, with every before and after: %s" % proof_page(t, cfg, tree))
     print("READY. Use %s as the pull request body. Merging is the owner's call." % path)
     loose = [name for name, ok, why in steps(t, cfg, tree) if not ok and not why]
     if loose and tier_of(t, cfg, tree)[0] != "low":
@@ -4705,7 +4909,8 @@ def cmd_hook(a):
             why = None
         if not why:
             return OK
-        todo = missing(t, config(), tree_now()) if t else []
+        todo = missing(t, config(), tree_now()) if t else [
+            ("%s is ticked in the plan, and nothing shows it was checked" % c["title"], "untick it, then build it as a task: lifecycle start") for c in hand_ticked()]
     except Exception as e:  # a broken guard must not block work, but it must say so
         print(json.dumps({"systemMessage": "ai-agent-lifecycle could not check this command: %s" % e}))
         return OK
@@ -4807,6 +5012,8 @@ def parser():
     c.add_argument("what", nargs="?"); c.add_argument("--saw", help="what you saw with your own eyes"); c.add_argument("--failed", action="store_true")
     c.add_argument("--run", metavar="COMMAND", help="the script runs this and records what came out"); c.add_argument("--expect", metavar="TEXT", help="with --run: what it has to print")
     c.add_argument("--done", type=int, action="append", metavar="NUMBER", help="which done point this shows"); c.add_argument("--proof", action="append", metavar="FILE", help="a screenshot or a log to keep")
+    c.add_argument("--before", metavar="PICTURE", help="the screen on the old version. Kept, so after a fix only --after is needed"); c.add_argument("--after", metavar="PICTURE", help="the same screen now")
+    c.add_argument("--new", action="store_true", help="with --after: this screen didn't exist before"); c.add_argument("--old", action="store_true", help="with --run: run it on the old version too, to show the difference")
     c.add_argument("--again", action="store_true", help="after a fix: run every recorded command on the new version")
     c = add("whole", cmd_whole, "say why this task isn't one piece of the plan")
     c.add_argument("why")
@@ -4833,10 +5040,14 @@ def parser():
     c = add("recall", cmd_recall, "find why something is the way it is, in the notes, the decisions and the history")
     c.add_argument("words", nargs="+"); c.add_argument("--most", type=int, default=6)
     c = add("skip", cmd_skip, "say why a step isn't needed for this task. The report shows it")
-    c.add_argument("step", choices=("architect",)); c.add_argument("why")
+    c.add_argument("step", choices=("architect", "pictures")); c.add_argument("why")
     c = add("ci", cmd_ci, "ask GitHub whether its own checks passed on this version")
     c.add_argument("commit", nargs="?"); c.add_argument("--wait", type=float, default=0, metavar="MINUTES", help="wait for them without an agent looking"); c.add_argument("--every", type=float, default=20, help=argparse.SUPPRESS)
-    add("ready", cmd_ready, "print the report, or what is missing")
+    c = add("ready", cmd_ready, "print the report and tick the piece, or say what is missing")
+    c.add_argument("--tick", action="store_true", help="on a team: the lead ticks the piece when it's next in line")
+    add("proof", cmd_proof, "make the page that shows each done point, with every before and after")
+    c = add("vouch", cmd_vouch, "tick a piece the script never saw proven, on the user's word")
+    c.add_argument("piece"); c.add_argument("--go", required=True, metavar="WORDS", help="the user's own words")
     c = add("audit", cmd_audit, "work out risk, reviewers and weakened checks for a branch, ignoring the agent's records")
     c.add_argument("base", help="what the branch will be merged into, such as origin/main")
     c = add("release", cmd_release, "log a release with its way back, or close one with how it went")

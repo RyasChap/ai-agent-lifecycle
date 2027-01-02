@@ -41,8 +41,11 @@ points. It keeps any the project already has. They show up once merged.
 | Todo | Nobody has started |
 | Waiting for you | The line in the plan says `(waiting: <why>)`, or the open task needs the user: a risky plan to approve, or three failures in a row |
 | Building | It's the open task, or a review sent it back. Start it with the piece's own words, or its number |
-| In review | It's fully checked, or ticked on a branch that isn't merged yet |
-| Done | Ticked on the main branch |
+| In review | It's fully checked, or `lifecycle ready` ticked it on a branch that isn't merged yet |
+| Done | That tick is on the main branch |
+
+**A tick needs proof.** `lifecycle ready` writes the version it proved beside it. One put there by hand moves no card, isn't counted, and stops the pull request. A person built it, or it was done elsewhere? Ask them, then
+`lifecycle vouch "<piece>" --go "<their words>"`.
 
 Cards go back too: work you drop returns to Todo, an answered question leaves Waiting for you, and a merge that was reverted reopens its card.
 
