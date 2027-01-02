@@ -19,7 +19,7 @@ software development lifecycle (SDLC), before and after the code.
 | Any time | `/lifecycle:security` | A security review of the whole project, worst first |
 | Any time | `/lifecycle:audit` | Bugs, leaks, untested risky code and code to delete, in one list, worst first, with how sure it is of each. Then tasks for the ones you pick |
 | Any time | `/lifecycle:pipeline` | Automatic checks on pull requests, and a deployment with a way back |
-| Any time | `/lifecycle:board` | The plan as cards on a GitHub board, or in Jira, Linear, Asana or ClickUp, moved as the work moves |
+| Any time | `/lifecycle:sprint` | Work items with points, as a task list, a roadmap, or a board on GitHub, Jira, Linear, Asana or ClickUp that moves as the work moves. Sprints if you want them |
 | Any time | `/lifecycle:update` | What's new, what needs you, and what was promised but isn't there |
 | Any time | `/lifecycle:connect` | Which connected tools would help, and how to use them safely |
 | Any time | `/lifecycle:map` | What the project does, feature by feature, and what a change could break |
