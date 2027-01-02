@@ -438,7 +438,7 @@ Fewer complaints isn't proof the release did it. Something else may have changed
 
 ## What I measured
 
-Most of this runs without a model, so you can repeat it. Details are in [docs/results.md](results.md).
+The tests that run without a model can be repeated. [Does it work?](results.md) says which those are, and what isn't proven.
 
 - **What it costs you:** on 900 real commits from click, Express and Cobra, 23% would have needed your yes for being high
   risk, most of them in Express. 11% would have needed a written reason for a weaker test.

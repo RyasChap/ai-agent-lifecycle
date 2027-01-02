@@ -428,7 +428,7 @@ An agent that's stuck can skip the failing test, delete it, or change the answer
 
 <img src="docs/images/shortcuts.png" alt="Tests can pass while the agent cheats, for example by deleting the test that failed. Out of 18 planted shortcuts, tests alone caught 3 and AI Agent Lifecycle caught 15. The author planted the shortcuts." width="100%">
 
-[See all 18, including the three that got through](docs/results.md).
+[See all 18, including the three that got through](docs/results.md#planted-shortcuts).
 
 ## Launch and after
 
@@ -542,7 +542,7 @@ The full plugin already has all eight, so pick one or the other. The full one al
 
 ## For developers
 
-[How it works](docs/how-it-works.md) covers every command, the review and security checks, the hook, the measurements and the limits. [Results](docs/results.md) has the numbers in full. Ideas came from several projects, listed in [CREDITS.md](CREDITS.md).
+[How it works](docs/how-it-works.md) covers every command, the review and security checks, the hook, the measurements and the limits. [Does it work?](docs/results.md) has the findings, the numbers and what isn't proven. Ideas came from several projects, listed in [CREDITS.md](CREDITS.md).
 
 **Want to help?** Try it on a real project and [tell me what went wrong](CONTRIBUTING.md). That's worth more than code right now.
 
