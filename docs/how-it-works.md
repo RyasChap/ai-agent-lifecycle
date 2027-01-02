@@ -164,6 +164,18 @@ It runs on your computer, in the agent you already use. It isn't a server that w
 
 The commands for a job on its own need none of this. They leave nothing in the project's files.
 
+## See what changed, before and after
+
+`lifecycle ready` makes one page for each piece. Every "done" point is on it, with what shows it:
+
+- **Screens:** the old picture beside the new one, for each screen and state. A change to a screen can't be ready without at least one pair, or a reason why not. The script can't know how many states a screen has, so the designer who reviews it is
+  asked what's missing.
+- **Commands:** what the old version printed, and what the new one does.
+- **Anything else:** what the agent says it saw. If nothing is attached, the page says so.
+
+It's one file in `.ai-agent-lifecycle/proof/`, which stays on your computer and out of git, because pictures can show private data. Open it in a browser, or attach it where your team looks. Pictures count until a screen file changes again. A change in
+other code can alter a screen too, and the script doesn't see that.
+
 ## Follow it on a board
 
 The order is always the same: the interview ends in a spec, the spec becomes a plan, and each piece of the plan becomes a card. The plan file stays the
@@ -173,6 +185,9 @@ source, so the board can't drift from what the agent is really doing.
 - Each piece becomes a GitHub issue. Its number goes into the plan, so stopping halfway never makes the same one twice.
 - Cards move when a task starts, finishes or goes round the loop: Todo, Waiting for you, Building, In review, Done.
 - Done means ticked on the main branch. A tick on a branch is only In review.
+- A tick only counts with proof. `lifecycle ready` ticks the piece and writes the version it proved beside it. A tick put there by hand moves no card and isn't counted as merged. In Claude Code it also stops the pull request.
+  A person built it? `lifecycle vouch "<piece>" --go "<your words>"` says so, in the plan. Someone who writes that mark by hand can still fool it, so it stops a shortcut, not a lie.
+- In a project from before this, whatever is ticked on the main branch when `lifecycle board` next runs keeps counting.
 - It updates by itself after each check, test, review and merge. Dropped work goes back to Todo, and an undone merge reopens the card.
 - Titles, stories, points and acceptance criteria follow the plan. The script remembers what both sides last agreed on, so it can tell your edit from its own, and asks before it replaces yours.
 - `lifecycle board --change <piece> feature --why "..."` turns a bug into a feature, or any type into another. The label, the details and the card change together, and a note says why. A feature with no user story isn't ready to start.
@@ -201,6 +216,7 @@ agent can't talk itself into "done". Under "Promised or called done, but not the
 
 - a line of the spec that no piece of the plan is for
 - a card in Done on the board that nobody has merged
+- a piece that's ticked, with no proof that it was checked
 - a piece that's ticked, with no code behind its feature
 - a planned feature on the map with no piece for it
 - a piece whose folder is gone, but was never merged

@@ -47,7 +47,7 @@ user wants first, then how to build it, with points.
         - [ ] Reject empty uploads with a message (S1) (1 point) [uploads]
 
 `(S1)` is the line in the spec it's for, and the names at the end are features on the map. Check it against the spec: every line under "In" has
-a piece, and no piece is something they didn't ask for. Offer a board: the full skill's `board` guide. Tick a piece in the same pull request that builds it. Each piece is its own
+a piece, and no piece is something they didn't ask for. Offer a board: the full skill's `board` guide. Tick a piece only once it's proven, in the same pull request that builds it. The script does that, if you have it. Each piece is its own
 task, with its Done lines from the plan and its own look at Design. High risk carries over to the next piece, and each high-risk piece needs its own yes.
 Finish one before you start another. Before you call it ready, look at the whole change: did it swallow a second piece? Split it, or tell the user why it can't be. "It was quicker" isn't a reason.
 

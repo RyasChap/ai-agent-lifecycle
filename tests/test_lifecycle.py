@@ -308,6 +308,122 @@ class Design(Repo):
         self.assertIn("READY", self.pt("ready"))
 
 
+class Proof(Repo):
+    PLAN = OnePiece.PLAN
+
+    def shot(self, name, more=b"1"):
+        with open(os.path.join(self.dir, name), "wb") as f:
+            f.write(b"\x89PNG\r\n\x1a\n" + more)
+        return name
+
+    def page(self):
+        with open(self.pt("proof").strip(), encoding="utf-8") as f:
+            return f.read()
+
+    def screen(self):
+        self.start(); self.good_change(); self.write("page.html", "<h1>Shop</h1>\n")
+        self.pt("check"); self.pt("bite")
+
+    def test_a_screen_needs_a_picture_before_and_after(self):
+        self.screen()
+        self.assertIn("no picture of it before and after", self.pt("ready", code=1))
+        self.assertIn("--after needs --before", self.pt("tried", "the shop", "--saw", "a title", "--after", self.shot("new.png"), code=2))
+        self.shot("old.png", b"2"); self.pt("check"); self.pt("bite")
+        self.pt("tried", "the shop", "--saw", "a title <b>", "--before", "old.png", "--after", "new.png")
+        self.assertNotIn("no picture", self.pt("ready", code=1))
+        self.assertNotIn("no passing full check", self.pt("ready", code=1))  # the pictures leaving the project is no new version
+        self.assertFalse(os.path.exists(os.path.join(self.dir, "new.png")))  # kept elsewhere, so it isn't part of the change
+        self.assertIn("Before and after of each screen", self.pt("brief", "ux"))
+        self.approve(); self.approve("ux")
+        out = self.pt("ready")
+        self.assertIn("## Before and after\n\n- the shop: a title", out)
+        self.assertNotIn(self.dir, out.split("READY. Use")[0].split("## Steps")[0])
+        page = self.page()
+        self.assertEqual(2, page.count("data:image/png;base64,"))
+        self.assertIn("a title &lt;b&gt;", page)
+        self.assertNotIn("exactly the same", page)
+        self.assertEqual("", self.git("status", "--porcelain", "--", ".ai-agent-lifecycle/proof"))
+
+    def test_pictures_count_until_a_screen_changes_again(self):
+        self.screen()
+        self.pt("tried", "the shop", "--saw", "a title", "--before", self.shot("old.png", b"2"), "--after", self.shot("new.png"))
+        self.write("shop.py", NEW_APP + "y = 1\n")
+        self.assertNotIn("no picture", self.pt("next"))
+        self.write("page.html", "<h1>Store</h1>\n")
+        self.assertIn("no picture", self.pt("next"))
+        self.pt("tried", "the shop", "--saw", "a new title", "--after", self.shot("newer.png", b"3"))  # the old picture is still there
+        self.assertNotIn("no picture", self.pt("next"))
+        self.assertEqual(2, self.page().count("data:image/png;base64,"))
+
+    def test_the_same_picture_twice_and_a_new_screen_are_named(self):
+        self.screen()
+        self.assertIn("exactly the same", self.pt("tried", "the shop", "--saw", "a title", "--before", self.shot("a.png"), "--after", self.shot("b.png")))
+        self.assertIn("exactly the same", self.page())
+        self.pt("tried", "the shop", "--saw", "a title", "--new", "--after", self.shot("c.png"))
+        self.assertIn("This screen didn't exist", self.page())
+        self.write("bad.png", "<svg onload=alert(1)>")
+        self.assertIn("isn't a picture", self.pt("tried", "x", "--saw", "y", "--new", "--after", "bad.png", code=2))
+
+    def test_no_pictures_needs_a_reason_people_see(self):
+        self.screen()
+        self.pt("skip", "pictures", "no browser here")
+        self.assertIn("no browser here", self.pt("brief", "ux"))
+        self.approve(); self.approve("ux")
+        self.assertIn("No pictures: no browser here", self.pt("ready"))
+
+    def test_a_command_is_compared_with_the_old_version(self):
+        self.start(); self.good_change(); self.pt("check")
+        self.assertIn("On the old version: exit 1", self.pt("tried", "10% off", "--old", "--run", "python3 -c 'import shop; print(shop.discount(200, 10))'", "--expect", "180"))
+        page = self.page()
+        self.assertIn("<dt>Before</dt><dd>exit 1", page)
+        self.assertIn("it printed: 180.0", page)
+        self.pt("tried", "10% off", "--saw", "looks right")
+        self.assertIn("Nothing is attached", self.page())
+
+    def ticked(self, what="Pay"):
+        self.write(self.PLAN, OnePiece.TWO.replace("[ ] " + what, "[x] " + what))
+
+    def plan_first(self):
+        self.git("checkout", "-q", "main"); self.write(self.PLAN, OnePiece.TWO); self.commit("plan"); self.git("checkout", "-q", "-B", "work")
+
+    def test_a_tick_by_hand_is_no_proof(self):
+        self.plan_first()
+        self.ticked()
+        self.assertEqual("deny", self.hook("gh pr create -t x -b y"))
+        self.assertIn("Pay by card is ticked, but nothing shows it was checked", self.pt("update"))
+        self.commit("sneaky"); self.git("checkout", "-q", "main"); self.git("merge", "-q", "work")
+        self.assertIn("0 of 2 pieces merged", self.pt("update"))
+        self.git("checkout", "-q", "-B", "next")
+        self.assertEqual("allow", self.hook("gh pr create -t x -b y"))  # somebody else's tick doesn't block this work
+
+    def test_ticking_another_piece_is_noticed(self):
+        self.plan_first()
+        self.pt("start", "Send a receipt"); self.good_change(); self.ticked()
+        self.assertIn("Pay by card is ticked in the plan, and nothing shows it was checked", self.pt("ready", code=1))
+
+    def test_the_user_can_vouch_for_a_piece(self):
+        self.plan_first()
+        self.ticked()
+        self.assertIn("own words", self.pt("vouch", "Pay by card", "--go", " ", code=2))
+        self.pt("vouch", "Pay by card", "--go", "I built it (last week)")
+        with open(os.path.join(self.dir, self.PLAN), encoding="utf-8") as f:
+            self.assertIn("- [x] Pay by card (S1) (3 points) (by hand: I built it last week) [payments]\n", f.read())
+        self.assertEqual("allow", self.hook("gh pr create -t x -b y"))
+        self.commit("mine"); self.git("checkout", "-q", "main"); self.git("merge", "-q", "work")
+        self.assertIn("**1 of 2 pieces merged**", self.pt("update"))
+
+    def test_ticks_from_before_this_still_count(self):
+        self.plan_first()
+        self.git("checkout", "-q", "main")
+        self.ticked()
+        config = json.load(open(os.path.join(self.dir, ".ai-agent-lifecycle/config.json")))
+        del config["ticked_before"]
+        self.write(".ai-agent-lifecycle/config.json", json.dumps(config)); self.commit("an older project")
+        self.assertIn("**1 of 2 pieces merged**", self.pt("update"))
+        self.pt("init", "--full", RUN_TESTS, "--force")
+        self.assertEqual(["Pay by card"], json.load(open(os.path.join(self.dir, ".ai-agent-lifecycle/config.json")))["ticked_before"])
+
+
 class Release(Repo):
     GO = ("release", "Discounts", "--undo", "deploy v1 again", "--watch", "checkout errors over 1%", "--go", "yes, go")
 
@@ -356,6 +472,7 @@ class Roles(Repo):
     def test_a_screen_adds_a_designer(self):
         self.start(); self.good_change(); self.write("ui/Settings.tsx", "export {}\n")
         self.assertIn("ux (senior product designer)", self.pt("risk"))
+        self.pt("skip", "pictures", "no browser here")
         self.pt("check"); self.pt("bite"); self.approve()
         self.assertIn("ux hasn't approved", self.pt("ready", code=1))
         self.assertIn("senior product designer", self.pt("brief", "ux"))
@@ -1313,7 +1430,7 @@ class Loop(Repo):
         self.pt("bite")
         self.assertIn("lifecycle brief reviewer", self.pt("loop"))
         self.approve()
-        self.assertIn("ready: commit it", self.pt("loop"))
+        self.assertIn("ready: `lifecycle ready` ticks it", self.pt("loop"))
         self.commit("cap")
         self.pt("finish")
         self.write(".ai-agent-lifecycle/plan.md", "- [x] Cap the discount\n")
@@ -1412,11 +1529,16 @@ class Team(Repo):
         self.commit("cap")
         self.assertIn("LOOP: DONE", self.pt("loop"))
         self.visit("main")
-        self.assertIn("tick its line", self.pt("team"))
+        self.assertIn("lifecycle ready --tick", self.pt("team"))
         self.visit("cap-the-discount")
         with open(os.path.join(self.dir, ".ai-agent-lifecycle/plan.md"), encoding="utf-8") as f:
             plan = f.read()
         self.write(".ai-agent-lifecycle/plan.md", plan.replace("- [ ] Cap", "- [x] Cap"))
+        self.commit("ticked by hand")
+        self.visit("main")
+        self.assertIn("lifecycle ready --tick", self.pt("team"))
+        self.visit("cap-the-discount")
+        self.pt("ready", "--tick")
         self.commit("tick")
         self.visit("main")
         self.assertIn("the user merges team/cap-the-discount", self.pt("team"))
@@ -1600,7 +1722,7 @@ class Team(Repo):
             self.visit(name)
             with open(os.path.join(self.dir, ".ai-agent-lifecycle/plan.md"), encoding="utf-8") as f:
                 plan = f.read()
-            self.write(".ai-agent-lifecycle/plan.md", plan.replace("- [ ] " + line, "- [x] " + line))
+            self.write(".ai-agent-lifecycle/plan.md", plan.replace("- [ ] " + line, "- [x] (proven 0123abc) " + line))
             self.write(name + ".txt", "x\n")
             self.commit(name)
         self.visit("main")
@@ -1829,10 +1951,10 @@ class Trail(Repo):
         self.pt("check"); self.pt("bite"); self.approve()
         self.assertIn("READY", self.pt("ready"))
         with open(os.path.join(self.dir, OnePiece.PLAN), encoding="utf-8") as f:
-            self.assertEqual(self.TICKED, f.read())
+            self.assertEqual(self.TICKED, re.sub(r"\(proven [0-9a-f]{12}\)", "(proven X)", f.read()))
         self.assertIn("READY", self.pt("ready"))  # the tick doesn't undo the proof
 
-    TICKED = OnePiece.TWO.replace("[ ] Pay", "[x] Pay")
+    TICKED = OnePiece.TWO.replace("[ ] Pay", "[x] Pay").replace(" [payments]", " (proven X) [payments]")
 
     def test_a_committee_that_was_asked_for_really_sits(self):
         ask = ("decide", "Which store?", "--choice", "a", "--why", "b", "--undo", "c")
@@ -1987,7 +2109,7 @@ class Board(Hub):
         self.pt("check")
         self.pt("bite")
         self.approve()
-        self.write(self.PLAN, self.plan().replace("- [ ] Add", "- [x] Add"))
+        self.write(self.PLAN, self.plan().replace("- [ ] Add", "- [x] (proven 0123abc) Add"))
         self.commit("discounts")
         self.pt("finish")
         self.assertEqual("In review", self.columns()["Add discounts"])  # ticked on a branch isn't merged
@@ -1996,6 +2118,21 @@ class Board(Hub):
         self.pt("board")
         self.assertEqual("Done", self.columns()["Add discounts"])
         self.assertFalse(self.github()["issues"]["1"]["open"])
+
+    def test_a_tick_by_hand_moves_no_card(self):
+        self.commit("plan")
+        self.pt("board", "--start", "--go", "yes")
+        self.write(self.PLAN, self.plan().replace("- [ ] Search", "- [x] Search"))
+        self.commit("sneaky")
+        self.assertIn("Ticked by hand, so its card stays put: Search", self.pt("board"))
+        self.git("checkout", "-q", "main")
+        self.git("merge", "-q", "work")
+        self.pt("board")
+        self.assertEqual("Todo", self.columns()["Search"])
+        self.pt("vouch", "Search", "--go", "I built it")
+        self.commit("vouched")
+        self.pt("board")
+        self.assertEqual("Done", self.columns()["Search"])
 
     def test_another_branch_never_moves_a_card_back(self):
         self.pt("board", "--start", "--go", "yes")
@@ -2189,7 +2326,7 @@ class LiveBoard(Hub):
 
     def test_a_reverted_piece_comes_back(self):
         self.commit("numbers")
-        self.write(self.PLAN, self.plan().replace("- [ ] Search", "- [x] Search"))
+        self.write(self.PLAN, self.plan().replace("- [ ] Search", "- [x] (proven 0123abc) Search"))
         self.commit("search")
         self.git("checkout", "-q", "main")
         self.git("merge", "-q", "work")
@@ -2207,7 +2344,7 @@ class LiveBoard(Hub):
         self.on_github("1", body=self.card()["body"].replace("- [ ] one", "- [x] one"))
         self.assertIn("Nothing to move", self.pt("board"))
         self.assertIn("- [x] one\n- [ ] two", self.card()["body"])
-        self.write(self.PLAN, self.plan().replace("- [ ] Add", "- [x] Add"))
+        self.write(self.PLAN, self.plan().replace("- [ ] Add", "- [x] (proven 0123abc) Add"))
         self.pt("board")
         self.assertIn("- [x] one\n- [x] two", self.card()["body"])
 
@@ -2257,7 +2394,7 @@ class Sprints(Hub):
     def merge(self, *names):
         plan = self.plan()
         for n in names:
-            plan = plan.replace("- [ ] " + n, "- [x] " + n)
+            plan = plan.replace("- [ ] " + n, "- [x] (proven 0123abc) " + n)
         self.write(self.PLAN, plan)
         self.commit("merged " + names[0])
         self.git("checkout", "-q", "main")
@@ -2320,7 +2457,7 @@ class Sprints(Hub):
         self.commit("plan")
         self.pt("sprint", "--start", "--capacity", "5", "--days", "4")
         self.ago(2)
-        self.write(self.PLAN, self.plan().replace("- [ ] Search", "- [x] Search"))
+        self.write(self.PLAN, self.plan().replace("- [ ] Search", "- [x] (proven 0123abc) Search"))
         self.commit("ticked, not merged")
         self.assertIn("0 of 5 points merged", self.pt("sprint"))
         self.merge("Pay once")
@@ -2571,7 +2708,7 @@ class Elsewhere(Repo):
         self.assertNotIn("is behind", self.pt("check"))  # notes wait until there's something to say
         self.pt("bite")
         self.approve()
-        self.write(self.PLAN, self.plan().replace("- [ ] Add", "- [x] Add"))
+        self.write(self.PLAN, self.plan().replace("- [ ] Add", "- [x] (proven 0123abc) Add"))
         self.commit("discounts")
         self.assertIn("Jira is behind by 2 changes", self.pt("finish"))
         self.make(self.pt("board"))
@@ -2839,7 +2976,7 @@ class InAsana(Repo):
         self.pt("check")
         self.pt("bite")
         self.approve()
-        self.write(self.PLAN, self.plan().replace("- [ ] Add", "- [x] Add"))
+        self.write(self.PLAN, self.plan().replace("- [ ] Add", "- [x] (proven 0123abc) Add"))
         self.commit("discounts")
         self.pt("finish")
         self.make(self.pt("board"))
@@ -2943,7 +3080,7 @@ class InClickUp(Repo):
         self.pt("check")
         self.pt("bite")
         self.approve()
-        self.write(self.PLAN, self.plan().replace("- [ ] Add", "- [x] Add"))
+        self.write(self.PLAN, self.plan().replace("- [ ] Add", "- [x] (proven 0123abc) Add"))
         self.commit("discounts")
         self.pt("finish")
         self.make(self.pt("board"))
@@ -3029,7 +3166,7 @@ class Update(Hub):
         self.write(".ai-agent-lifecycle/spec.md", self.SPEC)
 
     def merge_first(self):
-        self.write(self.PLAN, self.plan().replace("- [ ] Add", "- [x] Add"))
+        self.write(self.PLAN, self.plan().replace("- [ ] Add", "- [x] (proven 0123abc) Add"))
         self.commit("done")
         self.git("checkout", "-q", "main")
         self.git("merge", "-q", "work")
@@ -3045,7 +3182,7 @@ class Update(Hub):
         self.assertIn("Take cards: new in the plan", out)
 
     def test_it_says_what_is_new_and_then_goes_quiet(self):
-        self.assertIn("**0 of 2 pieces merged**", self.pt("update"))
+        self.assertIn("0 of 2 pieces merged", self.pt("update"))
         self.start()
         self.assertIn("- Add discounts: building", self.pt("update"))
         self.assertIn("Nothing new since", self.pt("update"))
@@ -3105,7 +3242,7 @@ class Update(Hub):
 
     def test_the_loop_is_not_done_while_a_promise_has_no_piece(self):
         self.pt("loop", "--start")
-        self.write(self.PLAN, self.plan().replace("- [ ]", "- [x]"))
+        self.write(self.PLAN, self.plan().replace("- [ ]", "- [x] (proven 0123abc)"))
         out = self.pt("loop")
         self.assertIn("CONTINUE", out)
         self.assertIn("S3: pay by card", out)
@@ -3222,6 +3359,7 @@ class OneReviewer(Repo):
         self.start(*extra)
         self.good_change()
         self.write("page.html", "<h1>Shop</h1>\n")
+        self.pt("skip", "pictures", "no browser here")
         self.pt("check")
         self.pt("bite")
 
@@ -3739,7 +3877,7 @@ class Sharing(Repo):
     def test_finished_and_merged_pieces_are_gone_for_everyone(self):
         self.share()
         self.take("Pay by card", "pay")
-        self.write(self.PLAN, self.read(self.PLAN).replace("[ ] Pay", "[x] Pay"))
+        self.write(self.PLAN, self.read(self.PLAN).replace("[ ] Pay", "[x] (proven 0123abc) Pay"))
         self.commit("done")
         self.git("push", "-q", "origin", "pay:main")
         self.at(self.ben)

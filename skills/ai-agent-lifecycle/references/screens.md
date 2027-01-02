@@ -75,4 +75,4 @@ Run it and take screenshots at the sizes people use, narrow and wide, light and 
 **Asked what you think of a screen?** Say what works, then up to five problems, worst first: what a person would run into, where, and the
 change you'd make. Problems with the task come before taste. End with the one change to make first.
 
-Put the screenshots in the pull request.
+Before you change a screen that's already there, take its picture. Inspect shows the two side by side.
