@@ -8,7 +8,7 @@ Know what's slow already? `references/speed-fixes.md` goes from the number to th
 
 1. **Measure before touching anything.** Use the build people actually run, not a debug build, with as much data as a real user has.
    One slow request, and no page? Time that request alone, from outside, on a copy with the same amount of data.
-2. **Find where the time goes** with a profiler or a trace. In a browser: `references/browser.md`. Fix the biggest cost first.
+2. **Find where the time goes** with a profiler or a trace. Once or twice is enough to see which cost is biggest. Keep the careful repeats for before and after. In a browser: `references/browser.md`. Fix the biggest cost first.
 3. **One change at a time,** or you won't know which one helped.
 4. **Compare fairly.** Same machine, same input, one warm-up, then at least five runs each, alternating old and new. Report the middle result and the spread.
 5. **A wait that looks pointless** may guard something. Read its commit before you take it out. **Check the output is the same.** Faster and wrong is a bug. Watch memory too.

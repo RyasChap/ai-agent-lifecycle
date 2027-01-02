@@ -18,6 +18,12 @@
 - Use the real part if it's quick and steady, then a small working copy, and a pretend one only at the edge, such as a payment service, the clock or the network.
 - Each test makes its own data and cleans up.
 
+**Asked for the missing tests?** Start with what works today and nobody would notice breaking. Bugs turn up on the way: note them, and don't let them take over.
+1. **List the rules** in the code and the README: each limit, sum, date, permission and filter. "A loan is 28 days at most. Only the borrower or a manager cancels."
+2. **Break each one in a copy,** one at a time: turn the condition round, take the check out, move the limit by one, add or drop a day. Run the tests. Still green? That's a missing test. A short script does dozens.
+3. **Write them, worst first,** for both sides of each rule: the last value that's allowed and the first that isn't, the person who may and the one who may not.
+4. **Break them all again,** and put the list in your answer: each rule, how you broke it, and the test that went red. Still green? Write that test, or say why not.
+
 **A test that sometimes fails** is a bug in the test or in the product. Run it alone and many times, then look for time, order,
 shared data, the network, or two things at once. Never rerun until green, add a sleep, or skip it quietly.
 
