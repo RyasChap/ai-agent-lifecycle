@@ -5,7 +5,8 @@ Review this as someone who wants to break in, then as the person who has to clea
    At each way in, ask six things: can someone pretend to be another, change what they shouldn't, deny what they did, read what isn't theirs, make it fall over, or get more power?
 2. **Follow outside data to where it's used:** file paths (`..`, absolute paths, links), queries, shell commands, HTML,
    deserialisers, archive extraction, addresses the server fetches, and text handed to an AI model that can act.
-3. **What was taken away?** A deleted permission, sign-in or input check is easy to miss. Read the removed lines too.
+3. **What was taken away?** A deleted permission, sign-in or input check is easy to miss. Read the removed lines too. Then look whether another check still runs on every path to it, and send the request: a second copy
+   that goes is no hole. And what does this change reach for the first time? An old unsafe function is this change's problem once outside text gets to it.
 4. **Who is allowed?** Is it enforced on the server for every route, and for this record, not just this type of record?
 5. **Limits.** Huge files, decompression bombs, endless loops, retries that charge twice, two requests at once.
 6. **What leaks?** Secrets in the code, the history or the logs. Personal data in errors. Temporary files left behind. New personal data? `references/checks/personal.md`.

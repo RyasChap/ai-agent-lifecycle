@@ -26,7 +26,16 @@ doors you thought of.
    **Write the answers down,** a row for each handler, as you read it. "Fine" needs the line that makes it fine. No such line? It's a suspicion. Write the list of suspicions before you attack anything.
 4. **Found one? Look for its twins** in the whole project, and list each place.
 
-**Big project?** Split the list by part. Take the next part fresh, without the last one's conclusions, or give each part to its own agent if the user agrees to the cost.
+## More than one reader
+
+**One reading misses a lot, and each one misses something else.** In our test one review found 7 to 12 of 14 holes, two separate ones together 10 to 14, three 13 or 14. So have two fresh agents read it as well, at the same time as you.
+It costs about three times as much: say so when you ask for the yes in part 2, and do it unless they'd rather not.
+- Tell each only: "Do a security review of the whole project in <folder>. Change nothing. Attack only a copy on this machine, with made-up data. Give every finding with its file, line and proof." No guide, no list of yours, nothing about the other.
+- Put the three lists together. Something only one of you found counts as much as the rest: read that line yourself, then prove it.
+- One calls something safe that another calls a hole? It's a hole until the line that stops it is found.
+- No agents here? Say that this was one reading, and that a second in a new session will likely find more.
+
+**Big project?** Split the list by part, and give each part its own readers.
 
 ## 2. Attack a copy
 
@@ -40,7 +49,7 @@ With the user's yes, on this machine, with made-up data: `references/attack.md`.
 
 Then the machinery: secrets and old commits (`gitleaks`), packages (`references/packages.md`), and any scanner that's already here. Build, deploy and agent settings: `references/operations.md`. Personal data: `references/checks/personal.md`. Install or upload nothing without asking.
 
-Have the serious findings, and everything you called refused, checked by a fresh agent that tries to prove you wrong. No agents? Do it yourself, and say so.
+Argue against each serious finding before it goes in: what would make it harmless?
 
 ## Report
 

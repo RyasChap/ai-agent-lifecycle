@@ -29,7 +29,10 @@ Zero errors is the bar. A warning that stays has a reason written down.
 **Then make it hard,** with `emulate`. Put everything you want in one call: each call replaces the last one.
 - `networkConditions: "Slow 3G"` and `cpuThrottlingRate: 4`. Is there something to look at while it waits? **Double-click every button that saves, sends or pays,** then count the requests and look at what was saved. Two of
   them is a bug, even if the screen looks right. Then save two different things at the same moment: are both there?
-- `networkConditions: "Offline"`, halfway through. Does it say so, and is what they typed still there when it's back?
+- `networkConditions: "Offline"`, then send each form, message and comment box. Does it say so, and is what they typed still there?
+- **Answers in the wrong order.** Hold back the answer to a first search and let a second one through (`page.route` can). Does the old one replace the new?
+- **Open, close and open again,** then send once. Count the requests.
+- **Sign out and sign in as someone else** in the same window. Is anything of the first person's still shown or stored?
 - `colorScheme: "dark"`, `prefersReducedMotion: "reduce"`, and `viewport: "390x844x2,mobile,touch"`.
 - Reload halfway, press Back, and open a second tab on the same thing.
 
