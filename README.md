@@ -82,7 +82,7 @@ Every command does one job and works by itself. Pick one, pick a few, or go thro
 | Write the docs, and keep them true | `/lifecycle:docs` |
 | Set the bar for "good enough" | `/lifecycle:standards` |
 | Keep branches, commits and versions tidy | `/lifecycle:git` |
-| Plan a sprint, see your velocity, and about when you'll be done | `/lifecycle:sprint` |
+| Track the work as a list, a board or a roadmap, and in sprints if you like | `/lifecycle:sprint` |
 | Decide what to charge, and take payments | `/lifecycle:pricing` |
 | Get found in search and the app stores | `/lifecycle:seo` |
 | Go live, with a way back | `/lifecycle:release` |
@@ -231,15 +231,17 @@ Each person has their own copy of the project and their own agent. One can use C
 
 One person's checks never count for someone else: a teammate still looks before you merge. It works through git, so there's no server and no account, and nobody sees a piece until it's pushed. [How it works](skills/ai-agent-lifecycle/references/sharing.md).
 
-### You can follow it on a board
+### You can track it, as loosely or as closely as you like
+
+Each piece of work gets a title, a description and story points. Keep them as a plain task list, or follow them on a board or a roadmap. Want to be more agile? Run sprints, with a capacity and a velocity.
 
 <img src="docs/images/board.png" alt="Follow the work on a sprint board. An example with four columns. Todo: Search. Building: Discount codes. Waiting for you: Pay by card. Done: Sign in, Cart." width="100%">
 
 ```
-/lifecycle:board
+/lifecycle:sprint
 ```
 
-It turns the plan into cards on a GitHub board, one for each story, with its points, and moves them as the work moves. So you can see from your phone what's being built and what's waiting for you. A card reaches Done only when its work is merged.
+**On a board,** it turns the plan into cards on GitHub, one for each story, with its points, and moves them as the work moves. So you can see from your phone what's being built and what's waiting for you. A card reaches Done only when its work is merged.
 
 **The board keeps itself up to date.** After each check, test and review, your agent updates the card it belongs to:
 
@@ -268,7 +270,7 @@ It asks before it makes anything, because each card is a GitHub issue, and in a 
 
 It can also add matching forms to your GitHub project, so the bugs and ideas other people send in arrive the same way.
 
-**Work in sprints?** `/lifecycle:sprint` fills one with what fits, then shows what's done, what's left and your velocity: the points finished each day. Only merged work counts, with dates from git. After a few sprints, it
+**Work in sprints?** It fills one with what fits, then shows what's done, what's left and your velocity: the points finished each day. Only merged work counts, with dates from git. After a few sprints, it
 plans the next one from what you really finished.
 
 **How long will it take?** The same command makes a roadmap: a start and due date for each piece, worked out from its points and your pace, and about when the whole project is done. On a GitHub board it gets its own
