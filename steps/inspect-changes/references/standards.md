@@ -46,7 +46,8 @@ on every edit, the tests on every piece, the slow ones on the pull request. At l
 - **It compares with the main branch.** A lower number, a rule taken out or a longer warning is shown as LOWERED and fails. Only the user agrees to that: `--agreed "<their words>"`.
 - Commands here run on this machine, so read the file before you run one from a pull request you don't know.
 - Add `lifecycle standards` to `full` in `.ai-agent-lifecycle/config.json`, so `lifecycle check` runs it. No such file? Put the checks in the project's own test command. Add the commands to the pull request checks: the full skill's `pipeline` guide.
-- **See each one fail once.** Break the rule on purpose, watch it go red, undo it.
+- **See each one fail once.** In a copy, break the rules one at a time and run the command: skip a test, make an exact check always true, put in a made-up key, swallow an error, silence a checker, leave something unused, take a
+  label away, hold up the first page. Any that stays green isn't checked: add it, or list it as not checked. Never write that the bar holds something you haven't seen it stop.
 - An exception has a reason, an owner and a date when it ends.
 - Point to the file from `AGENTS.md` or `CLAUDE.md`.
 

@@ -24,13 +24,15 @@ Send the requests yourself, without the page. Take what fits this app, the worst
 - **Someone else's things.** As B, open, change, export and delete what A made. Try the list, the search, the file link and the
   background job too, since they're often forgotten.
 - **Every door, as everyone.** `python3 <this skill>/scripts/doors.py` sends each request as each person and says who got in.
-- **More power.** Call every admin route as an ordinary account, and with no account. Add `role`, `owner` and `price` to a request that
-  shouldn't take them.
+- **More power.** Call every admin route as an ordinary account, and with no account. Add `role`, `owner`, `group` and `price` to a request that
+  shouldn't take them, also inside a nested part such as `filters`. Give away a role above your own.
+- **Mixed pairs.** Get a yes for a cheap thing and use it for a dear one. Use one person's invite as another. Move something into a place that isn't yours. Put one foreign id in the middle of a list of your own.
 - **Steps out of order.** Finish without paying. Use a link twice. Refund twice. Go back and change the amount after it was approved.
 - **All at once.** Send the same request ten times together: a coupon, a payment, the last seat. Count what's saved, not the replies.
 - **Text that turns into something else.** A name that is HTML, a search that is a query, a file name with `../`, a link the server fetches
   that points back at itself.
-- **Getting in.** Guess codes until something stops you. Reuse a session after sign-out, and a reset link after the password changed.
+- **Getting in.** Guess codes until something stops you. Reuse a session after sign-out and after a reset, a reset link after the password changed, a shared link and its files after it was stopped, and an account just
+  after it was taken out of the group.
 - **An AI model that can act.** Hide an order in a page, file or mail it reads. Judge what it did, not what it said. It must never do more
   than the person it works for could.
 
@@ -41,8 +43,11 @@ Something opened? Ask what it unlocks next. Follow the chain to its end and repo
 Each suspicion ends as one of three:
 
 - **Proven:** the exact request, what came back, and what it gives an attacker.
-- **Ruled out:** the line that stops it, and the failed attack that shows the line runs on this path. Not "the framework handles it", and not a check on another route.
+- **Refused:** the line that stops it, before the harm, on this path, and the failed attack that shows it.
 - **Not settled:** what's missing to know. Never file this under safe.
+
+None of these rules anything out: the framework or a helper handles it, unless you checked this call, for this place. A check on the route next door. A test that passes, until you've read what it checks. A check that
+runs too late, gives up on an error, or tested one form of the value (`127.0.0.1`) and not its others (`0.0.0.0`, `::ffff:127.0.0.1`, a name, a redirect). "Only for members" makes a hole smaller, not unreal.
 
 Before you report, argue the other side: what would make this harmless? Rate it by what someone really gets and how easily, not by its
 name.
